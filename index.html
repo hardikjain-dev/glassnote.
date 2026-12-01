@@ -194,6 +194,27 @@ textarea{line-height:1.6}
 #gn #bgs .trash svg{width:15px;height:15px}
 #bgmsg:not(:empty){font-size:12px;color:var(--soft);margin-top:6px}
 </style>
+<style>
+/* sign-in screen */
+#gate{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(150,165,190,.18);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+#gn #gate .g{display:flex;flex-direction:column;align-items:center;gap:10px;width:340px;max-width:100%;padding:28px 24px;text-align:center}
+#gate svg{overflow:visible;flex:none}
+#gate svg text{font-family:'Playfair Display',Georgia,serif;font-size:46px;font-weight:900;fill:#000;stroke:#000;stroke-width:.8px;stroke-linejoin:round}
+#gate svg text.gl{opacity:0;stroke:none}
+#gate p{margin:0 0 6px;font-size:14px;color:var(--ink)}
+#gn #gate button{min-height:36px;padding:6px 18px}
+#gate form{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%;margin:0}
+#gn #gate input{width:100%;height:36px;padding:0 14px;font:inherit;font-size:13px;color:var(--ink);background:var(--btn);border:1px solid var(--edge);border-radius:var(--pill);box-shadow:0 1px 4px rgba(15,23,42,.08);outline:0}
+#gn #gate input:focus{background:var(--hi)}
+#gate{overflow-y:auto}
+#gn #gate .g{margin:auto}
+#gn.dark #gate{background:rgba(10,12,18,.4)}
+.fine{font-size:11.5px;line-height:1.5;color:var(--soft);margin-top:4px}
+.danger{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+#gn button.red{color:var(--red)!important}
+#gatemsg:not(:empty){font-size:12px;color:var(--soft)}
+#gn #set{max-height:calc(100vh - 90px);max-height:calc(100dvh - 90px);overflow-y:auto}
+</style>
 </head>
 <body>
 <h1 class="sr-only">glassnote planner with a flat glass logo, settings, calendar, editable task list, and notes with tabs, folders, grid and list views.</h1>
@@ -225,6 +246,8 @@ textarea{line-height:1.6}
 <div style="font-size:13px;color:var(--soft);margin:14px 0 8px">Background</div>
 <div id="bgs"></div><div id="bgmsg" role="status"></div>
 <input id="file" type="file" accept="image/*" hidden>
+<div style="font-size:13px;color:var(--soft);margin:14px 0 6px">Account</div>
+<div id="acct"></div>
 </div>
 <div id="vT" style="display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start">
 <div class="g" id="calBox" style="flex:1 1 260px;overflow:hidden">
@@ -716,11 +739,14 @@ paint();
 document.querySelectorAll('#gn .g').forEach(g=>g.addEventListener('mousemove',e=>{const r=g.getBoundingClientRect();g.style.setProperty('--x',e.clientX-r.left+'px');g.style.setProperty('--y',e.clientY-r.top+'px')}));
 if(document.fonts)document.fonts.ready.then(pill);
 function snapshot(){return JSON.stringify({cats,tasks,notes,folders,uid,nextColor,theme,level,grid,bg})}
-let lastSaved='';
+let lastSaved='',wiping=false,onSaved=null;
 function save(){
+if(wiping)return;
 const s=snapshot();if(s===lastSaved)return;
 try{localStorage.setItem(KEY,s);lastSaved=s}catch(e){}
+if(onSaved)onSaved()
 }
+const FACTORY=snapshot();
 if(saved&&Array.isArray(saved.tasks)&&Array.isArray(saved.cats)&&saved.cats.length&&Array.isArray(saved.notes)&&Array.isArray(saved.folders)){
 ({cats,tasks,notes,folders,uid,nextColor,grid}=saved);
 theme=['light','dark','system'].includes(saved.theme)?saved.theme:saved.dark?'dark':'light';
@@ -740,6 +766,282 @@ setInterval(save,1000);
 addEventListener('pagehide',save);
 lastSaved=saved?snapshot():'';save();
 addEventListener('storage',e=>{if(e.key===KEY)location.reload()});
+
+/* ---------- account sign-in and syncing (Firebase) ---------- */
+const firebaseConfig={
+apiKey:'AIzaSyC21dasqP0Rh8L0kafzG00Ukc5R5brP3mE',
+authDomain:'glassnote-dev.firebaseapp.com',
+projectId:'glassnote-dev',
+storageBucket:'glassnote-dev.firebasestorage.app',
+messagingSenderId:'95055732779',
+appId:'1:95055732779:web:4de505fb88e12ba6ee8a6e'
+};
+const FB='https://www.gstatic.com/firebasejs/13.4.0/firebase-';
+const META='glassnote-sync',SKIP='glassnote-skip',BACKUP='glassnote-backup';
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+let fb=null,user=null,ref=null,stop=null,ready=false,sent=null,pushTimer=0,waiting=null,status='',accountNote=location.protocol==='file:'?'Sign-in works on the website, not on a downloaded file.':'Loading sign-in...';
+const meta=()=>{try{return JSON.parse(store.get(META))||{}}catch(e){return{}}};
+const setBase=json=>{if(user)store.set(META,JSON.stringify({uid:user.uid,base:json}))};
+
+function accountUI(){
+const A=$('acct');A.textContent='';
+const danger=()=>{
+const row=el('div',null,'danger');
+row.append(btn('Reset data',()=>{settings(false);say('');confirmGate('reset')},'ghost'));
+if(user)row.append(btn('Delete account',()=>{settings(false);say('');confirmGate('delete')},'ghost red'));
+A.append(row)};
+queueMicrotask(()=>{if(!A.querySelector('.danger'))danger()});
+const line=t=>A.append(el('div',t,null,'font-size:12px;color:var(--soft);margin-bottom:6px;overflow-wrap:anywhere'));
+if(accountNote){line(accountNote);return}
+if(user){line(user.email||'Signed in');if(status)line(status);A.append(btn('Sign out',leave));if(!user.emailVerified)A.append(btn('Verify email',()=>{settings(false);verifyGate()},'ghost'))}
+else{if(status)line(status);A.append(btn('Sign in',()=>{settings(false);say('');signInGate()}))}
+}
+function say(t){status=t;accountUI();const m=$('gatemsg');if(m)m.textContent=t}
+
+/* glass card shown over the page */
+function closeGate(){const g=$('gate');if(g)g.remove();document.querySelectorAll('#vT,#vN').forEach(e=>e.inert=false)}
+function openGate(text,actions){
+closeGate();
+const wrap=el('div'),card=el('div',null,'g');wrap.id='gate';card.setAttribute('role','dialog');card.setAttribute('aria-modal','true');card.setAttribute('aria-label',text);
+const mark=$('logo').firstChild.cloneNode(true),msg=el('div',null,null);msg.id='gatemsg';msg.setAttribute('role','status');
+card.append(mark,el('p',text));
+actions.forEach(([label,fn,cls])=>card.append(btn(label,fn,cls)));
+card.append(msg);wrap.append(card);$('gn').append(wrap);
+document.querySelectorAll('#vT,#vN').forEach(e=>e.inert=true);
+anim(card,'up')
+}
+const skip=()=>{store.set(SKIP,'1');closeGate()};
+const note=()=>{const n=el('div',"With an account, your tasks and notes are stored online using Google's Firebase. The site's owner can access them, so don't save passwords or private information.",'fine');$('gate').firstChild.append(n)};
+const signInGate=()=>{openGate('Sign in to keep your tasks and notes on every device.',[['Sign in with Google',signIn,'on'],['Use email and password',()=>{say('');emailGate(false)}],['Continue without an account',skip,'ghost']]);note()};
+
+/* glassnote account: email + password (Firebase stores the password, this page never keeps it) */
+const authText=c=>({
+'auth/invalid-email':"That email address doesn't look right.",
+'auth/invalid-credential':'Wrong email or password.',
+'auth/wrong-password':'Wrong email or password.',
+'auth/user-not-found':'Wrong email or password.',
+'auth/email-already-in-use':'That email already has an account. Sign in, use Google, or reset the password.',
+'auth/weak-password':'Pick a longer password.',
+'auth/password-does-not-meet-requirements':"That password doesn't meet the requirements.",
+'auth/too-many-requests':'Too many tries. Wait a few minutes.',
+'auth/network-request-failed':'No connection. Try again.',
+'auth/operation-not-allowed':"Email sign-in isn't turned on in Firebase yet."}[c]||"That didn't work. "+(c||''));
+function emailGate(create,typed){
+openGate(create?'Create your glassnote account':'Sign in to glassnote',[]);
+const card=$('gate').firstChild,form=el('form');form.noValidate=true;
+const field=(type,label,auto)=>{const i=el('input');i.type=type;i.placeholder=label;i.autocomplete=auto;i.setAttribute('aria-label',label);form.append(i);return i};
+const email=field('email','Email','email'),pass=field('password',create?'Password (8+ characters)':'Password',create?'new-password':'current-password');
+const again=create?field('password','Repeat password','new-password'):null;
+email.value=typed||'';
+const go=el('button',create?'Create account':'Sign in','on');go.type='submit';form.append(go);
+const link=(label,fn)=>{const b=btn(label,fn,'ghost');b.type='button';form.append(b)};
+link(create?'I already have an account':'Create an account',()=>{say('');emailGate(!create,email.value)});
+if(!create)link('Forgot password?',async()=>{
+const to=email.value.trim();if(!to){say('Type your email first.');return}
+try{await fb.sendPasswordResetEmail(fb.auth,to);say('If that email has an account, a reset link is on its way. Check spam too.')}catch(e){say(authText(e.code))}
+});
+link('Back',()=>{say('');signInGate()});
+form.onsubmit=async e=>{
+e.preventDefault();
+const to=email.value.trim(),pw=pass.value;
+if(!to||!pw){say('Enter your email and password.');return}
+if(create&&pw.length<8){say('Use at least 8 characters.');return}
+if(create&&pw!==again.value){say("The passwords don't match.");return}
+go.disabled=true;say('');
+try{
+if(create){const made=await fb.createUserWithEmailAndPassword(fb.auth,to,pw);await fb.sendEmailVerification(made.user)}
+else await fb.signInWithEmailAndPassword(fb.auth,to,pw)
+}catch(err){say(authText(err.code));go.disabled=false}
+};
+card.insertBefore(form,$('gatemsg'));if(create)note();email.focus()
+}
+function verifyGate(){
+openGate('We sent a link to '+user.email+'. Open it to verify your email, then come back.',[
+["I've verified it",async()=>{
+try{await user.reload();if(!user.emailVerified){say('Not verified yet. Check your inbox and spam.');return}await user.getIdToken(true);closeGate();connect()}catch(e){say(authText(e.code))}
+},'on'],
+['Send the link again',async()=>{try{await fb.sendEmailVerification(user);say('Sent.')}catch(e){say(authText(e.code))}}],
+['Use without syncing for now',closeGate,'ghost'],
+['Sign out',leave,'ghost']])
+}
+function connect(){
+if(stop)stop();say('Connecting...');
+ref=fb.doc(fb.db,'users',user.uid,'data','main');
+stop=fb.onSnapshot(ref,{includeMetadataChanges:true},snap=>{
+if(snap.metadata.fromCache||snap.metadata.hasPendingWrites)return;
+const remote=snap.exists()?snap.data().data:null;
+if(ready&&(remote===meta().base||remote===sent))return;
+receive(remote)
+},syncError)
+}
+
+function signIn(){
+if(!fb)return;say('');
+const provider=new fb.GoogleAuthProvider();provider.setCustomParameters({prompt:'select_account'});
+fb.signInWithPopup(fb.auth,provider).catch(e=>{
+const c=e&&e.code||'';
+if(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request')return;
+say(c==='auth/popup-blocked'?'Your browser blocked the sign-in window. Allow pop-ups and try again.'
+:c==='auth/unauthorized-domain'?"This website isn't in Firebase's authorized domains yet."
+:c==='auth/operation-not-allowed'||c==='auth/configuration-not-found'?"Google sign-in isn't turned on in Firebase yet."
+:"Couldn't sign in. "+c)
+})
+}
+async function leave(){
+if(meta().uid!==user.uid){
+try{await fb.signOut(fb.auth);closeGate()}catch(e){say("Couldn't sign out. Try again.")}
+return}
+if(snapshot()!==meta().base&&!confirm("Some changes haven't synced yet and will be lost if you sign out. Sign out anyway?"))return;
+wiping=true;
+if(stop)stop();
+try{await fb.signOut(fb.auth)}catch(e){wiping=false;say("Couldn't sign out. Try again.");return}
+[KEY,META,WALL,SKIP,BACKUP].forEach(store.del);
+location.reload()
+}
+
+function wipeDevice(keys){wiping=true;keys.forEach(store.del);location.reload()}
+function confirmGate(kind){
+const del=kind==='delete',signed=!!user;
+if(signed&&!fb)return;
+const byPassword=signed&&user.providerData.some(p=>p.providerId==='password');
+openGate(del?'Delete your account? Your account and everything saved in it will be permanently erased.'
+:'Reset everything? All tasks, categories, notes, folders and settings will be permanently erased'+(signed?' from your account and synced devices.':' from this browser.'),[]);
+const card=$('gate').firstChild,form=el('form');form.noValidate=true;
+let input=null;
+if(!signed||byPassword){
+input=el('input');input.type=signed?'password':'text';input.autocomplete=signed?'current-password':'off';
+input.placeholder=signed?'Your password':'Type RESET to confirm';input.setAttribute('aria-label',input.placeholder);form.append(input)
+}else form.append(el('div',"Google will ask you to sign in again to confirm it's you.",'fine'));
+const go=el('button',del?'Delete my account':'Reset everything','red');go.type='submit';
+const cancel=btn('Cancel',()=>{say('');closeGate()},'ghost');cancel.type='button';
+form.append(go,cancel);
+form.onsubmit=async e=>{
+e.preventDefault();say('');
+if(!signed){
+if(input.value.trim().toUpperCase()!=='RESET'){say('Type RESET to confirm.');return}
+wipeDevice([KEY,META,WALL,BACKUP]);return}
+if(!navigator.onLine){say('You need to be online for this.');return}
+if(byPassword&&!input.value){say('Enter your password.');return}
+if(!del&&!user.emailVerified){say('Verify your email first.');return}
+go.disabled=cancel.disabled=true;
+const who=user;
+try{
+if(byPassword)await fb.reauthenticateWithCredential(who,fb.EmailAuthProvider.credential(who.email,input.value));
+else await fb.reauthenticateWithPopup(who,new fb.GoogleAuthProvider());
+say(del?'Deleting...':'Resetting...');
+if(stop){stop();stop=null}
+clearTimeout(pushTimer);ready=false;
+const target=fb.doc(fb.db,'users',who.uid,'data','main');
+if(del){
+await fb.deleteDoc(target);
+wiping=true;
+await fb.deleteUser(who);
+wipeDevice([KEY,META,WALL,SKIP,BACKUP])
+}else{
+await fb.setDoc(target,{data:FACTORY,updatedAt:fb.serverTimestamp()});
+wiping=true;
+store.set(KEY,FACTORY);store.set(META,JSON.stringify({uid:who.uid,base:FACTORY}));
+wipeDevice([WALL,BACKUP])
+}
+}catch(err){
+const c=err&&err.code||'';
+wiping=false;go.disabled=cancel.disabled=false;
+if(!stop&&user&&user.emailVerified)connect();
+say(c==='auth/user-mismatch'?'That was a different Google account.':c==='auth/popup-closed-by-user'?'':c==='permission-denied'?"Firebase didn't allow that. Check the Firestore rules.":authText(c))
+}
+};
+card.insertBefore(form,$('gatemsg'));if(input)input.focus()
+}
+
+/* load account data into the page without reloading it */
+function apply(json){
+let d;try{d=JSON.parse(json)}catch(e){return}
+if(!d||!Array.isArray(d.tasks)||!Array.isArray(d.cats)||!d.cats.length||!Array.isArray(d.notes)||!Array.isArray(d.folders))return;
+({cats,tasks,notes,folders,uid,nextColor,grid}=d);
+open=open.filter(id=>notes.some(n=>n.id===id));if(!open.includes(active))active=null;
+if(!folders.some(f=>f.id===cur))cur=null;
+clearUndo();draw();files();if(editing)editor();
+if(['light','dark','system'].includes(d.theme)){theme=d.theme;applyTheme()}
+if(Number.isInteger(d.level))setLevel(d.level);
+if(d.bg&&typeof d.bg.type==='string'){bg=d.bg;paintBg();bgPicker()}
+save()
+}
+/* a brand-new device only holds the sample content, which is safe to replace */
+function isStarter(json){
+const d=JSON.parse(json);
+return d.tasks.every(k=>k.t==='Try checking me off')&&d.notes.every(n=>n.title==='Welcome'&&n.body==='Open a folder or make a new note.')&&d.folders.length===2&&d.cats.length===3
+}
+const typing=()=>{const a=document.activeElement;return !!a&&$('gn').contains(a)&&a.matches('input[type=text],textarea,.rich')};
+function useAccount(json){store.set(BACKUP,snapshot());apply(json);setBase(snapshot());ready=true;say('Synced');push()}
+function useDevice(json){store.set(BACKUP,json);setBase(json);ready=true;push()}
+
+/* decide which copy wins when the account's data arrives */
+function receive(remote){
+if(wiping||!user)return;
+if(typing()){waiting=remote;return}
+waiting=null;save();
+const local=snapshot(),m=meta(),mine=m.uid===user.uid,other=m.uid&&!mine;
+if(other&&remote===null){[KEY,META,WALL,BACKUP].forEach(store.del);wiping=true;location.reload();return}
+if(remote===null&&mine&&m.base){
+ready=false;
+user.getIdToken(true).then(()=>say("This account's online data was deleted. Sign out, then sign in again.")).catch(()=>wipeDevice([KEY,META,WALL,SKIP,BACKUP]));
+return}
+if(remote===null){ready=true;push();return}
+if(remote===local){setBase(local);ready=true;say('Synced');return}
+if(mine&&remote===sent){setBase(remote);ready=true;push();return}
+if(mine&&m.base===local){useAccount(remote);return}
+if(mine&&m.base===remote){ready=true;push();return}
+if(!mine&&(other||isStarter(local))){useAccount(remote);return}
+ready=false;
+openGate('This device and your account have different tasks and notes. Which should we keep?',[
+['Keep my account',()=>{closeGate();useAccount(remote)},'on'],
+["Keep this device's",()=>{closeGate();useDevice(remote)}]])
+}
+document.addEventListener('focusout',()=>setTimeout(()=>{if(waiting!==null&&!typing())receive(waiting)},200));
+
+function push(){
+clearTimeout(pushTimer);
+if(!ready||!user||wiping)return;
+if(snapshot()===meta().base){say('Synced');return}
+say(navigator.onLine?'Syncing...':'Offline. Changes will sync later.');
+pushTimer=setTimeout(async()=>{
+const json=snapshot(),who=user;
+if(!who||wiping)return;
+if(new Blob([json]).size>900000){say('Too much data to sync. Delete or shorten some notes.');return}
+sent=json;
+try{
+await fb.setDoc(ref,{data:json,updatedAt:fb.serverTimestamp()});
+if(user!==who||wiping)return;
+setBase(json);if(snapshot()===json)say('Synced')
+}catch(e){syncError(e)}
+},800)
+}
+function syncError(e){
+say(e&&e.code==='permission-denied'?"Signed in, but this account isn't allowed to sync. Check the Firestore rules.":"Couldn't sync. Your changes are still saved on this device.")
+}
+onSaved=push;
+addEventListener('online',push);
+
+async function startAccount(){
+accountUI();
+if(location.protocol==='file:')return;
+try{
+const [a,b,c]=await Promise.all([import(FB+'app.js'),import(FB+'auth.js'),import(FB+'firestore.js')]);
+const app=a.initializeApp(firebaseConfig);
+fb={...b,...c,auth:b.getAuth(app),db:c.getFirestore(app)}
+}catch(e){accountNote="Sign-in couldn't load. Check your connection and refresh.";accountUI();return}
+accountNote='';
+fb.onAuthStateChanged(fb.auth,u=>{
+if(wiping)return;
+if(stop){stop();stop=null}
+clearTimeout(pushTimer);user=u;ready=false;sent=null;waiting=null;status='';
+if(!u){accountUI();if(!store.get(SKIP))signInGate();return}
+closeGate();store.del(SKIP);
+if(!u.emailVerified){say('Verify your email to start syncing.');verifyGate();return}
+connect()
+})
+}
+startAccount();
 </script>
 </body>
 </html>
