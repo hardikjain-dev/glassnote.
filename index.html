@@ -200,7 +200,9 @@ textarea{line-height:1.6}
 #gn #gate .g{display:flex;flex-direction:column;align-items:center;gap:10px;width:340px;max-width:100%;padding:28px 24px;text-align:center}
 #gate svg{overflow:visible;flex:none}
 #gate svg text{font-family:'Playfair Display',Georgia,serif;font-size:46px;font-weight:900;fill:#000;stroke:#000;stroke-width:.8px;stroke-linejoin:round}
-#gate svg text.gl{opacity:0;stroke:none}
+#gate svg text.gl{fill:url(#glint);opacity:0;stroke:none;pointer-events:none}
+#gn #gate .choices button{display:flex;align-items:center;justify-content:center;gap:8px;width:240px;max-width:100%;height:38px;text-align:center}
+#gate button i{font-size:16px}
 #gate p{margin:0 0 6px;font-size:14px;color:var(--ink)}
 #gn #gate button{min-height:36px;padding:6px 18px}
 #gate form{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%;margin:0}
@@ -296,21 +298,29 @@ const L=$('logo');L.textContent='';
 const s=document.createElementNS(NS,'svg');s.setAttribute('height','62');s.setAttribute('aria-hidden','true');L.append(s);
 let x=3;
 [...'glassnote.'].forEach(c=>{const g=document.createElementNS(NS,'g'),w=document.createElementNS(NS,'g'),t=document.createElementNS(NS,'text');t.textContent=c;t.setAttribute('x',x);t.setAttribute('y',43);w.setAttribute('filter','url(#lg)');w.append(t);const glint=t.cloneNode(true);glint.setAttribute('class','gl');g.append(w,glint);s.append(g);x+=(t.getComputedTextLength()||24)+1});
-s.setAttribute('width',x+4)
+s.setAttribute('width',x+4);
+if(typeof gateLogo==='function')gateLogo()
 }
 logo();
 if(document.fonts)document.fonts.load("900 46px 'Playfair Display'").then(logo,logo);
-let busy=false;
-$('logo').addEventListener('mouseenter',e=>{
-if(busy||still())return;busy=true;
-const letters=[...$('logo').firstChild.children];
+function wave(svg,e){
+if(!svg||svg.dataset.busy||still())return;svg.dataset.busy='1';
+const letters=[...svg.children];
 let from=0,best=Infinity;
 letters.forEach((s,n)=>{const r=s.getBoundingClientRect(),d=Math.abs(e.clientX-(r.left+r.width/2));if(d<best){best=d;from=n}});
 const runs=letters.map((s,n)=>{const delay=Math.abs(n-from)*35;
 s.lastChild.animate([{opacity:0},{opacity:.85,offset:.45},{opacity:0}],{duration:380,delay,easing:'ease-in-out'});
 return s.animate([{transform:'translateY(0)'},{transform:'translateY(-3px)',offset:.45},{transform:'translateY(0)'}],{duration:300,delay,easing:'ease-out'}).finished});
-Promise.all(runs).finally(()=>busy=false)});
-let cats=[{id:1,name:'School',color:'#4f7cac'},{id:2,name:'Robotics',color:'#4d8f83'},{id:3,name:'Personal',color:'#9a6d92'}];
+Promise.all(runs).finally(()=>delete svg.dataset.busy)
+}
+$('logo').addEventListener('mouseenter',e=>wave($('logo').firstChild,e));
+function gateLogo(){
+const old=document.querySelector('#gate svg');if(!old)return;
+const copy=$('logo').firstChild.cloneNode(true);delete copy.dataset.busy;
+copy.addEventListener('mouseenter',e=>wave(copy,e));
+old.replaceWith(copy)
+}
+let cats=[{id:1,name:'School',color:'#4f7cac'},{id:2,name:'Work',color:'#4d8f83'},{id:3,name:'Personal',color:'#9a6d92'}];
 const swatches=['#4f7cac','#4d8f83','#9a6d92','#8fa8cf','#8dbfae','#b7a4d6','#d79bb0','#d9a089','#c9ae72','#9bb58a','#8e9aaf','#b08f8f'];
 const now=new Date();
 let uid=10,nextColor=3,sel=iso(now),view=new Date(now.getFullYear(),now.getMonth(),1),last=0,startY=0,picking=null,editing=false,dark=false;
@@ -698,7 +708,7 @@ if(!kept)$('bgmsg').textContent="Showing it now, but there isn't room to save it
 };
 img.src=url
 };
-let theme='light';
+let theme='system';
 const mq=matchMedia('(prefers-color-scheme: dark)');
 function showTheme(){
 const w=$('sw');w.dataset.theme=theme;
@@ -749,7 +759,9 @@ if(onSaved)onSaved()
 const FACTORY=snapshot();
 if(saved&&Array.isArray(saved.tasks)&&Array.isArray(saved.cats)&&saved.cats.length&&Array.isArray(saved.notes)&&Array.isArray(saved.folders)){
 ({cats,tasks,notes,folders,uid,nextColor,grid}=saved);
-theme=['light','dark','system'].includes(saved.theme)?saved.theme:saved.dark?'dark':'light';
+theme=['light','dark','system'].includes(saved.theme)?saved.theme:saved.dark?'dark':'system';
+/* one time: guests still on the old "light" default move to System */
+try{if(theme==='light'&&!localStorage.getItem('glassnote-sync')&&!localStorage.getItem('glassnote-theme-v2'))theme='system'}catch(e){}
 dark=theme==='dark'||(theme==='system'&&mq.matches);
 level=pos=Number.isInteger(saved.level)?saved.level:1;
 $('gn').classList.add('still');
@@ -760,6 +772,14 @@ if(saved.bg&&typeof saved.bg.type==='string')bg=saved.bg;
 paint();paintBg();logo();
 requestAnimationFrame(()=>requestAnimationFrame(()=>$('gn').classList.remove('still')))
 }
+else{
+dark=mq.matches;
+$('gn').classList.add('still');
+$('gn').classList.toggle('dark',dark);document.documentElement.classList.toggle('dark',dark);
+showTheme();paint();paintBg();logo();
+requestAnimationFrame(()=>requestAnimationFrame(()=>$('gn').classList.remove('still')))
+}
+try{localStorage.setItem('glassnote-theme-v2','1')}catch(e){}
 draw();files();bgPicker();
 ['click','input','change','keyup','pointerup','focusout'].forEach(t=>document.addEventListener(t,()=>setTimeout(save),true));
 setInterval(save,1000);
@@ -803,16 +823,15 @@ function closeGate(){const g=$('gate');if(g)g.remove();document.querySelectorAll
 function openGate(text,actions){
 closeGate();
 const wrap=el('div'),card=el('div',null,'g');wrap.id='gate';card.setAttribute('role','dialog');card.setAttribute('aria-modal','true');card.setAttribute('aria-label',text);
-const mark=$('logo').firstChild.cloneNode(true),msg=el('div',null,null);msg.id='gatemsg';msg.setAttribute('role','status');
+const mark=document.createElementNS(NS,'svg'),msg=el('div',null,null);msg.id='gatemsg';msg.setAttribute('role','status');
 card.append(mark,el('p',text));
 actions.forEach(([label,fn,cls])=>card.append(btn(label,fn,cls)));
 card.append(msg);wrap.append(card);$('gn').append(wrap);
 document.querySelectorAll('#vT,#vN').forEach(e=>e.inert=true);
-anim(card,'up')
+anim(card,'up');gateLogo()
 }
 const skip=()=>{store.set(SKIP,'1');closeGate()};
-const note=()=>{const n=el('div',"With an account, your tasks and notes are stored online using Google's Firebase. The site's owner can access them, so don't save passwords or private information.",'fine');$('gate').firstChild.append(n)};
-const signInGate=()=>{openGate('Sign in to keep your tasks and notes on every device.',[['Sign in with Google',signIn,'on'],['Use email and password',()=>{say('');emailGate(false)}],['Continue without an account',skip,'ghost']]);note()};
+const signInGate=()=>{openGate('Sign in to keep your tasks and notes on every device.',[['Sign in with Google',signIn,'on'],['Use email and password',()=>{say('');emailGate(false)}],['Continue without an account',skip]]);const first=$('gate').querySelector('button');first.prepend(icon('brand-google'));$('gate').firstChild.classList.add('choices')};
 
 /* glassnote account: email + password (Firebase stores the password, this page never keeps it) */
 const authText=c=>({
@@ -853,7 +872,7 @@ if(create){const made=await fb.createUserWithEmailAndPassword(fb.auth,to,pw);awa
 else await fb.signInWithEmailAndPassword(fb.auth,to,pw)
 }catch(err){say(authText(err.code));go.disabled=false}
 };
-card.insertBefore(form,$('gatemsg'));if(create)note();email.focus()
+card.insertBefore(form,$('gatemsg'));email.focus()
 }
 function verifyGate(){
 openGate('We sent a link to '+user.email+'. Open it to verify your email, then come back.',[
