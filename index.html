@@ -196,32 +196,58 @@ textarea{line-height:1.6}
 </style>
 <style>
 /* sign-in screen */
-#gate{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(150,165,190,.18);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
-#gn #gate .g{display:flex;flex-direction:column;align-items:center;gap:10px;width:340px;max-width:100%;padding:28px 24px;text-align:center}
-#gate svg{overflow:visible;flex:none}
-#gate svg text{font-family:'Playfair Display',Georgia,serif;font-size:46px;font-weight:900;fill:#000;stroke:#000;stroke-width:.8px;stroke-linejoin:round}
-#gate svg text.gl{fill:url(#glint);opacity:0;stroke:none;pointer-events:none}
-#gn #gate .choices button{display:flex;align-items:center;justify-content:center;gap:8px;width:240px;max-width:100%;height:38px;text-align:center}
-#gate button i{font-size:16px}
-#gate p{margin:0 0 6px;font-size:14px;color:var(--ink)}
-#gn #gate button{min-height:36px;padding:6px 18px}
-#gate form{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%;margin:0}
-#gn #gate input{width:100%;height:36px;padding:0 14px;font:inherit;font-size:13px;color:var(--ink);background:var(--btn);border:1px solid var(--edge);border-radius:var(--pill);box-shadow:0 1px 4px rgba(15,23,42,.08);outline:0}
-#gn #gate input:focus{background:var(--hi)}
-#gate{overflow-y:auto}
-#gn #gate .g{margin:auto}
-#gn.dark #gate{background:rgba(10,12,18,.4)}
+.gate{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(150,165,190,.18);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+#gn .gate .g{display:flex;flex-direction:column;align-items:center;gap:10px;width:340px;max-width:100%;padding:28px 24px;text-align:center}
+.gate svg{overflow:visible;flex:none}
+.gate svg text{font-family:'Playfair Display',Georgia,serif;font-size:46px;font-weight:900;fill:#000;stroke:#000;stroke-width:.8px;stroke-linejoin:round}
+.gate svg text.gl{fill:url(#glint);opacity:0;stroke:none;pointer-events:none}
+#gn .gate .choices button{display:flex;align-items:center;justify-content:center;gap:8px;width:240px;max-width:100%;height:38px;text-align:center}
+.gate button i{font-size:16px}
+.gate p{margin:0 0 6px;font-size:14px;color:var(--ink)}
+#gn .gate button{min-height:36px;padding:6px 18px}
+.gate form{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%;margin:0}
+#gn .gate input{width:100%;height:36px;padding:0 14px;font:inherit;font-size:13px;color:var(--ink);background:var(--btn);border:1px solid var(--edge);border-radius:var(--pill);box-shadow:0 1px 4px rgba(15,23,42,.08);outline:0}
+#gn .gate input:focus{background:var(--hi)}
+.gate{overflow-y:auto}
+#gn .gate .g{margin:auto}
+#gn.dark .gate{background:rgba(10,12,18,.4)}
 .fine{font-size:11.5px;line-height:1.5;color:var(--soft);margin-top:4px}
 .danger{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
 #gn button.red{color:var(--red)!important}
 #gatemsg:not(:empty){font-size:12px;color:var(--soft)}
 #gn #set{max-height:calc(100vh - 90px);max-height:calc(100dvh - 90px);overflow-y:auto}
 </style>
+<style>
+/* crossfade when the background changes */
+#gn{isolation:isolate}
+.bgfade{position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:inherit}
+/* tidier settings */
+#set hr{height:1px;border:0;background:var(--line);margin:14px 0}
+/* sign-in panels: the glass resizes to fit whatever is inside */
+#gn .gate .g.gcard{display:block;overflow:hidden;transition:height .34s cubic-bezier(.3,1.12,.45,1),transform .2s}
+.gatein{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px}
+.gate .ghosted{position:absolute;left:24px;right:24px;top:28px;pointer-events:none}
+#gatemsg:empty{display:none}
+#gn .gate form button[type=submit],#gn .gate .choices button{width:240px;max-width:100%;height:38px}
+#gn .gate button.small{min-height:0;padding:3px 10px;font-size:12px;color:var(--soft)!important}
+.gate .links{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 10px}
+#gn .gate button.forgot{align-self:flex-end;margin-top:-4px}
+.gate.leaving{pointer-events:none}
+</style>
+<style>
+#glint .a{stop-opacity:1}
+#glint .b{stop-color:#4a78e0;stop-opacity:.95}
+#gn{--gl:#4a78e0}
+#gn.dark{--gl:#9fc0ff}
+#gn.dark #glint .a{stop-opacity:.7}
+#gn.dark #glint .b{stop-color:#fff;stop-opacity:.15}
+#gn:not(.dark) #logo text.gl,#gn:not(.dark) .gate svg text.gl{stroke:url(#glint);stroke-width:1.2px}
+</style>
 </head>
 <body>
 <h1 class="sr-only">glassnote planner with a flat glass logo, settings, calendar, editable task list, and notes with tabs, folders, grid and list views.</h1>
 <div id="gn">
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><linearGradient id="glint" x1="0" y1="0" x2="1" y2=".6"><stop offset=".2" stop-color="#fff" stop-opacity="0"/><stop class="a" offset=".42" stop-opacity=".7"/><stop offset=".52" stop-color="#fff"/><stop offset=".68" stop-color="#fff" stop-opacity="0"/></linearGradient><filter id="lg" x="-20%" y="-30%" width="140%" height="170%" color-interpolation-filters="sRGB">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><linearGradient id="glint" x1="0" y1="0" x2="1" y2=".6"><stop offset=".2" stop-color="#fff" stop-opacity="0"/><stop class="a" offset=".42" stop-opacity=".7"/><stop offset=".52" stop-color="#fff"/><stop class="b" offset=".66"/><stop offset=".8" stop-color="#fff" stop-opacity="0"/></linearGradient><filter id="lg" x="-20%" y="-30%" width="140%" height="170%" color-interpolation-filters="sRGB">
 <feFlood id="lgt" flood-opacity=".28" result="tc"/><feComposite in="tc" in2="SourceAlpha" operator="in" result="body"/>
 <feMorphology in="SourceAlpha" operator="erode" radius=".7" result="er"/><feComposite in="SourceAlpha" in2="er" operator="out" result="ra"/><feFlood id="lgr"/><feComposite in2="ra" operator="in" result="rim"/>
 <feOffset in="SourceAlpha" dx="1" dy="1.2" result="o1"/><feComposite in="SourceAlpha" in2="o1" operator="out" result="e1"/><feFlood id="lgl"/><feComposite in2="e1" operator="in" result="light"/>
@@ -240,15 +266,15 @@ textarea{line-height:1.6}
 </div>
 <div id="set" class="g">
 <div style="font-weight:500;margin-bottom:10px;color:var(--ink)">Settings</div>
-<div style="font-size:13px;color:var(--soft);margin-bottom:6px">Theme</div>
+<hr style="margin-top:0"><div style="font-size:13px;color:var(--soft);margin-bottom:6px">Theme</div>
 <div id="sw" role="radiogroup" aria-label="Theme" data-theme="light"><span id="knob"></span><button class="opt" role="radio" data-v="light"><i class="ti ti-sun" aria-hidden="true"></i> Light</button><button class="opt" role="radio" data-v="dark"><i class="ti ti-moon" aria-hidden="true"></i> Dark</button><button class="opt" role="radio" data-v="system"><i class="ti ti-device-desktop" aria-hidden="true"></i> System</button></div>
-<div style="font-size:13px;color:var(--soft);margin:14px 0 6px">Glass</div>
+<hr><div style="font-size:13px;color:var(--soft);margin-bottom:6px">Glass</div>
 <div id="glass" role="slider" tabindex="0" aria-label="Glass level from frosted to clear" aria-valuemin="1" aria-valuemax="7" aria-valuenow="2"><div class="trk"></div><div id="fill"></div><div id="thumb"></div></div>
 <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--soft)"><span>Frosted</span><span>Clear</span></div>
-<div style="font-size:13px;color:var(--soft);margin:14px 0 8px">Background</div>
+<hr><div style="font-size:13px;color:var(--soft);margin-bottom:8px">Background</div>
 <div id="bgs"></div><div id="bgmsg" role="status"></div>
 <input id="file" type="file" accept="image/*" hidden>
-<div style="font-size:13px;color:var(--soft);margin:14px 0 6px">Account</div>
+<hr><div style="font-size:13px;color:var(--soft);margin-bottom:6px">Account</div>
 <div id="acct"></div>
 </div>
 <div id="vT" style="display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start">
@@ -309,7 +335,7 @@ const letters=[...svg.children];
 let from=0,best=Infinity;
 letters.forEach((s,n)=>{const r=s.getBoundingClientRect(),d=Math.abs(e.clientX-(r.left+r.width/2));if(d<best){best=d;from=n}});
 const runs=letters.map((s,n)=>{const delay=Math.abs(n-from)*35;
-s.lastChild.animate([{opacity:0},{opacity:.85,offset:.45},{opacity:0}],{duration:380,delay,easing:'ease-in-out'});
+s.lastChild.animate([{opacity:0},{opacity:dark?.85:1,offset:.45},{opacity:0}],{duration:dark?380:520,delay,easing:'ease-in-out'});
 return s.animate([{transform:'translateY(0)'},{transform:'translateY(-3px)',offset:.45},{transform:'translateY(0)'}],{duration:300,delay,easing:'ease-out'}).finished});
 Promise.all(runs).finally(()=>delete svg.dataset.busy)
 }
@@ -368,11 +394,11 @@ $('day').textContent=new Date(sel+'T00:00').toLocaleDateString('en-US',{weekday:
 const L=$('list'),h0=L.offsetHeight;L.getAnimations().filter(a=>!a.animationName).forEach(a=>a.cancel());L.style.overflow='';L.textContent='';
 cats.forEach(c=>{
 const head=el('div',null,'chead');
-const i=bubble('add a task...','Add '+c.name+' task',v=>{tasks.push({t:v,c:c.id,d:sel,done:false});draw();L.querySelector('input[data-c="'+c.id+'"]').focus({preventScroll:true})},true);
+const i=bubble('add a task...','Add '+c.name+' task',v=>{tasks.push({t:v,c:c.id,d:sel,done:false});draw();const made=[...L.querySelectorAll('.task')].filter(x=>x.dataset.c===String(c.id)).pop();if(made)anim(made,'up');L.querySelector('input[data-c="'+c.id+'"]').focus({preventScroll:true})},true);
 i.dataset.c=c.id;
 head.append(el('span',c.name||'Untitled','cat','font-size:13px;font-weight:500;color:'+c.color),i);L.append(head);
 tasks.filter(k=>k.d===sel&&k.c===c.id).forEach(k=>{
-const r=el('div',null,'task'+(k.done?' done':''));
+const r=el('div',null,'task'+(k.done?' done':''));r.dataset.c=c.id;
 const x=el('input',null,'ck');x.type='checkbox';x.checked=k.done;x.style.setProperty('--c',c.color);x.setAttribute('aria-label','Done: '+k.t);
 x.onchange=()=>{k.done=x.checked;r.classList.toggle('done',k.done);cal()};
 const s=el('span',null,'tbody'),tx=el('span',k.t,'tx');tx.tabIndex=0;tx.setAttribute('role','button');tx.title='Click to rename';
@@ -380,7 +406,7 @@ tx.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();rename(k,s)}};
 s.onmousedown=e=>{if(e.target.tagName!=='INPUT')e.preventDefault()};
 s.onclick=e=>rename(k,s,e);s.append(tx);
 const g=ibtn('calendar-plus','Add to Google Calendar',()=>{const b=new Date(k.d+'T00:00');b.setDate(b.getDate()+1);openLink('https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(k.t)+'&dates='+k.d.replace(/-/g,'')+'/'+iso(b).replace(/-/g,''))},'ghost act');
-const del=ibtn('trash','Delete task',()=>{tasks.splice(tasks.indexOf(k),1);draw()},'act');
+const del=ibtn('trash','Delete task',()=>vanish(r,()=>{const at=tasks.indexOf(k);if(at>-1)tasks.splice(at,1);draw()}),'act');
 r.append(x,s,g,del);L.append(r)})
 });
 const h1=L.offsetHeight;
@@ -393,7 +419,7 @@ const r=el('div',null,null,'display:flex;gap:8px;align-items:center;margin-top:8
 const dot=btn(null,()=>{picking=picking===c.id?null:c.id;grow(E,editor)},'dot');dot.style.setProperty('background',c.color,'important');dot.setAttribute('aria-label','Category color');
 const name=el('input',null,null,'flex:1;min-width:0;height:30px;padding:0 12px');name.type='text';name.value=c.name;name.setAttribute('aria-label','Category name');name.oninput=()=>{c.name=name.value;list()};
 r.append(dot,name);
-if(cats.length>1)r.append(ibtn('trash','Delete category (tasks move to another)',()=>{cats=cats.filter(o=>o!==c);tasks.forEach(k=>{if(k.c===c.id)k.c=cats[0].id});grow(E,editor);draw()}));
+if(cats.length>1)r.append(ibtn('trash','Delete category (tasks move to another)',()=>vanish(r,()=>{cats=cats.filter(o=>o!==c);tasks.forEach(k=>{if(k.c===c.id)k.c=cats[0].id});editor();draw()})));
 E.append(r);
 if(picking===c.id){
 const pop=el('div',null,'pop');
@@ -411,18 +437,27 @@ if(editing){E.style.display='flow-root';editor();const a=slide(E,0,E.offsetHeigh
 else{const a=slide(E,E.offsetHeight,0,200);const end=()=>{E.style.display='none';E.style.overflow=''};if(a)a.onfinish=end;else end()}
 };
 function draw(){cal();list()}
+/* shrink-and-fade something away, then do the real removal */
+function vanish(e,then){
+if(!e||!e.isConnected||still()){then();return}
+if(e.dataset.going)return;e.dataset.going='1';e.style.overflow='hidden';e.style.pointerEvents='none';
+const c=getComputedStyle(e);
+const a=e.animate([{height:e.offsetHeight+'px',minHeight:c.minHeight,marginTop:c.marginTop,marginBottom:c.marginBottom,paddingTop:c.paddingTop,paddingBottom:c.paddingBottom,opacity:1},{height:'0px',minHeight:'0px',marginTop:'0px',marginBottom:'0px',paddingTop:'0px',paddingBottom:'0px',opacity:0}],{duration:210,easing:'ease'});
+a.onfinish=a.oncancel=then
+}
+const fadeOut=(e,then)=>{if(!e||still()){then();return}e.animate([{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(.92)'}],{duration:170,easing:'ease-in'}).onfinish=then};
 function move(s){view.setMonth(view.getMonth()+s);cal();anim($('cal'),s>0?'fromB':'fromT')}
 $('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);
 $('tod').onclick=()=>{view=new Date(now.getFullYear(),now.getMonth(),1);sel=iso(now);draw();anim($('cal'),'up')};
 $('calBox').addEventListener('wheel',e=>{e.preventDefault();const t=Date.now();if(Math.abs(e.deltaY)>8&&t-last>500){last=t;move(e.deltaY>0?1:-1)}},{passive:false});
 $('cal').addEventListener('touchstart',e=>startY=e.touches[0].clientY,{passive:true});
 $('cal').addEventListener('touchend',e=>{const dy=e.changedTouches[0].clientY-startY;if(Math.abs(dy)>50)move(dy<0?1:-1)});
-let folders=[{id:1,name:'School'},{id:2,name:'Robotics'}];
+let folders=[{id:1,name:'School'},{id:2,name:'Work'},{id:4,name:'Personal'}];
 let notes=[{id:3,title:'Welcome',body:'Open a folder or make a new note.',f:null,m:Date.now()}];
 let open=[],active=null,cur=null,grid=true,undoTimer=0,undoAnim=null;
 const day=t=>new Date(t).toLocaleDateString('en-US',{month:'short',day:'numeric'});
 function pill(){const a=$('tabs').querySelector('.tab.on');if(a&&a.offsetWidth){$('pill').style.left=a.offsetLeft+'px';$('pill').style.width=a.offsetWidth+'px'}}
-function openNote(id){if(!open.includes(id))open.push(id);active=id;files();anim($('body'),'up')}
+function openNote(id){const fresh=!open.includes(id);if(fresh)open.push(id);active=id;files();anim($('body'),'up');if(fresh){const t=$('tabs').querySelector('.tab.on');if(t)anim(t,'up')}}
 function go(f){cur=f;active=null;files();anim($('body'),'up')}
 function newNote(){const n={id:uid++,title:'',body:'',rich:true,f:cur,m:Date.now()};notes.push(n);openNote(n.id)}
 function clearUndo(){clearTimeout(undoTimer);if(undoAnim){undoAnim.onfinish=null;undoAnim.cancel();undoAnim=null}const U=$('undo');U.textContent='';U.style.overflow=''}
@@ -438,7 +473,7 @@ function remove(n){
 notes=notes.filter(x=>x!==n);open=open.filter(o=>o!==n.id);if(active===n.id)active=null;files();
 clearUndo();
 const U=$('undo');
-U.append(el('span','Deleted "'+(n.title||'Untitled')+'"'),ibtn('arrow-back-up','Undo',()=>{if(!folders.some(f=>f.id===n.f))n.f=null;notes.push(n);clearUndo();files()},'ghost'));
+U.append(el('span','Deleted "'+(n.title||'Untitled')+'"'),ibtn('arrow-back-up','Undo',()=>{if(!folders.some(f=>f.id===n.f))n.f=null;notes.push(n);files();anim($('body'),'up');fadeOut(U,clearUndo)},'ghost'));
 anim(U,'up');
 undoTimer=setTimeout(fadeUndo,5000)
 }
@@ -519,7 +554,7 @@ function item(ic,name,sub,date,fn,note){
 const w=el('div',null,grid?'card':'row'),b=btn(null,fn,'main');
 if(grid){b.append(icon(ic),' '+name,el('small',sub))}else{b.append(icon(ic),el('span',name,'nm'),el('span',date,'meta'))}
 w.append(b);
-if(note)w.append(ibtn('trash','Delete note',()=>remove(note),'act'));
+if(note)w.append(ibtn('trash','Delete note',()=>fadeOut(w,()=>remove(note)),'act'));
 else if(!grid)w.append(el('span',null,null,'width:28px;flex:none'));
 return w
 }
@@ -537,7 +572,7 @@ const home=el('div',null,'tab'+(active===null?' on':'')),h=btn(null,()=>go(cur))
 open.forEach(id=>{
 const n=notes.find(x=>x.id===id),w=el('div',null,'tab'+(active===id?' on':''));
 const t=btn(null,()=>openNote(id)),name=el('span',n.title||'Untitled');t.append(icon('file-text'),' ',name);labels[id]=name;
-const x=btn('×',()=>{open=open.filter(o=>o!==id);if(active===id)active=null;files()},'x');x.setAttribute('aria-label','Close tab');
+const x=btn('×',()=>fadeOut(w,()=>{const was=active===id;open=open.filter(o=>o!==id);if(was)active=null;files();if(was)anim($('body'),'up')}),'x');x.setAttribute('aria-label','Close tab');
 w.append(t,x);T.append(w)});
 T.append(ibtn('plus','New note',newNote,'ghost'));
 pill();
@@ -568,7 +603,7 @@ const bar=el('div',null,'nbar');
 const pick=el('select');pick.setAttribute('aria-label','Move to folder');
 [{id:'',name:'All files'},...folders].forEach(f=>{const o=el('option',f.name||'Untitled');o.value=f.id;pick.append(o)});
 pick.value=n.f===null?'':n.f;pick.onchange=()=>{n.f=pick.value?Number(pick.value):null;cur=n.f};
-bar.append(el('span','Folder:'),pick,ibtn('trash','Delete note',()=>remove(n)));
+bar.append(el('span','Folder:'),pick,ibtn('trash','Delete note',()=>fadeOut($('body'),()=>remove(n))));
 B.append(title,tools,text,bar)
 }
 function tab(t){$('vT').style.display=t?'flex':'none';$('vN').style.display=t?'none':'block';$('tT').classList.toggle('on',t);$('tN').classList.toggle('on',!t);anim($(t?'vT':'vN'),'up');if(!t)pill()}
@@ -677,9 +712,16 @@ G.backgroundSize='cover';G.backgroundPosition='center';G.backgroundAttachment='f
 }
 if(base){G.backgroundColor=base;document.body.style.background=base}
 }
-function setBg(next){bg=next;$('bgmsg').textContent='';paintBg();bgPicker()}
+function fadeBg(){
+if(still()||$('gn').classList.contains('still'))return;
+const c=getComputedStyle($('gn')),l=el('div',null,'bgfade');
+['backgroundColor','backgroundImage','backgroundSize','backgroundPosition','backgroundAttachment'].forEach(k=>l.style[k]=c[k]);
+$('gn').append(l);
+l.animate([{opacity:1},{opacity:0}],{duration:450,easing:'ease',fill:'forwards'}).onfinish=()=>l.remove()
+}
+function setBg(next){fadeBg();bg=next;$('bgmsg').textContent='';paintBg();bgPicker()}
 function bgPicker(){
-const P=$('bgs');P.textContent='';
+const P=$('bgs'),h0=P.offsetHeight;queueMicrotask(()=>{if(h0)slide(P,h0,P.offsetHeight,220)});P.textContent='';
 const swatch=(label,fill,on,fn)=>{const b=btn(null,fn,'dot'+(on?' on':''));b.style.setProperty('background',fill,'important');b.title=label;b.setAttribute('aria-label',label+' background');b.setAttribute('aria-pressed',on);P.append(b)};
 PRESETS.forEach(p=>swatch(p.name,p.dot,p.id==='default'?bg.type==='default':bg.type==='preset'&&bg.id===p.id,()=>setBg(p.id==='default'?{type:'default'}:{type:'preset',id:p.id})));
 const spec=el('label',null,'spec'+(bg.type==='color'?' on':'')),inp=el('input');inp.type='color';inp.value=bg.color||'#b9cdea';inp.setAttribute('aria-label','Custom background color');spec.title='Custom color';
@@ -718,7 +760,7 @@ function applyTheme(){
 const next=theme==='dark'||(theme==='system'&&mq.matches);
 showTheme();
 if(next===dark)return;dark=next;
-requestAnimationFrame(()=>requestAnimationFrame(()=>{$('gn').classList.toggle('dark',dark);document.documentElement.classList.toggle('dark',dark);paint();paintBg();logo()}))
+requestAnimationFrame(()=>requestAnimationFrame(()=>{fadeBg();$('gn').classList.toggle('dark',dark);document.documentElement.classList.toggle('dark',dark);paint();paintBg();logo()}))
 }
 $('sw').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
 theme=b.dataset.v;applyTheme();
@@ -804,7 +846,8 @@ const meta=()=>{try{return JSON.parse(store.get(META))||{}}catch(e){return{}}};
 const setBase=json=>{if(user)store.set(META,JSON.stringify({uid:user.uid,base:json}))};
 
 function accountUI(){
-const A=$('acct');A.textContent='';
+const A=$('acct'),h0=A.offsetHeight;
+queueMicrotask(()=>queueMicrotask(()=>{if(h0&&Math.abs(A.offsetHeight-h0)>2){const a=slide(A,h0,A.offsetHeight,240);if(a)a.onfinish=()=>A.style.overflow=''}}));A.textContent='';
 const danger=()=>{
 const row=el('div',null,'danger');
 row.append(btn('Reset data',()=>{settings(false);say('');confirmGate('reset')},'ghost'));
@@ -813,25 +856,47 @@ A.append(row)};
 queueMicrotask(()=>{if(!A.querySelector('.danger'))danger()});
 const line=t=>A.append(el('div',t,null,'font-size:12px;color:var(--soft);margin-bottom:6px;overflow-wrap:anywhere'));
 if(accountNote){line(accountNote);return}
-if(user){line(user.email||'Signed in');if(status)line(status);A.append(btn('Sign out',leave));if(!user.emailVerified)A.append(btn('Verify email',()=>{settings(false);verifyGate()},'ghost'))}
+if(user){line(user.email||'Signed in');if(status)line(status);A.append(btn('Sign out',()=>leave()));if(!user.emailVerified)A.append(btn('Verify email',()=>{settings(false);verifyGate()},'ghost'))}
 else{if(status)line(status);A.append(btn('Sign in',()=>{settings(false);say('');signInGate()}))}
 }
-function say(t){status=t;accountUI();const m=$('gatemsg');if(m)m.textContent=t}
+function say(t){status=t;accountUI();const m=$('gatemsg');if(m&&m.textContent!==t){m.textContent=t;if(t)anim(m,'up')}}
 
-/* glass card shown over the page */
-function closeGate(){const g=$('gate');if(g)g.remove();document.querySelectorAll('#vT,#vN').forEach(e=>e.inert=false)}
-function openGate(text,actions){
-closeGate();
-const wrap=el('div'),card=el('div',null,'g');wrap.id='gate';card.setAttribute('role','dialog');card.setAttribute('aria-modal','true');card.setAttribute('aria-label',text);
-const mark=document.createElementNS(NS,'svg'),msg=el('div',null,null);msg.id='gatemsg';msg.setAttribute('role','status');
-card.append(mark,el('p',text));
-actions.forEach(([label,fn,cls])=>card.append(btn(label,fn,cls)));
-card.append(msg);wrap.append(card);$('gn').append(wrap);
-document.querySelectorAll('#vT,#vN').forEach(e=>e.inert=true);
-anim(card,'up');gateLogo()
+/* glass card shown over the page. It stays up between screens and resizes to fit. */
+const lock=on=>document.querySelectorAll('#vT,#vN').forEach(e=>e.inert=on);
+function closeGate(){
+const g=$('gate');if(!g)return;
+lock(false);g.removeAttribute('id');g.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));g.classList.add('leaving');g.inert=true;
+if(still()){g.remove();return}
+g.firstChild.animate([{transform:'scale(1)'},{transform:'scale(.92)'}],{duration:200,easing:'ease-in',fill:'forwards'});
+g.animate([{opacity:1},{opacity:0}],{duration:220,easing:'ease-in',fill:'forwards'}).onfinish=()=>g.remove()
 }
+const sizer=new ResizeObserver(list=>list.forEach(({target})=>{const card=target.parentNode;if(card&&target.offsetHeight)card.style.height=(target.offsetHeight+56)+'px'}));
+function openGate(text,actions){
+let wrap=$('gate');const fresh=!wrap;
+let card,old=null;
+if(fresh){wrap=el('div',null,'gate');wrap.id='gate';card=el('div',null,'g gcard');card.setAttribute('role','dialog');card.setAttribute('aria-modal','true');wrap.append(card)}
+else{card=wrap.firstChild;card.querySelectorAll('.ghosted').forEach(e=>e.remove());old=$('gatein');sizer.unobserve(old);old.removeAttribute('id');old.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'))}
+card.setAttribute('aria-label',text||'Sign in');
+const inner=el('div',null,'gatein'),msg=el('div');inner.id='gatein';msg.id='gatemsg';msg.setAttribute('role','status');
+inner.append(document.createElementNS(NS,'svg'));
+if(text)inner.append(el('p',text));
+actions.forEach(([label,fn,cls])=>inner.append(btn(label,fn,cls)));
+inner.append(msg);card.prepend(inner);
+if(fresh)$('gn').append(wrap);
+lock(true);gateLogo();sizer.observe(inner);
+if(old){
+old.className='gatein ghosted';old.inert=true;card.append(old);
+if(still())old.remove();else{
+old.animate([{opacity:1},{opacity:0}],{duration:160,fill:'forwards'}).onfinish=()=>old.remove();
+[...inner.children].slice(1).forEach((c,n)=>c.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:260,delay:60+n*25,easing:'ease-out',fill:'backwards'}))}
+}else if(!still()){
+wrap.animate([{opacity:0},{opacity:1}],{duration:260,easing:'ease-out'});
+card.animate([{transform:'scale(.9) translateY(10px)'},{transform:'none'}],{duration:340,easing:'cubic-bezier(.3,1.25,.45,1)'})
+}
+}
+const small=(label,fn)=>{const b=btn(label,fn,'ghost small');b.type='button';return b};
 const skip=()=>{store.set(SKIP,'1');closeGate()};
-const signInGate=()=>{openGate('Sign in to keep your tasks and notes on every device.',[['Sign in with Google',signIn,'on'],['Use email and password',()=>{say('');emailGate(false)}],['Continue without an account',skip]]);const first=$('gate').querySelector('button');first.prepend(icon('brand-google'));$('gate').firstChild.classList.add('choices')};
+const signInGate=()=>{openGate('Sign in to keep your tasks and notes on every device.',[['Sign in with Google',signIn,'on'],['Use email and password',()=>{say('');emailGate(false)}],['Continue without an account',skip]]);const first=$('gatein').querySelector('button');first.prepend(icon('brand-google'));$('gatein').classList.add('choices')};
 
 /* glassnote account: email + password (Firebase stores the password, this page never keeps it) */
 const authText=c=>({
@@ -845,21 +910,20 @@ const authText=c=>({
 'auth/too-many-requests':'Too many tries. Wait a few minutes.',
 'auth/network-request-failed':'No connection. Try again.',
 'auth/operation-not-allowed':"Email sign-in isn't turned on in Firebase yet."}[c]||"That didn't work. "+(c||''));
+function field(form,type,label,auto){const i=el('input');i.type=type;i.placeholder=label;i.autocomplete=auto;i.setAttribute('aria-label',label);form.append(i);return i}
+function gateForm(){const form=el('form');form.noValidate=true;$('gatein').insertBefore(form,$('gatemsg'));return form}
+function submit(form,label,cls){const b=el('button',label,cls||'on');b.type='submit';form.append(b);return b}
 function emailGate(create,typed){
-openGate(create?'Create your glassnote account':'Sign in to glassnote',[]);
-const card=$('gate').firstChild,form=el('form');form.noValidate=true;
-const field=(type,label,auto)=>{const i=el('input');i.type=type;i.placeholder=label;i.autocomplete=auto;i.setAttribute('aria-label',label);form.append(i);return i};
-const email=field('email','Email','email'),pass=field('password',create?'Password (8+ characters)':'Password',create?'new-password':'current-password');
-const again=create?field('password','Repeat password','new-password'):null;
+openGate(create?'Create your account':'',[]);
+const form=gateForm();
+const email=field(form,'email','Email','email'),pass=field(form,'password',create?'Password (8+ characters)':'Password',create?'new-password':'current-password');
+const again=create?field(form,'password','Repeat password','new-password'):null;
 email.value=typed||'';
-const go=el('button',create?'Create account':'Sign in','on');go.type='submit';form.append(go);
-const link=(label,fn)=>{const b=btn(label,fn,'ghost');b.type='button';form.append(b)};
-link(create?'I already have an account':'Create an account',()=>{say('');emailGate(!create,email.value)});
-if(!create)link('Forgot password?',async()=>{
-const to=email.value.trim();if(!to){say('Type your email first.');return}
-try{await fb.sendPasswordResetEmail(fb.auth,to);say('If that email has an account, a reset link is on its way. Check spam too.')}catch(e){say(authText(e.code))}
-});
-link('Back',()=>{say('');signInGate()});
+if(!create){const f=small('Forgot password?',()=>{say('');forgotGate(email.value)});f.classList.add('forgot');form.append(f)}
+const go=submit(form,create?'Create account':'Sign in');
+const links=el('div',null,'links');
+links.append(small(create?'I already have an account':'Create an account',()=>{say('');emailGate(!create,email.value)}),small('Back',()=>{say('');signInGate()}));
+form.append(links);
 form.onsubmit=async e=>{
 e.preventDefault();
 const to=email.value.trim(),pw=pass.value;
@@ -872,16 +936,68 @@ if(create){const made=await fb.createUserWithEmailAndPassword(fb.auth,to,pw);awa
 else await fb.signInWithEmailAndPassword(fb.auth,to,pw)
 }catch(err){say(authText(err.code));go.disabled=false}
 };
-card.insertBefore(form,$('gatemsg'));email.focus()
+email.focus({preventScroll:true})
 }
+function forgotGate(typed){
+openGate("Reset your password. We'll email you a link to choose a new one.",[]);
+const form=gateForm(),email=field(form,'email','Email','email');email.value=typed||'';
+const go=submit(form,'Send reset link');
+form.append(small('Back to sign in',()=>{say('');emailGate(false,email.value)}));
+form.onsubmit=async e=>{
+e.preventDefault();
+const to=email.value.trim();if(!to){say('Type your email first.');return}
+go.disabled=true;say('');
+try{await fb.sendPasswordResetEmail(fb.auth,to)}catch(err){say(authText(err.code));go.disabled=false;return}
+openGate('Check your email. If '+to+' has an account, a link is on its way. Look in spam too.',[['Back to sign in',()=>emailGate(false,to),'on']])
+};
+email.focus({preventScroll:true})
+}
+/* screens opened by the links in Firebase's emails */
+const linkQuery=new URLSearchParams(location.search);
+const linkMode=linkQuery.get('mode'),linkCode=linkQuery.get('oobCode');
+let acting=!!(linkCode&&(linkMode==='resetPassword'||linkMode==='verifyEmail'));
+function finishLink(){history.replaceState(null,'',location.pathname);location.reload()}
+const dead=()=>openGate('That link has expired or was already used. Ask for a new one.',[['Continue to glassnote',finishLink,'on']]);
+async function handleLink(){
+openGate('One moment...',[]);
+if(linkMode==='verifyEmail'){
+try{await fb.applyActionCode(fb.auth,linkCode)}catch(e){dead();return}
+openGate('Your email is verified. You can sync now.',[['Continue to glassnote',finishLink,'on']]);return}
+let address;
+try{address=await fb.verifyPasswordResetCode(fb.auth,linkCode)}catch(e){dead();return}
+openGate('Choose a new password for '+address,[]);
+const form=gateForm();
+const hidden=field(form,'email','Email','username');hidden.value=address;hidden.hidden=true;
+const pass=field(form,'password','New password (8+ characters)','new-password'),again=field(form,'password','Repeat new password','new-password');
+const go=submit(form,'Save new password');
+form.append(small('Cancel',finishLink));
+form.onsubmit=async e=>{
+e.preventDefault();
+if(pass.value.length<8){say('Use at least 8 characters.');return}
+if(pass.value!==again.value){say("The passwords don't match.");return}
+go.disabled=true;say('');
+try{await fb.confirmPasswordReset(fb.auth,linkCode,pass.value)}catch(err){if(/action-code/.test(err.code))dead();else{say(authText(err.code));go.disabled=false}return}
+openGate('Password changed. Sign in with your new password.',[['Continue to glassnote',()=>{store.del(SKIP);finishLink()},'on']])
+};
+pass.focus({preventScroll:true})
+}
+let watcher=0;
 function verifyGate(){
 openGate('We sent a link to '+user.email+'. Open it to verify your email, then come back.',[
-["I've verified it",async()=>{
-try{await user.reload();if(!user.emailVerified){say('Not verified yet. Check your inbox and spam.');return}await user.getIdToken(true);closeGate();connect()}catch(e){say(authText(e.code))}
-},'on'],
+["I've verified it",()=>checkVerified(true),'on'],
 ['Send the link again',async()=>{try{await fb.sendEmailVerification(user);say('Sent.')}catch(e){say(authText(e.code))}}],
-['Use without syncing for now',closeGate,'ghost'],
-['Sign out',leave,'ghost']])
+['Use without syncing for now',()=>{clearInterval(watcher);closeGate()},'ghost'],
+['Sign out',()=>leave(),'ghost']]);
+$('gatein').classList.add('choices');
+clearInterval(watcher);watcher=setInterval(()=>checkVerified(false),4000)
+}
+/* also runs by itself, so the panel moves on once the link has been opened */
+async function checkVerified(asked){
+const who=user;if(!who){clearInterval(watcher);return}
+try{await who.reload();
+if(!who.emailVerified){if(asked)say('Not verified yet. Check your inbox and spam.');return}
+await who.getIdToken(true);if(user!==who)return;clearInterval(watcher);closeGate();connect()
+}catch(e){if(asked)say(authText(e.code))}
 }
 function connect(){
 if(stop)stop();say('Connecting...');
@@ -906,11 +1022,12 @@ say(c==='auth/popup-blocked'?'Your browser blocked the sign-in window. Allow pop
 :"Couldn't sign in. "+c)
 })
 }
-async function leave(){
+async function leave(sure){
 if(meta().uid!==user.uid){
 try{await fb.signOut(fb.auth);closeGate()}catch(e){say("Couldn't sign out. Try again.")}
 return}
-if(snapshot()!==meta().base&&!confirm("Some changes haven't synced yet and will be lost if you sign out. Sign out anyway?"))return;
+if(snapshot()!==meta().base&&sure!==true){
+settings(false);openGate("Some changes haven't synced yet and will be lost if you sign out.",[['Sign out anyway',()=>leave(true),'red'],['Cancel',closeGate,'on']]);$('gatein').classList.add('choices');return}
 wiping=true;
 if(stop)stop();
 try{await fb.signOut(fb.auth)}catch(e){wiping=false;say("Couldn't sign out. Try again.");return}
@@ -925,7 +1042,7 @@ if(signed&&!fb)return;
 const byPassword=signed&&user.providerData.some(p=>p.providerId==='password');
 openGate(del?'Delete your account? Your account and everything saved in it will be permanently erased.'
 :'Reset everything? All tasks, categories, notes, folders and settings will be permanently erased'+(signed?' from your account and synced devices.':' from this browser.'),[]);
-const card=$('gate').firstChild,form=el('form');form.noValidate=true;
+const form=el('form');form.noValidate=true;
 let input=null;
 if(!signed||byPassword){
 input=el('input');input.type=signed?'password':'text';input.autocomplete=signed?'current-password':'off';
@@ -969,7 +1086,7 @@ if(!stop&&user&&user.emailVerified)connect();
 say(c==='auth/user-mismatch'?'That was a different Google account.':c==='auth/popup-closed-by-user'?'':c==='permission-denied'?"Firebase didn't allow that. Check the Firestore rules.":authText(c))
 }
 };
-card.insertBefore(form,$('gatemsg'));if(input)input.focus()
+$('gatein').insertBefore(form,$('gatemsg'));if(input)input.focus({preventScroll:true})
 }
 
 /* load account data into the page without reloading it */
@@ -988,7 +1105,7 @@ save()
 /* a brand-new device only holds the sample content, which is safe to replace */
 function isStarter(json){
 const d=JSON.parse(json);
-return d.tasks.every(k=>k.t==='Try checking me off')&&d.notes.every(n=>n.title==='Welcome'&&n.body==='Open a folder or make a new note.')&&d.folders.length===2&&d.cats.length===3
+return d.tasks.every(k=>k.t==='Try checking me off')&&d.notes.every(n=>n.title==='Welcome'&&n.body==='Open a folder or make a new note.')&&d.folders.length<=3&&d.cats.length===3
 }
 const typing=()=>{const a=document.activeElement;return !!a&&$('gn').contains(a)&&a.matches('input[type=text],textarea,.rich')};
 function useAccount(json){store.set(BACKUP,snapshot());apply(json);setBase(snapshot());ready=true;say('Synced');push()}
@@ -1050,12 +1167,17 @@ const app=a.initializeApp(firebaseConfig);
 fb={...b,...c,auth:b.getAuth(app),db:c.getFirestore(app)}
 }catch(e){accountNote="Sign-in couldn't load. Check your connection and refresh.";accountUI();return}
 accountNote='';
-fb.onAuthStateChanged(fb.auth,u=>{
+if(acting)handleLink();
+fb.onAuthStateChanged(fb.auth,async u=>{
 if(wiping)return;
+clearInterval(watcher);
 if(stop){stop();stop=null}
 clearTimeout(pushTimer);user=u;ready=false;sent=null;waiting=null;status='';
+if(acting){accountUI();return}
 if(!u){accountUI();if(!store.get(SKIP))signInGate();return}
-closeGate();store.del(SKIP);
+store.del(SKIP);
+if(!u.emailVerified){try{await u.reload();if(u.emailVerified)await u.getIdToken(true)}catch(e){}if(user!==u)return}
+if(u.emailVerified)closeGate();
 if(!u.emailVerified){say('Verify your email to start syncing.');verifyGate();return}
 connect()
 })
