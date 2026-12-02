@@ -243,6 +243,16 @@ textarea{line-height:1.6}
 #gn.dark #glint .b{stop-color:#fff;stop-opacity:.15}
 #gn:not(.dark) #logo text.gl,#gn:not(.dark) .gate svg text.gl{stroke:url(#glint);stroke-width:1.2px}
 </style>
+<style>
+/* drag to reorder */
+.task{cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.cg{margin-left:-6px;margin-right:-6px;padding:0 6px;border-radius:var(--rm)}
+.lifting{z-index:30!important;position:relative;background:var(--hi)!important;box-shadow:inset 0 1px 1px var(--shine),0 14px 30px rgba(15,23,42,.22)!important}
+#gn.dark .lifting{box-shadow:inset 0 1px 1px var(--shine),0 14px 30px rgba(0,0,0,.45)!important}
+#gn button.grip{width:22px;height:22px;font-size:15px;cursor:grab;touch-action:none;opacity:.6;margin:0 -2px 0 -4px}
+#gn button.grip:hover,#gn button.grip:focus-visible{opacity:1}
+html.dragging,html.dragging *{cursor:grabbing!important;user-select:none!important;-webkit-user-select:none!important}
+</style>
 </head>
 <body>
 <h1 class="sr-only">glassnote planner with a flat glass logo, settings, calendar, editable task list, and notes with tabs, folders, grid and list views.</h1>
@@ -393,16 +403,16 @@ function list(){
 $('day').textContent=new Date(sel+'T00:00').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
 const L=$('list'),h0=L.offsetHeight;L.getAnimations().filter(a=>!a.animationName).forEach(a=>a.cancel());L.style.overflow='';L.textContent='';
 cats.forEach(c=>{
-const head=el('div',null,'chead');
+const head=el('div',null,'chead');head.dataset.cid=c.id;
 const i=bubble('add a task...','Add '+c.name+' task',v=>{tasks.push({t:v,c:c.id,d:sel,done:false});draw();const made=[...L.querySelectorAll('.task')].filter(x=>x.dataset.c===String(c.id)).pop();if(made)anim(made,'up');L.querySelector('input[data-c="'+c.id+'"]').focus({preventScroll:true})},true);
 i.dataset.c=c.id;
 head.append(el('span',c.name||'Untitled','cat','font-size:13px;font-weight:500;color:'+c.color),i);L.append(head);
 tasks.filter(k=>k.d===sel&&k.c===c.id).forEach(k=>{
-const r=el('div',null,'task'+(k.done?' done':''));r.dataset.c=c.id;
+const r=el('div',null,'task'+(k.done?' done':''));r.dataset.c=c.id;r._k=k;
 const x=el('input',null,'ck');x.type='checkbox';x.checked=k.done;x.style.setProperty('--c',c.color);x.setAttribute('aria-label','Done: '+k.t);
 x.onchange=()=>{k.done=x.checked;r.classList.toggle('done',k.done);cal()};
 const s=el('span',null,'tbody'),tx=el('span',k.t,'tx');tx.tabIndex=0;tx.setAttribute('role','button');tx.title='Click to rename';
-tx.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();rename(k,s)}};
+tx.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();rename(k,s)}if(e.altKey&&(e.key==='ArrowUp'||e.key==='ArrowDown')){e.preventDefault();moveTask(k,e.key==='ArrowUp'?-1:1)}};
 s.onmousedown=e=>{if(e.target.tagName!=='INPUT')e.preventDefault()};
 s.onclick=e=>rename(k,s,e);s.append(tx);
 const g=ibtn('calendar-plus','Add to Google Calendar',()=>{const b=new Date(k.d+'T00:00');b.setDate(b.getDate()+1);openLink('https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(k.t)+'&dates='+k.d.replace(/-/g,'')+'/'+iso(b).replace(/-/g,''))},'ghost act');
@@ -415,18 +425,29 @@ if(h0&&h1){const a=slide(L,h0,h1,220);if(a)a.onfinish=()=>L.style.overflow=''}
 function editor(){
 const E=$('ed');E.textContent='';
 cats.forEach(c=>{
-const r=el('div',null,null,'display:flex;gap:8px;align-items:center;margin-top:8px');
+const g=el('div',null,'cg','margin-top:8px');g.dataset.cid=c.id;
+const r=el('div',null,null,'display:flex;gap:8px;align-items:center');
 const dot=btn(null,()=>{picking=picking===c.id?null:c.id;grow(E,editor)},'dot');dot.style.setProperty('background',c.color,'important');dot.setAttribute('aria-label','Category color');
 const name=el('input',null,null,'flex:1;min-width:0;height:30px;padding:0 12px');name.type='text';name.value=c.name;name.setAttribute('aria-label','Category name');name.oninput=()=>{c.name=name.value;list()};
+if(cats.length>1){
+const grip=ibtn('grip-vertical','Reorder category (drag it, or use the up and down arrow keys)',()=>{},'ghost grip');
+grip.onkeydown=e=>{
+if(e.key!=='ArrowUp'&&e.key!=='ArrowDown')return;e.preventDefault();
+const i=cats.indexOf(c),j=i+(e.key==='ArrowUp'?-1:1);if(j<0||j>=cats.length)return;
+[cats[i],cats[j]]=[cats[j],cats[i]];
+flipped(E,KEYE,editor);flipped($('list'),KEYL,list);
+const again=E.querySelector('.cg[data-cid="'+c.id+'"] .grip');if(again)again.focus({preventScroll:true})
+};
+r.append(grip)}
 r.append(dot,name);
-if(cats.length>1)r.append(ibtn('trash','Delete category (tasks move to another)',()=>vanish(r,()=>{cats=cats.filter(o=>o!==c);tasks.forEach(k=>{if(k.c===c.id)k.c=cats[0].id});editor();draw()})));
-E.append(r);
+if(cats.length>1)r.append(ibtn('trash','Delete category (tasks move to another)',()=>vanish(g,()=>{cats=cats.filter(o=>o!==c);tasks.forEach(k=>{if(k.c===c.id)k.c=cats[0].id});editor();draw()})));
+g.append(r);E.append(g);
 if(picking===c.id){
 const pop=el('div',null,'pop');
 swatches.forEach(col=>{const s=btn(null,()=>{c.color=col;picking=null;grow(E,editor);draw()},'dot');s.style.setProperty('background',col,'important');s.setAttribute('aria-label','Use color '+col);pop.append(s)});
 const spec=el('label',null,'spec'),inp=el('input');inp.type='color';inp.value=c.color;inp.setAttribute('aria-label','Custom color from spectrum');spec.title='Spectrum';
 inp.oninput=()=>{c.color=inp.value;dot.style.setProperty('background',c.color,'important');draw()};
-spec.append(inp);pop.append(spec);E.append(pop)}
+spec.append(inp);pop.append(spec);g.append(pop)}
 });
 const add=bubble('add a category...','Add category',v=>{cats.push({id:uid++,name:v,color:swatches[nextColor++%swatches.length]});grow(E,editor);list();E.querySelector('input.add').focus()},true);
 add.style.marginTop='8px';E.append(add)
@@ -444,6 +465,123 @@ if(e.dataset.going)return;e.dataset.going='1';e.style.overflow='hidden';e.style.
 const c=getComputedStyle(e);
 const a=e.animate([{height:e.offsetHeight+'px',minHeight:c.minHeight,marginTop:c.marginTop,marginBottom:c.marginBottom,paddingTop:c.paddingTop,paddingBottom:c.paddingBottom,opacity:1},{height:'0px',minHeight:'0px',marginTop:'0px',marginBottom:'0px',paddingTop:'0px',paddingBottom:'0px',opacity:0}],{duration:210,easing:'ease',fill:'forwards'});
 a.onfinish=a.oncancel=then
+}
+/* ---------- drag to reorder ---------- */
+let sorting=false,swallow=false;
+const KEYL=c=>c._k||'h'+c.dataset.cid,KEYE=c=>c.dataset.cid;
+const spring='cubic-bezier(.3,1.25,.45,1)';
+/* rebuild a list but glide every surviving row from where it was to where it is now */
+function flipped(root,keyOf,fn){
+const first=new Map();[...root.children].forEach(c=>{const k=keyOf(c);if(k)first.set(k,c.getBoundingClientRect().top)});
+fn();
+if(still())return;
+[...root.children].forEach(c=>{const k=keyOf(c);if(!k||!first.has(k))return;const d=first.get(k)-c.getBoundingClientRect().top;if(Math.abs(d)>.5)c.animate([{transform:'translateY('+d+'px)'},{transform:'none'}],{duration:300,easing:spring})})
+}
+/* index of the first neighbour the dragged row should end up in front of */
+function scan(sibs,el,top,bottom){
+for(let i=0;i<sibs.length;i++){
+const n=sibs[i],mid=n.offsetTop+n.offsetHeight/2,above=!!(n.compareDocumentPosition(el)&4);
+if(above?top<mid:bottom<=mid)return i
+}
+return sibs.length
+}
+document.addEventListener('click',e=>{if(swallow){e.stopPropagation();e.preventDefault()}},true);
+function sortable(root,o){
+root.addEventListener('contextmenu',e=>{if(sorting)e.preventDefault()});
+root.addEventListener('pointerdown',e=>{
+if(sorting||e.button!==0||!e.isPrimary)return;
+const el=o.pick(e.target);if(!el)return;
+const touch=e.pointerType!=='mouse';
+const st={x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,grab:e.clientY-el.getBoundingClientRect().top,on:false,wait:touch&&!o.instant,h:0,timer:0};
+sorting=true;
+const place=()=>{
+if(!el.isConnected)return false;
+const P=el.offsetParent.getBoundingClientRect().top,top=st.y-st.grab-P,bottom=top+st.h;
+const before=o.slot(el,top,bottom);
+if(before!==el.nextElementSibling){
+const sibs=[...root.children].filter(c=>c!==el),first=sibs.map(c=>c.getBoundingClientRect().top);
+sibs.forEach(c=>c.getAnimations().forEach(a=>a.cancel()));
+root.insertBefore(el,before);
+if(!still())sibs.forEach((c,i)=>{const d=first[i]-c.getBoundingClientRect().top;if(Math.abs(d)>.5)c.animate([{transform:'translateY('+d+'px)'},{transform:'none'}],{duration:300,easing:spring})})
+}
+el.style.transform='translateY('+(top-el.offsetTop)+'px)';
+return true
+};
+const begin=()=>{
+st.on=true;clearTimeout(st.timer);swallow=true;st.h=el.offsetHeight;
+document.documentElement.classList.add('dragging');
+el.classList.add('lifting');
+el.style.transition='scale .22s cubic-bezier(.3,1.7,.5,1),box-shadow .22s,background .2s';
+el.style.willChange='transform';el.style.scale='1.03';
+const sel=getSelection();if(sel)sel.removeAllRanges();
+if(el.hasPointerCapture&&el.hasPointerCapture(e.pointerId))el.releasePointerCapture(e.pointerId);
+if(touch&&navigator.vibrate)navigator.vibrate(8)
+};
+const block=ev=>{if(st.on||st.wait)ev.preventDefault()};
+const stop=()=>{
+document.removeEventListener('pointermove',move);document.removeEventListener('pointerup',up);document.removeEventListener('pointercancel',up);document.removeEventListener('touchmove',block);
+clearTimeout(st.timer)
+};
+const abort=()=>{stop();swallow=false;sorting=false;document.documentElement.classList.remove('dragging')};
+function move(ev){
+if(ev.pointerId!==e.pointerId)return;
+st.x=ev.clientX;st.y=ev.clientY;
+if(!st.on){
+const d=Math.hypot(st.x-st.x0,st.y-st.y0);
+if(st.wait){if(d>8)abort();return}
+if(d<5)return;
+begin()
+}
+if(!place())abort()
+}
+function up(ev){
+if(ev.pointerId!==e.pointerId)return;
+stop();
+if(!st.on){sorting=false;return}
+setTimeout(()=>{swallow=false},80);
+document.documentElement.classList.remove('dragging');
+if(!el.isConnected||!place()){sorting=false;return}
+const tidy=()=>{['transform','transition','scale','willChange'].forEach(k=>el.style[k]='');el.classList.remove('lifting');sorting=false;if(el.isConnected)o.done(el)};
+el.style.scale='1';
+if(still()){tidy();return}
+const a=el.animate([{transform:el.style.transform},{transform:'none'}],{duration:260,easing:'cubic-bezier(.3,1.35,.45,1)'});
+el.style.transform='none';
+a.onfinish=a.oncancel=tidy
+}
+document.addEventListener('pointermove',move);document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up);
+if(touch)document.addEventListener('touchmove',block,{passive:false});
+if(st.wait)st.timer=setTimeout(()=>{st.wait=false;if(!el.isConnected){abort();return}begin();if(!place())abort()},280)
+})
+}
+/* tasks: drag any task, even into another category */
+sortable($('list'),{
+pick:t=>{const r=t.closest('.task');return r&&r._k&&!t.closest('button,input')?r:null},
+slot:(el,top,bottom)=>{const L=$('list'),sibs=[...L.children].filter(c=>c!==el),i=Math.max(1,scan(sibs,el,top,bottom));return sibs[i]||null},
+done:()=>{
+const order=[];let cat=null;
+[...$('list').children].forEach(c=>{if(c.classList.contains('chead'))cat=Number(c.dataset.cid);else if(c._k){c._k.c=cat;order.push(c._k)}});
+tasks=tasks.filter(k=>!order.includes(k)).concat(order);
+draw();save()
+}
+});
+/* categories: only inside the category menu, by their grip */
+sortable($('ed'),{
+instant:true,
+pick:t=>{const g=t.closest('.grip');return g?g.closest('.cg'):null},
+slot:(el,top,bottom)=>{const E=$('ed'),gs=[...E.children].filter(c=>c!==el&&c.classList.contains('cg')),i=scan(gs,el,top,bottom);return gs[i]||E.querySelector(':scope > input.add')},
+done:()=>{
+const ids=[...$('ed').children].filter(c=>c.classList.contains('cg')).map(c=>Number(c.dataset.cid));
+cats=ids.map(id=>cats.find(c=>c.id===id)).filter(Boolean);
+flipped($('list'),KEYL,list);editor();save()
+}
+});
+/* keyboard: Alt + Up / Down moves a task within its category */
+function moveTask(k,dir){
+const same=tasks.filter(o=>o.d===k.d&&o.c===k.c),o=same[same.indexOf(k)+dir];if(!o)return;
+const a=tasks.indexOf(k),b=tasks.indexOf(o);[tasks[a],tasks[b]]=[tasks[b],tasks[a]];
+flipped($('list'),KEYL,list);
+const row=[...$('list').querySelectorAll('.task')].find(x=>x._k===k);if(row)row.querySelector('.tx').focus({preventScroll:true});
+save()
 }
 const fadeOut=(e,then)=>{if(!e||still()){then();return}e.animate([{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(.92)'}],{duration:170,easing:'ease-in'}).onfinish=then};
 function move(s){view.setMonth(view.getMonth()+s);cal();anim($('cal'),s>0?'fromB':'fromT')}
