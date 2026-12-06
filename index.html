@@ -313,6 +313,15 @@ html.dragging,html.dragging *{cursor:grabbing!important;user-select:none!importa
 #gn .tok .tl{grid-area:1/1;max-width:100%;box-sizing:border-box;padding:0 14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13.5px;color:var(--ink)}
 #gn .tok .tp{grid-area:1/1;font-size:24px;line-height:1;color:#fff;opacity:0;text-shadow:0 1px 3px rgba(15,23,42,.35)}
 #gn #cal button.drop{background:var(--hi);border-color:var(--dc,#8794a8);box-shadow:0 0 0 2px var(--dc,#8794a8),0 8px 20px rgba(15,23,42,.18);transform:scale(1.12)}
+#gn .tok{background:var(--hi)}
+#gn .tok .tc{position:absolute;inset:0;background:linear-gradient(140deg,rgba(255,255,255,.5),rgba(255,255,255,0) 58%),var(--cbg);opacity:0}
+#gn .tok .tl,#gn .tok .tp,#gn .tok .tn{position:relative}
+#gn .tok .tl{opacity:1}
+#gn .tok .tn{grid-area:1/1;align-self:start;justify-self:end;margin:5px 6px 0 0;min-width:16px;height:16px;padding:0 4px;box-sizing:border-box;border-radius:8px;background:#fff;color:#1f2937;font-size:10.5px;font-weight:600;line-height:16px;text-align:center;opacity:0}
+#gn .task.picked{background:var(--hi);box-shadow:inset 0 0 0 1.5px #7d9fe0}
+#gn #sbar{margin:10px 0 0}
+#gn #sbar .bar2{display:flex;align-items:center;gap:2px;padding:3px 6px 3px 14px;border-radius:999px;border:1px solid var(--edge);background:var(--btn);font-size:13px;color:var(--ink)}
+#gn #sbar .bar2 .sp{flex:1}
 </style>
 </head>
 <body>
@@ -363,7 +372,7 @@ html.dragging,html.dragging *{cursor:grabbing!important;user-select:none!importa
 <div class="g" style="flex:1.3 1 290px">
 <div style="display:flex;justify-content:space-between;align-items:center"><span id="day" style="font-weight:500;color:var(--ink)"></span><span style="display:flex;gap:2px"><button id="mvb" class="ib ghost" aria-label="Move unfinished tasks" aria-expanded="false" title="Move unfinished tasks"><i class="ti ti-calendar-share"></i></button><button id="edc" class="ib ghost" aria-label="Edit categories" title="Edit categories"><i class="ti ti-tags"></i></button></span></div>
 <div id="mv" class="g" role="dialog" aria-label="Move unfinished tasks"><div id="mvn"></div><button id="mvt"><i class="ti ti-calendar-event" aria-hidden="true"></i> Move to today</button><div class="mvr"><input type="date" id="mvd" aria-label="Pick a day"><button id="mvg">Move</button></div></div>
-<div id="ed" style="display:none"></div><div id="stabs" style="display:none"><div id="st" class="seg" role="radiogroup" aria-label="Show tasks" data-v="a"><span class="kn"></span><button class="opt" role="radio" data-v="a"><i class="ti ti-list" aria-hidden="true"></i> All</button><button class="opt" role="radio" data-v="b"><i class="ti ti-star" aria-hidden="true"></i> Starred</button></div></div><div id="list"></div>
+<div id="ed" style="display:none"></div><div id="sbar" style="display:none"><div class="bar2"><span id="scount"></span><span class="sp"></span></div></div><div id="stabs" style="display:none"><div id="st" class="seg" role="radiogroup" aria-label="Show tasks" data-v="a"><span class="kn"></span><button class="opt" role="radio" data-v="a"><i class="ti ti-list" aria-hidden="true"></i> All</button><button class="opt" role="radio" data-v="b"><i class="ti ti-star" aria-hidden="true"></i> Starred</button></div></div><div id="list"></div>
 </div>
 </div>
 <div id="vN" style="display:none">
@@ -467,6 +476,7 @@ inp.onblur=()=>close(true);
 body.replaceChild(inp,text);inp.focus({preventScroll:true});
 const pos=at===null?inp.value.length:at;inp.setSelectionRange(pos,pos)
 }
+const starSvg=on=>{const v=document.createElementNS(NS,'svg');[['viewBox','0 0 24 24'],['fill',on?'currentColor':'none'],['stroke','currentColor'],['stroke-width','2'],['stroke-linecap','round'],['stroke-linejoin','round'],['aria-hidden','true']].forEach(a=>v.setAttribute(a[0],a[1]));v.style.cssText='width:1em;height:1em;display:block';const q=document.createElementNS(NS,'path');q.setAttribute('d','M12 17.75l-6.172 3.245l1.179 -6.873l-5 -4.867l6.9 -1l3.086 -6.253l3.086 6.253l6.9 1l-5 4.867l1.179 6.873z');v.append(q);return v};
 function taskRow(k,c){
 const r=el('div',null,'task'+(k.done?' done':''));r.dataset.c=c.id;r._k=k;
 const x=el('input',null,'ck');x.type='checkbox';x.checked=k.done;x.style.setProperty('--c',c.color);x.setAttribute('aria-label','Done: '+k.t);
@@ -479,12 +489,13 @@ const g=ibtn('calendar-plus','Add to Google Calendar',()=>{const b=new Date(k.d+
 const del=ibtn('trash','Delete task',()=>vanish(r,()=>{const at=tasks.indexOf(k);if(at>-1)tasks.splice(at,1);draw()}),'act');
 r.append(x,s);
 if(simple){
-const st=ibtn(k.s?'star-filled':'star',k.s?'Remove star':'Star task',()=>{
-k.s=!k.s;st.classList.toggle('on',k.s);const ic=st.firstChild;ic.className='ti ti-'+(k.s?'star-filled':'star');st.title=k.s?'Remove star':'Star task';st.setAttribute('aria-label',st.title);
+const st=ibtn('star',k.s?'Remove star':'Star task',()=>{
+k.s=!k.s;st.classList.toggle('on',k.s);const ic=st.firstChild;ic.setAttribute('fill',k.s?'currentColor':'none');st.title=k.s?'Remove star':'Star task';st.setAttribute('aria-label',st.title);
 if(!still())ic.animate([{transform:'scale(.55) rotate(-30deg)'},{transform:'scale(1.3) rotate(10deg)',offset:.55},{transform:'none'}],{duration:360,easing:'ease-out'});
 if(stab==='starred'&&!k.s)setTimeout(()=>vanish(r,draw),200);
 save()},'ghost act star'+(k.s?' on':''));
-r.append(st)}
+st.firstChild.replaceWith(starSvg(k.s));r.append(st)}
+if(selTasks.has(k))r.classList.add('picked');
 r.append(g,del);return r
 }
 function list(){
@@ -506,6 +517,7 @@ i.dataset.c=c.id;
 head.append(el('span',c.name||'Untitled','cat','font-size:13px;font-weight:500;color:'+c.color),i);L.append(head);
 today.filter(k=>k.c===c.id).forEach(k=>L.append(taskRow(k,c)))
 });
+selSync();
 const h1=L.offsetHeight;
 if(h0&&h1){const a=slide(L,h0,h1,220);if(a)a.onfinish=()=>L.style.overflow=''}
 }
@@ -583,7 +595,7 @@ root.addEventListener('pointerdown',e=>{
 if(sorting||e.button!==0||!e.isPrimary)return;
 const el=o.pick(e.target);if(!el)return;
 const touch=e.pointerType!=='mouse';
-const st={x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,grab:e.clientY-el.getBoundingClientRect().top,on:false,wait:touch&&!o.instant,h:0,timer:0,tok:false,g:null,raf:0,cx:0,cy:0,hot:null};
+const st={x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,grab:e.clientY-el.getBoundingClientRect().top,on:false,wait:touch&&!o.instant,h:0,timer:0,tok:false,g:null,raf:0,cx:0,cy:0,hot:null,grp:null,col:'#8794a8'};
 sorting=true;
 const place=()=>{
 if(!el.isConnected)return false;
@@ -599,7 +611,7 @@ el.style.transform='translateY('+(top-el.offsetTop)+'px)';
 return true
 };
 const begin=()=>{
-st.on=true;clearTimeout(st.timer);swallow=true;st.h=el.offsetHeight;
+st.on=true;clearTimeout(st.timer);swallow=true;st.h=el.offsetHeight;st.grp=o.group?o.group(el):null;
 document.documentElement.classList.add('dragging');
 el.classList.add('lifting');
 el.style.transition='scale .22s cubic-bezier(.3,1.7,.5,1),box-shadow .22s,background .2s,opacity .15s';
@@ -612,39 +624,58 @@ const cellAt=(x,y)=>{const t=document.elementFromPoint(x,y);return t&&t.closest?
 const hot=c=>{if(st.hot===c)return;if(st.hot)st.hot.classList.remove('drop');st.hot=c;if(c){c.style.setProperty('--dc',st.col);c.classList.add('drop')}};
 const ctr=r=>[r.left+r.width/2,r.top+r.height/2];
 const place0=(x,y)=>'translate('+x+'px,'+y+'px) translate(-50%,-50%)';
+const rowsOf=()=>st.grp?[...root.querySelectorAll('.task')].filter(r=>st.grp.includes(r._k)):[el];
+const dim=v=>rowsOf().forEach(r=>{r.style.opacity=v});
+const EASE='cubic-bezier(.22,.9,.28,1)';
 const loop=()=>{if(!st.g)return;st.cx+=(st.x-st.cx)*.34;st.cy+=(st.y-st.cy)*.34;st.g.style.transform=place0(st.cx,st.cy);st.raf=requestAnimationFrame(loop)};
-const labels=(g,show,ms)=>{const tl=g.querySelector('.tl'),tp=g.querySelector('.tp');if(still())return;tl.animate([{opacity:show?0:1},{opacity:show?1:0}],{duration:ms,fill:'forwards',easing:'ease'});tp.animate([{opacity:show?1:0,transform:show?'scale(.5)':'none'},{opacity:show?0:1,transform:show?'scale(.5)':'none'}],{duration:ms,fill:'forwards',easing:'ease'})};
+/* glass <-> colour: the colour layer fades while the label and plus swap places */
+const layers=(g,toCircle,ms)=>{
+const q=(c,a,b,dur,delay)=>g.querySelector(c).animate([{opacity:a},{opacity:b}],{duration:dur,delay:delay||0,fill:'forwards',easing:'ease'});
+q('.tc',toCircle?0:1,toCircle?1:0,ms);
+q('.tl',toCircle?1:0,toCircle?0:1,toCircle?ms*.5:ms*.6,toCircle?0:ms*.3);
+q('.tp',toCircle?0:1,toCircle?1:0,toCircle?ms*.6:ms*.4,toCircle?ms*.35:0);
+const n=g.querySelector('.tn');if(n)q('.tn',toCircle?0:1,toCircle?1:0,ms*.6,toCircle?ms*.4:0)
+};
 const enterTok=()=>{
-const k=el._k,r=el.getBoundingClientRect(),c=cats.find(x=>x.id===k.c)||cats[0];
-st.tok=true;st.col=c.color;
-const g=el0('div','tok');g.style.setProperty('--c',c.color);
-g.append(el0('span','tl',k.t),(()=>{const p=icon('plus');p.classList.add('tp');return p})());
-g.style.width=r.width+'px';g.style.height=r.height+'px';g.style.borderRadius=getComputedStyle(el).borderRadius;
+const ks=st.grp||[el._k],r=el.getBoundingClientRect();
+const cols=[...new Set(ks.map(k=>(cats.find(x=>x.id===k.c)||cats[0]).color))];
+st.tok=true;st.col=cols.length===1?cols[0]:'#8794a8';
+const g=el0('div','tok'),pl=icon('plus');pl.classList.add('tp');
+g.style.setProperty('--cbg',cols.length===1?cols[0]:'conic-gradient(from 210deg,'+cols.concat(cols[0]).join(',')+')');
+g.append(el0('span','tc'),el0('span','tl',st.grp?ks.length+' tasks':ks[0].t),pl);
+if(st.grp)g.append(el0('span','tn',ks.length));
+const rad=getComputedStyle(el).borderRadius,size=st.grp?'52px':'46px';
+g.style.width=r.width+'px';g.style.height=r.height+'px';g.style.borderRadius=rad;
 [st.cx,st.cy]=ctr(r);g.style.transform=place0(st.cx,st.cy);
-$('gn').append(g);st.g=g;el.style.opacity='0';
-if(!still()){
-g.animate([{width:r.width+'px',height:r.height+'px',borderRadius:g.style.borderRadius},{width:'46px',height:'46px',borderRadius:'50%'}],{duration:340,easing:'cubic-bezier(.3,1.5,.45,1)',fill:'forwards'});
-labels(g,false,200)}else{g.style.width=g.style.height='46px';g.style.borderRadius='50%';g.querySelector('.tl').style.opacity=0;g.querySelector('.tp').style.opacity=1}
+$('gn').append(g);st.g=g;dim(st.grp?'.3':'0');
+if(!still()){g.animate([{width:r.width+'px',height:r.height+'px',borderRadius:rad},{width:size,height:size,borderRadius:'50%'}],{duration:280,easing:EASE,fill:'forwards'});layers(g,true,260)}
+else{g.style.width=g.style.height=size;g.style.borderRadius='50%';g.querySelector('.tc').style.opacity=1;g.querySelector('.tl').style.opacity=0;g.querySelector('.tp').style.opacity=1;const n=g.querySelector('.tn');if(n)n.style.opacity=1}
 st.raf=requestAnimationFrame(loop)
 };
-/* fly the glass token to a rectangle and turn it back into the row (or into nothing) */
-const settle=(back,then)=>{
+/* turn the token back into a glass row, gliding to wherever the row currently is */
+const settle=(rectFn,then)=>{
 const g=st.g;st.g=null;cancelAnimationFrame(st.raf);hot(null);
-if(!g){then();return}
-if(still()){g.remove();then();return}
-const gr=g.getBoundingClientRect(),[tx,ty]=ctr(back),from=g.style.transform;
-labels(g,true,220);
-const a=g.animate([{transform:place0(gr.left+gr.width/2,gr.top+gr.height/2),width:gr.width+'px',height:gr.height+'px',borderRadius:'50%'},{transform:place0(tx,ty),width:back.width+'px',height:back.height+'px',borderRadius:getComputedStyle(el).borderRadius}],{duration:300,easing:'cubic-bezier(.3,1.25,.45,1)',fill:'forwards'});
-setTimeout(()=>{el.style.opacity=''},170);
-a.onfinish=a.oncancel=()=>{g.remove();then()}
+if(!g||still()){if(g)g.remove();dim('');then();return}
+const gr=g.getBoundingClientRect(),t0=rectFn(),ms=280,rad=getComputedStyle(el).borderRadius;
+let cx=st.cx,cy=st.cy,shown=false;
+g.animate([{width:gr.width+'px',height:gr.height+'px',borderRadius:'50%'},{width:t0.width+'px',height:t0.height+'px',borderRadius:rad}],{duration:ms,easing:EASE,fill:'forwards'});
+layers(g,false,ms);
+const t=performance.now();
+const step=now=>{
+const k=Math.min(1,(now-t)/ms),[tx,ty]=ctr(rectFn());
+cx+=(tx-cx)*.45;cy+=(ty-cy)*.45;g.style.transform=place0(cx,cy);
+if(k>.5&&!shown){shown=true;dim('')}
+if(k<1)requestAnimationFrame(step);else{g.remove();dim('');then()}
 };
-const leaveTok=()=>{st.tok=false;el.style.transform='none';const r=el.getBoundingClientRect();settle(r,()=>{el.style.opacity=''})};
+requestAnimationFrame(step)
+};
+const leaveTok=()=>{st.tok=false;place();settle(()=>el.getBoundingClientRect(),()=>{})};
 const block=ev=>{if(st.on||st.wait)ev.preventDefault()};
 const stop=()=>{
 document.removeEventListener('pointermove',move);document.removeEventListener('pointerup',up);document.removeEventListener('pointercancel',up);document.removeEventListener('touchmove',block);
 clearTimeout(st.timer)
 };
-const abort=()=>{stop();if(st.g){st.g.remove();st.g=null;cancelAnimationFrame(st.raf)}hot(null);el.style.opacity='';swallow=false;sorting=false;document.documentElement.classList.remove('dragging')};
+const abort=()=>{stop();if(st.g){st.g.remove();st.g=null;cancelAnimationFrame(st.raf)}hot(null);dim('');swallow=false;sorting=false;document.documentElement.classList.remove('dragging')};
 function move(ev){
 if(ev.pointerId!==e.pointerId)return;
 st.x=ev.clientX;st.y=ev.clientY;
@@ -654,6 +685,7 @@ if(st.wait){if(d>8)abort();return}
 if(d<5)return;
 begin()
 }
+if(st.grp){if(!st.tok)enterTok();hot(cellAt(st.x,st.y));return}
 if(o.zone){
 const z=o.zone().getBoundingClientRect(),m=14,out=st.x<z.left-m||st.x>z.right+m||st.y<z.top-m||st.y>z.bottom+m,deep=st.x>z.left+8&&st.x<z.right-8&&st.y>z.top+8&&st.y<z.bottom-8;
 if(!st.tok&&out)enterTok();
@@ -669,18 +701,20 @@ if(!st.on){sorting=false;return}
 setTimeout(()=>{swallow=false},80);
 document.documentElement.classList.remove('dragging');
 if(st.tok){
-const cell=cellAt(st.x,st.y),d=cell&&cell.dataset.d,k=el._k;
+const cell=cellAt(st.x,st.y),d=cell&&cell.dataset.d,ks=st.grp||[el._k];
 const home=()=>{['transform','transition','scale','willChange','opacity'].forEach(q=>el.style[q]='');el.classList.remove('lifting');sorting=false;if(el.isConnected)o.done(el)};
-el.style.transition='none';el.style.scale='1';el.style.transform='none';
-if(cell&&d!==k.d&&o.drop){
-const g=st.g,cr=cell.getBoundingClientRect(),[tx,ty]=ctr(cr);st.g=null;cancelAnimationFrame(st.raf);
-const land=()=>{if(g)g.remove();sorting=false;o.drop(el,d)};
+el.style.transition='none';el.style.scale='1';
+if(cell&&o.drop&&ks.some(k=>k.d!==d)){
+const g=st.g,cr=cell.getBoundingClientRect(),[tx,ty]=ctr(cr),grp=st.grp;st.g=null;cancelAnimationFrame(st.raf);
+const land=()=>{if(g)g.remove();sorting=false;o.drop(el,d,grp)};
 if(!g||still()){land();return}
 cell.classList.add('drop');
 const gr=g.getBoundingClientRect();
-const a=g.animate([{transform:place0(gr.left+gr.width/2,gr.top+gr.height/2),width:gr.width+'px',height:gr.height+'px',opacity:1},{transform:place0(tx,ty),width:'18px',height:'18px',opacity:.15}],{duration:260,easing:'cubic-bezier(.5,0,.3,1)',fill:'forwards'});
+const a=g.animate([{transform:place0(gr.left+gr.width/2,gr.top+gr.height/2),width:gr.width+'px',height:gr.height+'px',opacity:1},{transform:place0(tx,ty),width:'16px',height:'16px',opacity:.1}],{duration:270,easing:'cubic-bezier(.5,0,.3,1)',fill:'forwards'});
 a.onfinish=a.oncancel=()=>{cell.classList.remove('drop');land()}
-}else{const r=el.getBoundingClientRect();settle(r,home)}
+}else{
+if(!st.grp)el.style.transform='none';
+settle(()=>{const r=el.getBoundingClientRect();return r},home)}
 return}
 if(!el.isConnected||!place()){sorting=false;return}
 const tidy=()=>{['transform','transition','scale','willChange'].forEach(k=>el.style[k]='');el.classList.remove('lifting');sorting=false;if(el.isConnected)o.done(el)};
@@ -692,13 +726,14 @@ a.onfinish=a.oncancel=tidy
 }
 document.addEventListener('pointermove',move);document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up);
 if(touch)document.addEventListener('touchmove',block,{passive:false});
-if(st.wait)st.timer=setTimeout(()=>{st.wait=false;if(!el.isConnected){abort();return}begin();if(!place())abort()},280)
+if(st.wait)st.timer=setTimeout(()=>{st.wait=false;if(!el.isConnected){abort();return}begin();if(st.grp){enterTok();return}if(!place())abort()},280)
 })
 }
 /* tasks: drag any task, even into another category */
 sortable($('list'),{
 zone:()=>$('list').closest('.g'),
-drop:(row,d)=>{const k=row._k;k.d=d;tasks=tasks.filter(x=>x!==k).concat(k);flipped($('list'),KEYL,draw);save();
+group:row=>selTasks.size>1&&selTasks.has(row._k)?[...selTasks]:null,
+drop:(row,d,grp)=>{const ks=grp||[row._k];ks.forEach(k=>k.d=d);tasks=tasks.filter(x=>!ks.includes(x)).concat(ks);selTasks.clear();flipped($('list'),KEYL,draw);save();
 const cell=$('cal').querySelector('[data-d="'+d+'"]');if(cell&&!still())cell.animate([{transform:'scale(1)'},{transform:'scale(1.28)',offset:.4},{transform:'scale(1)'}],{duration:420,easing:'ease-out'})},
 pick:t=>{const r=t.closest('.task');return r&&r._k&&!t.closest('button,input')?r:null},
 slot:(el,top,bottom)=>{const L=$('list'),sibs=[...L.children].filter(c=>c!==el),i=Math.max(1,scan(sibs,el,top,bottom));return sibs[i]||null},
@@ -1040,6 +1075,7 @@ if(!kept)$('bgmsg').textContent="Showing it now, but there isn't room to save it
 img.src=url
 };
 let theme='system',autoMove=false,simple=false,stab='all';
+const selTasks=new Set();let barOn=false;
 const mq=matchMedia('(prefers-color-scheme: dark)');
 function showTheme(){
 const w=$('sw');w.dataset.theme=theme;
@@ -1570,6 +1606,59 @@ function setTab(t){if(stab===t)return;stab=t;paintMode(true);flipped($('list'),K
 $('vw').querySelectorAll('.opt').forEach(b=>b.onclick=()=>setMode(b.dataset.v==='b'));
 $('st').querySelectorAll('.opt').forEach(b=>b.onclick=()=>setTab(b.dataset.v==='b'?'starred':'all'));
 paintMode(true);
+
+/* ---------- selecting several tasks ---------- */
+function chosen(){return [...selTasks]}
+function selSync(){
+const here=new Set([...$('list').querySelectorAll('.task')].map(r=>r._k));
+[...selTasks].forEach(k=>{if(!here.has(k))selTasks.delete(k)});
+paintSel()
+}
+function paintSel(){
+const n=selTasks.size,B=$('sbar');
+$('scount').textContent=n+' selected';
+if($('sdone')){$('sstar').style.display=simple?'':'none';
+const all=n&&chosen().every(k=>k.done);
+$('sdone').title=all?'Mark not done':'Mark done';$('sdone').setAttribute('aria-label',$('sdone').title);
+$('scal').title=n>1?'Add to calendar (downloads a calendar file)':'Add to Google Calendar'}
+if((n>0)===barOn)return;
+barOn=n>0;
+B.getAnimations().forEach(a=>a.cancel());
+if(barOn){B.style.display='block';const a=slide(B,0,B.offsetHeight,220);if(a)a.onfinish=()=>B.style.overflow=''}
+else{const a=slide(B,B.offsetHeight,0,180),end=()=>{B.style.display='none';B.style.overflow=''};if(a)a.onfinish=end;else end()}
+}
+function clearSel(){selTasks.clear();$('list').querySelectorAll('.task.picked').forEach(r=>r.classList.remove('picked'));paintSel()}
+function toggleSel(r){const k=r._k;if(selTasks.has(k))selTasks.delete(k);else selTasks.add(k);r.classList.toggle('picked',selTasks.has(k));paintSel()}
+function icsOf(ks){
+const esc=t=>t.replace(/[\;,]/g,m=>'\\'+m).replace(/\n/g,'\\n'),stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
+const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//glassnote//EN','CALSCALE:GREGORIAN'];
+ks.forEach((k,n)=>{const b=new Date(k.d+'T00:00');b.setDate(b.getDate()+1);L.push('BEGIN:VEVENT','UID:'+Date.now()+'-'+n+'@glassnote','DTSTAMP:'+stamp,'DTSTART;VALUE=DATE:'+k.d.replace(/-/g,''),'DTEND;VALUE=DATE:'+iso(b).replace(/-/g,''),'SUMMARY:'+esc(k.t),'END:VEVENT')});
+L.push('END:VCALENDAR');return L.join('\r\n')
+}
+(()=>{
+const bar=$('sbar').firstChild;
+const mk=(id,ic,label,fn)=>{const b=ibtn(ic,label,fn,'ghost');b.id=id;bar.append(b);return b};
+mk('sdone','checks','Mark done',()=>{const ks=chosen(),all=ks.every(k=>k.done);ks.forEach(k=>k.done=!all);draw();save()});
+mk('sstar','star','Star or unstar',()=>{const ks=chosen(),all=ks.every(k=>k.s);ks.forEach(k=>k.s=!all);draw();save()});
+mk('scal','calendar-plus','Add to calendar',()=>{
+const ks=chosen();if(!ks.length)return;
+if(ks.length===1){const k=ks[0],b=new Date(k.d+'T00:00');b.setDate(b.getDate()+1);openLink('https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(k.t)+'&dates='+k.d.replace(/-/g,'')+'/'+iso(b).replace(/-/g,''));return}
+const u=URL.createObjectURL(new Blob([icsOf(ks)],{type:'text/calendar'})),a=document.createElement('a');a.href=u;a.download='glassnote-tasks.ics';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)
+});
+mk('sdel','trash','Delete selected',()=>{
+const ks=chosen(),rows=[...$('list').querySelectorAll('.task')].filter(r=>selTasks.has(r._k));if(!rows.length)return;
+let n=rows.length;
+rows.forEach(r=>vanish(r,()=>{if(--n===0){tasks=tasks.filter(k=>!ks.includes(k));selTasks.clear();draw();save()}}))
+});
+mk('sx','x','Clear selection',clearSel);
+})();
+$('list').addEventListener('click',e=>{
+const r=e.target.closest('.task');if(!r||!r._k||e.target.closest('button,input.ck'))return;
+if(e.ctrlKey||e.metaKey||selTasks.size){e.preventDefault();e.stopPropagation();toggleSel(r)}
+},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&selTasks.size&&!typing())clearSel()});
+document.addEventListener('pointerdown',e=>{if(selTasks.size&&!sorting&&!e.target.closest('#list .task,#sbar,#set,#mv,#sb'))clearSel()});
+paintSel();
 </script>
 </body>
 </html>
