@@ -91,7 +91,7 @@ textarea{line-height:1.6}
 #gn #cal button{padding:4px 0;border-radius:var(--rm);border-color:transparent;background:transparent;box-shadow:none;display:flex;flex-direction:column;align-items:center;gap:2px}
 #gn #cal button:hover{background:var(--hov);border-color:var(--edge);box-shadow:0 3px 10px rgba(15,23,42,.1);transform:translateY(-3px)}
 #gn #cal button.sel{background:var(--hi);border-color:#8794a8}
-#cal button.out{opacity:.45}
+#cal button.out{opacity:.37}
 #gn #cal button .today{color:var(--red)!important;font-weight:700}
 .mk{position:relative;display:block;width:20px;height:20px;border-radius:var(--rs);background:rgba(148,163,184,.28);font-size:11px;line-height:20px}
 .mk.dn{background:var(--c)}
@@ -295,6 +295,8 @@ html.dragging,html.dragging *{cursor:grabbing!important;user-select:none!importa
 #gn #mvsw span{position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(15,23,42,.28);transition:transform .35s cubic-bezier(.3,1.4,.5,1)}
 #gn #mvsw[aria-checked=true]{background:#7d9fe0;border-color:#7d9fe0}
 #gn #mvsw[aria-checked=true] span{transform:translateX(18px)}
+@media (min-width:840px){#gn #set{width:286px;right:calc((100% - 760px) / 2 - 36px)}}
+#gn.gliding .task{pointer-events:none}
 </style>
 </head>
 <body>
@@ -371,7 +373,7 @@ const i=el('input',null,'add'+(small?' sm':''));i.type='text';i.placeholder='+';
 let over=false;
 const set=()=>{const o=over||document.activeElement===i||!!i.value;i.classList.toggle('open',o);i.placeholder=o?label:'+';
 if(o){const s=getComputedStyle(i);ctx.font=s.fontWeight+' '+s.fontSize+' '+s.fontFamily;i.style.width=Math.ceil(Math.max(ctx.measureText(label).width,ctx.measureText(i.value).width))+(small?24:32)+'px'}else i.style.width=''};
-i.onmouseenter=()=>{over=true;set()};i.onmouseleave=()=>{over=false;set()};i.onfocus=set;i.onblur=set;i.oninput=set;
+i.onmouseenter=()=>{over=true;set()};i.onmouseleave=()=>{over=false;set()};i.onfocus=set;i.onblur=set;i.oninput=()=>{i.style.transition='none';set();i.offsetWidth;i.style.transition=''};
 i.onkeydown=e=>{const v=i.value.trim();if(e.key==='Enter'&&v)onEnter(v)};
 return i
 }
@@ -507,12 +509,16 @@ else{const a=slide(E,E.offsetHeight,0,200);const end=()=>{E.style.display='none'
 };
 function draw(){cal();list()}
 /* shrink-and-fade something away, then do the real removal */
+let glides=0;
+function glideRow(c,d){const a=c.animate([{transform:'translateY('+d+'px)'},{transform:'none'}],{duration:300,easing:spring});glideOn();let o=false;a.onfinish=a.oncancel=()=>{if(!o){o=true;glideOff()}}}
+const glideOn=()=>{glides++;$('gn').classList.add('gliding')};
+const glideOff=()=>{glides=Math.max(0,glides-1);if(!glides)$('gn').classList.remove('gliding')};
 function vanish(e,then){
 if(!e||!e.isConnected||still()){then();return}
 if(e.dataset.going)return;e.dataset.going='1';e.style.overflow='hidden';e.style.pointerEvents='none';
 const c=getComputedStyle(e);
 const a=e.animate([{height:e.offsetHeight+'px',minHeight:c.minHeight,marginTop:c.marginTop,marginBottom:c.marginBottom,paddingTop:c.paddingTop,paddingBottom:c.paddingBottom,opacity:1},{height:'0px',minHeight:'0px',marginTop:'0px',marginBottom:'0px',paddingTop:'0px',paddingBottom:'0px',opacity:0}],{duration:210,easing:'ease',fill:'forwards'});
-a.onfinish=a.oncancel=then
+glideOn();let fin=false;a.onfinish=a.oncancel=()=>{if(fin)return;fin=true;try{then()}finally{glideOff()}}
 }
 /* ---------- drag to reorder ---------- */
 let sorting=false,swallow=false;
@@ -523,7 +529,7 @@ function flipped(root,keyOf,fn){
 const first=new Map();[...root.children].forEach(c=>{const k=keyOf(c);if(k)first.set(k,c.getBoundingClientRect().top)});
 fn();
 if(still())return;
-[...root.children].forEach(c=>{const k=keyOf(c);if(!k||!first.has(k))return;const d=first.get(k)-c.getBoundingClientRect().top;if(Math.abs(d)>.5)c.animate([{transform:'translateY('+d+'px)'},{transform:'none'}],{duration:300,easing:spring})})
+[...root.children].forEach(c=>{const k=keyOf(c);if(!k||!first.has(k))return;const d=first.get(k)-c.getBoundingClientRect().top;if(Math.abs(d)>.5)glideRow(c,d)})
 }
 /* index of the first neighbour the dragged row should end up in front of */
 function scan(sibs,el,top,bottom){
@@ -550,7 +556,7 @@ if(before!==el.nextElementSibling){
 const sibs=[...root.children].filter(c=>c!==el),first=sibs.map(c=>c.getBoundingClientRect().top);
 sibs.forEach(c=>c.getAnimations().forEach(a=>a.cancel()));
 root.insertBefore(el,before);
-if(!still())sibs.forEach((c,i)=>{const d=first[i]-c.getBoundingClientRect().top;if(Math.abs(d)>.5)c.animate([{transform:'translateY('+d+'px)'},{transform:'none'}],{duration:300,easing:spring})})
+if(!still())sibs.forEach((c,i)=>{const d=first[i]-c.getBoundingClientRect().top;if(Math.abs(d)>.5)glideRow(c,d)})
 }
 el.style.transform='translateY('+(top-el.offsetTop)+'px)';
 return true
