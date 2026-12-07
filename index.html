@@ -2157,6 +2157,12 @@ if(!still())[...$('list').querySelectorAll('.task')].forEach(r=>{if(made.include
 save()
 }
 const tasksOn=()=>$('vT').style.display!=='none'&&!$('gate');
+/* Backspace or Delete removes whatever is selected (Ctrl+Z brings it back) */
+document.addEventListener('keydown',e=>{
+if((e.key!=='Backspace'&&e.key!=='Delete')||e.ctrlKey||e.metaKey||e.altKey||inField()||$('gate'))return;
+if(tasksOn()){if(selTasks.size){e.preventDefault();$('sdel').click()}}
+else if(active===null&&selItems.size){e.preventDefault();delSel()}
+});
 document.addEventListener('keydown',e=>{
 if(!(e.ctrlKey||e.metaKey)||e.altKey||inField()||!tasksOn())return;
 const k=e.key.toLowerCase();
