@@ -179,7 +179,7 @@ textarea{line-height:1.6}
 .tools{display:flex;flex-wrap:wrap;align-items:center;gap:2px;margin-bottom:8px}
 #gn .tools button.ib{width:30px;height:30px;font-size:16px}
 .tools .sep{width:1px;height:18px;margin:0 5px;background:var(--line)}
-.rich{min-height:250px;height:250px;resize:vertical;overflow:auto;padding:14px;font-size:13px;line-height:1.6;background:var(--btn);color:var(--ink);border:1px solid var(--edge);border-radius:var(--r);box-shadow:0 1px 4px rgba(15,23,42,.08);overflow-wrap:anywhere;cursor:text}
+.rich{min-height:250px;height:auto;resize:vertical;overflow:auto;padding:14px;font-size:13px;line-height:1.6;background:var(--btn);color:var(--ink);border:1px solid var(--edge);border-radius:var(--r);box-shadow:0 1px 4px rgba(15,23,42,.08);overflow-wrap:anywhere;cursor:text}
 .rich.empty::before{content:'Start writing...';position:absolute;color:var(--soft);pointer-events:none}
 .rich h2{font-size:19px;line-height:1.35;margin:6px 0 4px}
 .rich p{margin:0}
@@ -361,23 +361,22 @@ html.dragging,html.dragging *{cursor:grabbing!important;user-select:none!importa
 #gn .fmtbtn i{transition:transform .28s cubic-bezier(.3,1.4,.5,1)}
 #gn .fmtbtn.off i{transform:rotate(180deg)}
 #gn .ib.star.on,#gn .ib.star.on i,#gn .card .star.on,#gn .row .star.on{opacity:1;color:#d99a13}
-#gn .card .act:not(.star){right:34px}
-#gn .card .act.star{right:6px}
-#gn .card.st .ct{padding-right:26px}
+#gn .card .acts2{position:absolute;top:6px;right:6px;display:flex;gap:2px;z-index:1}
+#gn .card .acts2 .act{position:static}
+#gn .row .acts2{display:flex;gap:2px;flex:none}
+#gn button.nstar.on:not(:hover):not(:focus-visible){background:transparent!important;border-color:transparent!important;box-shadow:none!important}
+#gn .card.st .ct{padding-right:30px}
 #gn .row .act.star.on{opacity:1}
-#gn .card.fc:not(.picked)>button.main{background:color-mix(in srgb,var(--fc) 17%,var(--btn))!important;border-color:color-mix(in srgb,var(--fc) 50%,var(--edge))!important}
-#gn .row.fc:not(.picked)>button.main{background:color-mix(in srgb,var(--fc) 12%,var(--btn))!important}
-#gn .fc .ti-folder{color:var(--fc)}
+#gn .fc>button.main .ti{color:var(--fc)}
 #gn .cmenu{position:fixed;z-index:70;display:grid;grid-template-columns:repeat(6,26px);gap:9px;padding:13px;border-radius:var(--rm);background:var(--lf,var(--hi));border:1px solid var(--edge);backdrop-filter:blur(var(--blur)) saturate(var(--sat));-webkit-backdrop-filter:blur(var(--blur)) saturate(var(--sat));box-shadow:0 14px 34px rgba(15,23,42,.25)}
 #gn .cmenu .sw{width:26px;height:26px;min-width:0;padding:0!important;border-radius:50%!important;border:2px solid rgba(255,255,255,.7)!important;box-shadow:0 1px 3px rgba(15,23,42,.25)!important;display:grid;place-items:center;font-size:13px;transition:transform .15s cubic-bezier(.3,1.7,.5,1)}
 #gn .cmenu .sw:hover{transform:scale(1.18)}
 #gn .cmenu .sw.on{box-shadow:0 0 0 2px var(--ink)!important}
 #gn .cmenu .sw.none{background:var(--btn)}
-#gn .cfm{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(15,23,42,.3);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
-#gn .cfm .bx{width:min(340px,100%);padding:20px;border-radius:var(--r);background:var(--lf,var(--hi));border:1px solid var(--edge);box-shadow:0 20px 50px rgba(15,23,42,.35);backdrop-filter:blur(var(--blur)) saturate(var(--sat));-webkit-backdrop-filter:blur(var(--blur)) saturate(var(--sat))}
-#gn .cfm h3{margin:0 0 6px;font-size:16px;font-weight:600;color:var(--ink)}
-#gn .cfm p{margin:0 0 16px;font-size:13px;color:var(--soft);line-height:1.5}
-#gn .cfm .acts{display:flex;gap:8px;justify-content:flex-end}
+#gn .cfm{z-index:90}
+#gn .cfm h3{margin:0;font-size:16px;font-weight:600;color:var(--ink)}
+#gn .cfm p{margin:0 0 6px;font-size:13px;color:var(--soft);line-height:1.5}
+#gn .cfm .acts{display:flex;gap:8px;justify-content:center}
 #gn .cfm .dl{background:var(--red)!important;color:#fff!important;border-color:transparent!important}
 #gn .tab.lifting{border-radius:var(--pill)}
 @media (prefers-reduced-motion:no-preference){
@@ -569,22 +568,21 @@ const s=el('span',null,'tbody'),tx=el('span',k.t,'tx');tx.tabIndex=0;tx.setAttri
 tx.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();rename(k,s)}if(e.altKey&&(e.key==='ArrowUp'||e.key==='ArrowDown')){e.preventDefault();moveTask(k,e.key==='ArrowUp'?-1:1)}};
 s.onmousedown=e=>{if(e.target.tagName!=='INPUT')e.preventDefault()};
 s.onclick=e=>rename(k,s,e);s.append(tx);
-const g=ibtn('calendar-plus','Add to Google Calendar',()=>{const b=new Date(k.d+'T00:00');b.setDate(b.getDate()+1);openLink('https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(k.t)+'&dates='+k.d.replace(/-/g,'')+'/'+iso(b).replace(/-/g,''))},'ghost act');
 const del=ibtn('trash','Delete task',()=>{
 const kids=subsOf(k);
 [...r.parentNode.children].filter(q=>q._k&&kids.includes(q._k)).forEach(q=>vanish(q,()=>{}));
 vanish(r,()=>{tasks=tasks.filter(t=>t!==k&&!kids.includes(t));selTasks.delete(k);draw()})},'act');
 r.append(x,s);
-if(simple){
+{
 const st=ibtn('star',k.s?'Remove star':'Star task',()=>{
 k.s=!k.s;st.classList.toggle('on',k.s);const ic=st.firstChild;ic.setAttribute('fill',k.s?'currentColor':'none');st.title=k.s?'Remove star':'Star task';st.setAttribute('aria-label',st.title);
 if(!still())ic.animate([{transform:'scale(.55) rotate(-30deg)'},{transform:'scale(1.3) rotate(10deg)',offset:.55},{transform:'none'}],{duration:360,easing:'ease-out'});
-if(stab==='starred'&&!k.s)setTimeout(()=>vanish(r,draw),200);
+if(simple&&stab==='starred'&&!k.s)setTimeout(()=>vanish(r,draw),200);
 save()},'ghost act star'+(k.s?' on':''));
 st.firstChild.replaceWith(starSvg(k.s));r.append(st)}
 if(selTasks.has(k))r.classList.add('picked');
 if(cutSet.has(k))r.classList.add('cut');
-r.append(g,del);return r
+r.append(del);return r
 }
 function list(){
 $('day').textContent=new Date(sel+'T00:00').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
@@ -593,7 +591,7 @@ const L=$('list'),h0=L.offsetHeight;L.getAnimations().filter(a=>!a.animationName
 const today=tasks.filter(k=>k.d===sel);
 if(simple){
 const head=el('div',null,'chead');
-const i=bubble('add a task...','Add task',v=>{tasks.push({t:v,c:cats[0].id,d:sel,done:false,s:stab==='starred'});draw();const made=[...L.querySelectorAll('.task')].pop();if(made)anim(made,'up');const b=L.querySelector('input.add');if(b)b.focus({preventScroll:true})});
+const i=bubble('add a task...','Add task',v=>{tasks.push({t:v,c:cats[0].id,d:sel,done:false,s:stab==='starred'});draw();const made=[...L.querySelectorAll('.task')].pop();if(made)anim(made,'up');const b=L.querySelector('input.add');if(b)b.focus({preventScroll:true})},true);
 head.append(i);L.append(head);
 const cof=k=>cats.find(c=>c.id===k.c)||cats[0];
 const shown=stab==='starred'?today.filter(k=>k.s):today.filter(k=>!isSub(k));
@@ -750,9 +748,9 @@ const host=st.sk[0].e.parentNode,hr=host.getBoundingClientRect(),r=el.getBoundin
 st.sk.forEach(L=>{
 const k=L.i===1?.26:.17,tx=r.left+L.i*5,ty=r.top+L.i*6;
 L.x+=(tx-L.x)*k;L.y+=(ty-L.y)*k;
-L.x=tx+Math.max(-14,Math.min(14,L.x-tx));L.y=ty+Math.max(-12,Math.min(12,L.y-ty));
+L.x=tx+Math.max(-(L.i*5-1),Math.min(L.i*5-1,L.x-tx));L.y=ty+Math.max(-L.i*6,Math.min(9,L.y-ty));
 const lx=L.x-tx,ly=L.y-ty;
-L.rot+=(Math.max(-9,Math.min(9,-lx*.2+ly*(L.i===1?.05:-.05)))-L.rot)*.3;
+L.rot+=(Math.max(-1.1,Math.min(1.1,-lx*.08+ly*(L.i===1?.03:-.03)))-L.rot)*.3;
 L.o+=(1-L.o)*.16;
 const w=r.width-L.i*10,h=r.height,e=L.e;
 e.style.width=w+'px';e.style.height=h+'px';e.style.opacity=L.o.toFixed(2);
@@ -1099,7 +1097,8 @@ const ed=el('div',null,'rich');ed.contentEditable='true';ed.setAttribute('role',
 ed.innerHTML=clean(rich(n));
 const empty=()=>ed.classList.toggle('empty',!ed.textContent&&!ed.querySelector('li,h2'));
 /* the page grows as you type, so a long note never needs a manual expand */
-const grow=()=>{if(!ed.isConnected)return;const h0=ed.offsetHeight,need=ed.scrollHeight+ed.offsetHeight-ed.clientHeight+2;if(need<=h0+1)return;ed.style.height=need+'px';if(!still()){ed.getAnimations().forEach(a=>a.cancel());ed.animate([{height:h0+'px'},{height:need+'px'}],{duration:140,easing:'ease-out'})}};
+let lastH=0;
+const grow=()=>{if(!ed.isConnected)return;ed.getAnimations().forEach(a=>a.cancel());const h=ed.offsetHeight;if(lastH&&Math.abs(h-lastH)>1&&!still())ed.animate([{height:lastH+'px'},{height:h+'px'}],{duration:140,easing:'ease-out'});lastH=h};
 ed._grow=grow;
 const changed=()=>{n.body=ed.innerHTML;n.m=Date.now();empty();U.last=snap();grow()};
 /* undo that works in whole typed runs, like Google Docs */
@@ -1218,11 +1217,11 @@ return [tools,ed]
 const PAL=['#e5534b','#f08c35','#e6b422','#4caf7a','#2bb3a3','#4a8df0','#6b6ee0','#a55eea','#e86aa8','#a0785a','#7b8794','#2f3a4a'];
 let cmenu=null;
 function closeMenu(){const m=cmenu;if(!m)return;cmenu=null;document.removeEventListener('pointerdown',m._o,true);document.removeEventListener('keydown',m._k,true);if(still()){m.remove();return}m.animate([{opacity:1,transform:'none'},{opacity:0,transform:'scale(.92) translateY(-4px)'}],{duration:140,easing:'ease-in',fill:'forwards'}).onfinish=()=>m.remove()}
-function colorMenu(a,f){
+function colorMenu(a,f,after){
 const had=cmenu&&cmenu._a===a;closeMenu();if(had)return;
 const m=el0('div','cmenu');m._a=a;
-const pickC=c=>{if(c)f.col=c;else delete f.col;save();closeMenu();flip2(files)};
-PAL.forEach(c=>{const b=el0('button','sw'+(f.col===c?' on':''));b.style.background=c;b.setAttribute('aria-label','Folder color '+c);b.onclick=()=>pickC(c);m.append(b)});
+const pickC=c=>{if(c)f.col=c;else delete f.col;save();closeMenu();if(after)after();else flip2(files)};
+PAL.forEach(c=>{const b=el0('button','sw'+(f.col===c?' on':''));b.style.background=c;b.setAttribute('aria-label','Icon color '+c);b.onclick=()=>pickC(c);m.append(b)});
 const no=el0('button','sw none');no.append(icon('x'));no.title='No color';no.setAttribute('aria-label','No color');no.onclick=()=>pickC(null);m.append(no);
 $('gn').append(m);
 const r=a.getBoundingClientRect(),w=m.offsetWidth;
@@ -1236,35 +1235,41 @@ document.addEventListener('pointerdown',m._o,true);document.addEventListener('ke
 /* a confirmation that fades in and out */
 function ask(title,text,ok,fn){
 if($('gn').querySelector('.cfm'))return;
-const back=el0('div','cfm'),bx=el0('div','bx'),acts=el0('div','acts');
+const back=el0('div','gate cfm'),bx=el0('div','g'),acts=el0('div','acts');
 bx.setAttribute('role','alertdialog');bx.setAttribute('aria-modal','true');
 const key=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close()}};
 const close=then=>{
 document.removeEventListener('keydown',key,true);
 if(then)then();
-if(still()){back.remove();return}
-back.animate([{opacity:1},{opacity:0}],{duration:170,easing:'ease-in',fill:'forwards'});
-bx.animate([{transform:'none',opacity:1},{transform:'scale(.94) translateY(6px)',opacity:0}],{duration:170,easing:'ease-in',fill:'forwards'}).onfinish=()=>back.remove()
+if(still()){lensOff(bx);back.remove();return}
+back.animate([{opacity:1},{opacity:0}],{duration:220,easing:'ease-in',fill:'forwards'});
+bx.animate([{transform:'none',opacity:1},{transform:'scale(.92)',opacity:0}],{duration:200,easing:'ease-in',fill:'forwards'}).onfinish=()=>{lensOff(bx);back.remove()}
 };
 const no=btn('Cancel',()=>close(),'ghost'),yes=btn(ok,()=>close(fn),'dl');
 acts.append(no,yes);bx.append(el('h3',title),el('p',text),acts);back.append(bx);
 back.onpointerdown=e=>{if(e.target===back)close()};
 document.addEventListener('keydown',key,true);
-$('gn').append(back);
-if(!still()){back.animate([{opacity:0},{opacity:1}],{duration:180,easing:'ease-out'});bx.animate([{transform:'scale(.92) translateY(8px)',opacity:0},{transform:'none',opacity:1}],{duration:260,easing:'cubic-bezier(.3,1.4,.5,1)'})}
+$('gn').append(back);lensOn(bx);
+if(!still()){back.animate([{opacity:0},{opacity:1}],{duration:260,easing:'ease-out'});bx.animate([{transform:'scale(.9) translateY(10px)'},{transform:'none'}],{duration:340,easing:'cubic-bezier(.3,1.25,.45,1)'})}
 no.focus({preventScroll:true})
 }
 function item(ic,name,sub,date,fn,note,obj){
 const w=el('div',null,grid?'card':'row'),b=btn(null,fn,'main');
-if(obj&&!note&&obj.col){w.classList.add('fc');w.style.setProperty('--fc',obj.col)}
+if(obj&&obj.col){w.classList.add('fc');w.style.setProperty('--fc',obj.col)}
 if(grid){const t=el('span',null,'ct');t.append(icon(ic),el('span',name,'nm'));b.append(t,el('small',sub))}else{b.append(icon(ic),el('span',name,'nm'),el('span',date,'meta'))}
 w.append(b);
 if(obj&&obj.s)w.classList.add('st');
 if(obj){
-const sb=ibtn('star',obj.s?'Remove star':'Star',()=>{obj.s=!obj.s;save();flip2(files)},'ghost act star'+(obj.s?' on':''));
-sb.firstChild.replaceWith(starSvg(!!obj.s));w.append(sb)}
-if(note)w.append(ibtn('trash','Delete note',()=>ask('Delete "'+(note.title||'Untitled')+'"?','This note will be deleted. You can still undo it right afterwards.','Delete',()=>fadeOut(w,()=>remove(note))),'act'));
-else if(obj){const pb=ibtn('palette','Folder color',()=>colorMenu(pb,obj),'ghost act');w.append(pb)}
+const ac=el('span',null,'acts2');
+const pb=ibtn('palette','Icon color',()=>colorMenu(pb,obj,()=>{if(obj.col){w.classList.add('fc');w.style.setProperty('--fc',obj.col)}else{w.classList.remove('fc');w.style.removeProperty('--fc')}}),'ghost act');
+ac.append(pb);
+if(note)ac.append(ibtn('trash','Delete note',()=>ask('Delete "'+(note.title||'Untitled')+'"?','This note will be deleted. You can still undo it right afterwards.','Delete',()=>fadeOut(w,()=>remove(note))),'act'));
+const sb=ibtn('star',obj.s?'Remove star':'Star',()=>{
+obj.s=!obj.s;sb.classList.toggle('on',obj.s);w.classList.toggle('st',obj.s);const ic=sb.firstChild;ic.setAttribute('fill',obj.s?'currentColor':'none');sb.title=obj.s?'Remove star':'Star';sb.setAttribute('aria-label',sb.title);
+if(!still())ic.animate([{transform:'scale(.55) rotate(-30deg)'},{transform:'scale(1.3) rotate(10deg)',offset:.55},{transform:'none'}],{duration:360,easing:'ease-out'});
+save();if(starView&&!obj.s)setTimeout(()=>flip2(files),300)},'ghost act star nstar'+(obj.s?' on':''));
+sb.firstChild.replaceWith(starSvg(!!obj.s));
+ac.append(sb);w.append(ac)}
 return w
 }
 const parentOf=f=>f.p==null?null:f.p;
@@ -1272,9 +1277,8 @@ const kids=id=>folders.filter(f=>parentOf(f)===id);
 const pathOf=f=>{const out=[];for(let x=f,n=0;x&&n<40;n++){out.unshift(x.name||'Untitled');x=folders.find(o=>o.id===parentOf(x))}return out.join(' / ')};
 function items(){
 const folder=folders.find(f=>f.id===cur),G=el('div',null,grid?'tiles':null);
-const byStar=(a,b)=>(b.s?1:0)-(a.s?1:0);
-(starView?folders.filter(f=>f.s):kids(cur).slice().sort(byStar)).forEach(f=>{const nn=notes.filter(n=>n.f===f.id).length,nf=kids(f.id).length,t=nf?nf+nn:nn,s=t+(nf?(t===1?' item':' items'):(t===1?' note':' notes'));const w=item('folder',f.name||'Untitled',s,s,()=>go(f.id),null,f);w._it={t:'f',id:f.id};if(selItems.has('f'+f.id))w.classList.add('picked');G.append(w)});
-notes.filter(n=>starView?n.s:n.f===cur).sort(byStar).forEach(n=>{const w=item('file-text',n.title||'Untitled',preview(n)||'Empty note',day(n.m),()=>openNote(n.id),n,n);w._it={t:'n',id:n.id};if(selItems.has('n'+n.id))w.classList.add('picked');G.append(w)});
+(starView?folders.filter(f=>f.s):kids(cur)).forEach(f=>{const nn=notes.filter(n=>n.f===f.id).length,nf=kids(f.id).length,t=nf?nf+nn:nn,s=t+(nf?(t===1?' item':' items'):(t===1?' note':' notes'));const w=item('folder',f.name||'Untitled',s,s,()=>go(f.id),null,f);w._it={t:'f',id:f.id};if(selItems.has('f'+f.id))w.classList.add('picked');G.append(w)});
+notes.filter(n=>starView?n.s:n.f===cur).forEach(n=>{const w=item('file-text',n.title||'Untitled',preview(n)||'Empty note',day(n.m),()=>openNote(n.id),n,n);w._it={t:'n',id:n.id};if(selItems.has('n'+n.id))w.classList.add('picked');G.append(w)});
 if(!G.children.length)G.append(el('div',starView?'Nothing starred yet. Use the star on any note or folder.':'This folder is empty. Add a note to start.',null,'font-size:13px;color:var(--soft)'));
 return G
 }
@@ -1297,9 +1301,9 @@ if(folder){
 const name=el('input',null,null,'height:30px;padding:0 12px;width:140px');name.type='text';name.value=folder.name;name.setAttribute('aria-label','Folder name');name.oninput=()=>folder.name=name.value;
 const up=folders.find(f=>f.id===parentOf(folder));
 const bk=btn('‹ '+(up?(up.name||'Untitled'):'All files'),()=>go(up?up.id:null));bk.dataset.drop=up?String(up.id):'';
-const fs=ibtn('star',folder.s?'Remove star':'Star folder',()=>{folder.s=!folder.s;fs.classList.toggle('on',folder.s);fs.firstChild.replaceWith(starSvg(!!folder.s));fs.title=folder.s?'Remove star':'Star folder';if(!still())fs.firstChild.animate([{transform:'scale(.55) rotate(-30deg)'},{transform:'scale(1.3) rotate(10deg)',offset:.55},{transform:'none'}],{duration:360,easing:'ease-out'});save()},'ghost star'+(folder.s?' on':''));
+const fs=ibtn('star',folder.s?'Remove star':'Star folder',()=>{folder.s=!folder.s;fs.classList.toggle('on',folder.s);fs.firstChild.replaceWith(starSvg(!!folder.s));fs.title=folder.s?'Remove star':'Star folder';if(!still())fs.firstChild.animate([{transform:'scale(.55) rotate(-30deg)'},{transform:'scale(1.3) rotate(10deg)',offset:.55},{transform:'none'}],{duration:360,easing:'ease-out'});save()},'ghost star nstar'+(folder.s?' on':''));
 fs.firstChild.replaceWith(starSvg(!!folder.s));
-const pal=ibtn('palette','Folder color',()=>colorMenu(pal,folder),'ghost');if(folder.col)pal.style.color=folder.col;
+const pal=ibtn('palette','Icon color',()=>colorMenu(pal,folder,()=>{pal.style.color=folder.col||''}),'ghost');if(folder.col)pal.style.color=folder.col;
 const dl=ibtn('trash','Delete folder (its notes and folders move up one level)',()=>ask('Delete "'+(folder.name||'Untitled')+'"?','The notes and folders inside it move up one level.','Delete',()=>{const to=parentOf(folder);notes.forEach(n=>{if(n.f===cur)n.f=to});folders.forEach(f=>{if(parentOf(f)===cur)f.p=to});folders=folders.filter(f=>f!==folder);go(to)}));
 bar.append(bk,name,fs,pal,dl)
 }
@@ -1325,7 +1329,8 @@ const bar=el('div',null,'nbar');
 const pick=el('select');pick.setAttribute('aria-label','Move to folder');
 [{id:'',name:'All files'},...folders.map(f=>({id:f.id,name:pathOf(f)})).sort((a,b)=>a.name.localeCompare(b.name))].forEach(f=>{const o=el('option',f.name||'Untitled');o.value=f.id;pick.append(o)});
 pick.value=n.f===null?'':n.f;pick.onchange=()=>{n.f=pick.value?Number(pick.value):null;cur=n.f};
-bar.append(el('span','Folder:'),pick,ibtn('trash','Delete note',()=>ask('Delete "'+(n.title||'Untitled')+'"?','This note will be deleted. You can still undo it right afterwards.','Delete',()=>fadeOut($('body'),()=>remove(n)))));
+const npal=ibtn('palette','Icon color',()=>colorMenu(npal,n,()=>{npal.style.color=n.col||''}),'ghost');if(n.col)npal.style.color=n.col;
+bar.append(el('span','Folder:'),pick,npal,ibtn('trash','Delete note',()=>ask('Delete "'+(n.title||'Untitled')+'"?','This note will be deleted. You can still undo it right afterwards.','Delete',()=>fadeOut($('body'),()=>remove(n)))));
 const tw=el('div',null,'tw');tw.append(tools);
 const th=el('div',null,'ntitle'),hide=ibtn('chevron-up','Hide or show formatting',()=>fmt(!fmtHide,true),'ghost fmtbtn');th.append(title,hide);
 /* the formatting row folds away; the choice is remembered for every note */
@@ -1412,19 +1417,29 @@ $('tT').onclick=()=>tab(true);$('tN').onclick=()=>tab(false);
 const canWarp=/Chrome\//.test(navigator.userAgent)&&!matchMedia('(pointer:coarse)').matches;
 const lenses=new Map();
 let lensRef=0,lensId=0,lensSvg=null;
-function lensMap(w,h,r){
-const c=document.createElement('canvas');c.width=w;c.height=h;
-const x2=c.getContext('2d'),img=x2.createImageData(w,h),d=img.data,bezel=Math.min(30,w/2,h/2),hw=w/2,hh=h/2;
-for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+/* the refraction map; rows are computed with the full formula, only the ones asked for */
+function lensRows(w,h,r,ys){
+const c=document.createElement('canvas');c.width=w;c.height=ys.length;
+const x2=c.getContext('2d'),img=x2.createImageData(w,ys.length),d=img.data,bezel=Math.min(30,w/2,h/2),hw=w/2,hh=h/2;
+for(let row=0;row<ys.length;row++){const y=ys[row];
+for(let x=0;x<w;x++){
 const px=x+.5-hw,py=y+.5-hh,qx=Math.abs(px)-(hw-r),qy=Math.abs(py)-(hh-r);
 let dist,nx=0,ny=0;
 if(qx>0&&qy>0){const l=Math.hypot(qx,qy);dist=r-l;nx=qx/l;ny=qy/l}
 else if(qx>qy){dist=r-qx;nx=1}else{dist=r-qy;ny=1}
 const k=Math.pow(1-Math.max(0,Math.min(1,dist/bezel)),2);
 const vx=-Math.sign(px)*nx*k-(px/hw)*.12,vy=-Math.sign(py)*ny*k-(py/hh)*.12;
-const o=(y*w+x)*4;
-d[o]=128+127*Math.max(-1,Math.min(1,vx));d[o+1]=128+127*Math.max(-1,Math.min(1,vy));d[o+2]=128;d[o+3]=255}
+const o=(row*w+x)*4;
+d[o]=128+127*Math.max(-1,Math.min(1,vx));d[o+1]=128+127*Math.max(-1,Math.min(1,vy));d[o+2]=128;d[o+3]=255}}
 x2.putImageData(img,0,0);return c.toDataURL()
+}
+/* a very tall panel (a long note) only bends at its rim: the two rims are drawn in full, the plain middle is a thin ramp stretched between them, so the picture is the same but cheap */
+function lensParts(w,h,r){
+const bezel=Math.min(30,w/2,h/2),cap=Math.ceil(bezel)+2;
+const seq=(a,b)=>Array.from({length:b-a},(_,i)=>a+i);
+if(h<cap*2+300||r>bezel)return [{href:lensRows(w,h,r,seq(0,h)),y:0,h}];
+const n=48,mid=h-cap*2,ys=Array.from({length:n},(_,i)=>Math.round(cap+(i+.5)*mid/n-.5));
+return [{href:lensRows(w,h,r,seq(0,cap)),y:0,h:cap},{href:lensRows(w,h,r,ys),y:cap,h:mid},{href:lensRows(w,h,r,seq(h-cap,h)),y:h-cap,h:cap}]
 }
 function buildLens(e){
 const L=lenses.get(e),w=e.offsetWidth,h=e.offsetHeight;
@@ -1435,7 +1450,10 @@ const r=Math.min(parseFloat(getComputedStyle(e).borderRadius)||0,w/2,h/2);
 const make=(n,a)=>{const x=document.createElementNS(NS,n);for(const k in a)x.setAttribute(k,a[k]);return x};
 const f=make('filter',{id:L.id,x:0,y:0,width:w,height:h,filterUnits:'userSpaceOnUse',primitiveUnits:'userSpaceOnUse','color-interpolation-filters':'sRGB'});
 L.disp=make('feDisplacementMap',{in:'SourceGraphic',in2:'map',xChannelSelector:'R',yChannelSelector:'G'});
-f.append(make('feImage',{href:lensMap(w,h,r),x:0,y:0,width:w,height:h,preserveAspectRatio:'none',result:'map'}),L.disp);
+const parts=lensParts(w,h,r);
+parts.forEach((p,n)=>f.append(make('feImage',{href:p.href,x:0,y:p.y,width:w,height:p.h,preserveAspectRatio:'none',result:parts.length>1?'m'+n:'map'})));
+if(parts.length>1){const mg=make('feMerge',{result:'map'});parts.forEach((p,n)=>mg.append(make('feMergeNode',{in:'m'+n})));f.append(mg)}
+f.append(L.disp);
 if(L.f)L.f.replaceWith(f);else lensSvg.append(f);L.f=f}
 L.disp.setAttribute('scale',(44*lensRef).toFixed(1));
 e.style.backdropFilter='url(#'+L.id+') blur(var(--blur)) saturate(var(--sat))'
@@ -2142,10 +2160,9 @@ paintSel()
 function paintSel(){
 const n=selTasks.size,B=$('sbar');
 $('scount').textContent=n+' selected';
-if($('sdone')){$('sstar').style.display=simple?'':'none';
+if($('sdone')){
 const all=n&&chosen().every(k=>k.done);
-$('sdone').title=all?'Mark not done':'Mark done';$('sdone').setAttribute('aria-label',$('sdone').title);
-$('scal').title=n>1?'Add to calendar (downloads a calendar file)':'Add to Google Calendar'}
+$('sdone').title=all?'Mark not done':'Mark done';$('sdone').setAttribute('aria-label',$('sdone').title);}
 if((n>0)===barOn)return;
 barOn=n>0;
 B.getAnimations().forEach(a=>a.cancel());
@@ -2154,22 +2171,11 @@ else{const a=slide(B,B.offsetHeight,0,180),end=()=>{B.style.display='none';B.sty
 }
 function clearSel(){rsT.reset();selTasks.clear();$('list').querySelectorAll('.task.picked').forEach(r=>r.classList.remove('picked'));paintSel()}
 function toggleSel(r){const k=r._k;if(selTasks.has(k))selTasks.delete(k);else selTasks.add(k);r.classList.toggle('picked',selTasks.has(k));if(selTasks.has(k))rsT.pick(k);paintSel()}
-function icsOf(ks){
-const esc=t=>t.replace(/[\;,]/g,m=>'\\'+m).replace(/\n/g,'\\n'),stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
-const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//glassnote//EN','CALSCALE:GREGORIAN'];
-ks.forEach((k,n)=>{const b=new Date(k.d+'T00:00');b.setDate(b.getDate()+1);L.push('BEGIN:VEVENT','UID:'+Date.now()+'-'+n+'@glassnote','DTSTAMP:'+stamp,'DTSTART;VALUE=DATE:'+k.d.replace(/-/g,''),'DTEND;VALUE=DATE:'+iso(b).replace(/-/g,''),'SUMMARY:'+esc(k.t),'END:VEVENT')});
-L.push('END:VCALENDAR');return L.join('\r\n')
-}
 (()=>{
 const bar=$('sbar').firstChild;
 const mk=(id,ic,label,fn)=>{const b=ibtn(ic,label,fn,'ghost');b.id=id;bar.append(b);return b};
 mk('sdone','checks','Mark done',()=>{const ks=chosen(),all=ks.every(k=>k.done);ks.forEach(k=>k.done=!all);draw();save()});
 mk('sstar','star','Star or unstar',()=>{const ks=chosen(),all=ks.every(k=>k.s);ks.forEach(k=>k.s=!all);draw();save()});
-mk('scal','calendar-plus','Add to calendar',()=>{
-const ks=chosen();if(!ks.length)return;
-if(ks.length===1){const k=ks[0],b=new Date(k.d+'T00:00');b.setDate(b.getDate()+1);openLink('https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(k.t)+'&dates='+k.d.replace(/-/g,'')+'/'+iso(b).replace(/-/g,''));return}
-const u=URL.createObjectURL(new Blob([icsOf(ks)],{type:'text/calendar'})),a=document.createElement('a');a.href=u;a.download='glassnote-tasks.ics';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)
-});
 mk('sdel','trash','Delete selected',()=>{
 const ks=chosen(),rows=[...$('list').querySelectorAll('.task')].filter(r=>selTasks.has(r._k));if(!rows.length)return;
 let n=rows.length;
@@ -2184,7 +2190,7 @@ if(e.shiftKey&&rsT.click(r._k)){e.preventDefault();e.stopPropagation();return}
 if(e.ctrlKey||e.metaKey||selTasks.size){e.preventDefault();e.stopPropagation();toggleSel(r)}
 },true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&selTasks.size&&!typing())clearSel()});
-document.addEventListener('pointerdown',e=>{if(selTasks.size&&!sorting&&!e.target.closest('#list .task,#sbar,#set,#mv,#sb'))clearSel()});
+document.addEventListener('pointerdown',e=>{if(selTasks.size&&!sorting&&!e.target.closest('#list .task,#sbar,#set,#mv,#sb,.cfm'))clearSel()});
 paintSel();
 
 /* ---------- notes: select several, drag into folders ---------- */
@@ -2247,11 +2253,12 @@ function clearNSel(){rsN.reset();selItems.clear();paintNSel()}
 function delSel(){
 const its=selData();if(!its.length)return;
 const nF=its.filter(i=>i.t==='f').length;
-ask(its.length===1?'Delete 1 item?':'Delete '+its.length+' items?',nF?'Folders are removed, but the notes and folders inside them move up one level.':'The selected notes will be deleted.','Delete',delNow)
+ask(its.length===1?'Delete 1 item?':'Delete '+its.length+' items?',nF?'Folders are removed, but the notes and folders inside them move up one level.':'The selected notes will be deleted.','Delete',()=>delNow(its))
 }
-function delNow(){
-const its=selData();if(!its.length)return;
-const els=[...$('body').querySelectorAll('.card,.row')].filter(x=>x._it&&selItems.has(nkey(x._it)));
+function delNow(its0){
+const its=its0||selData();if(!its.length)return;
+const gone=new Set(its.map(i=>i.t+i.id));
+const els=[...$('body').querySelectorAll('.card,.row')].filter(x=>x._it&&gone.has(nkey(x._it)));
 let left=els.length||1;
 const finish=()=>flip2(()=>{
 its.filter(i=>i.t==='n').forEach(i=>{open=open.filter(o=>o!==i.id);notes=notes.filter(n=>n.id!==i.id)});
@@ -2275,7 +2282,7 @@ if(e.shiftKey&&rsN.click(k)){e.preventDefault();e.stopPropagation();return}
 if(e.ctrlKey||e.metaKey||selItems.size){e.preventDefault();e.stopPropagation();if(selItems.has(k))selItems.delete(k);else{selItems.add(k);rsN.pick(k)}paintNSel()}
 },true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&selItems.size&&!typing())clearNSel()});
-document.addEventListener('pointerdown',e=>{if(selItems.size&&!sorting&&!e.target.closest('#body .card,#body .row,.selbar,#set,#sb,[data-drop]'))clearNSel()});
+document.addEventListener('pointerdown',e=>{if(selItems.size&&!sorting&&!e.target.closest('#body .card,#body .row,.selbar,#set,#sb,[data-drop],.cfm'))clearNSel()});
 B.addEventListener('pointerdown',e=>{
 if(sorting||e.button!==0||!e.isPrimary||active!==null)return;
 const w=e.target.closest('.card,.row');if(!w||!w._it||e.target.closest('.act'))return;
@@ -2499,4 +2506,4 @@ e.preventDefault();pasteTasks(items,cut)
 });
 </script>
 </body>
-  </html>
+</html>
