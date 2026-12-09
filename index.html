@@ -376,6 +376,11 @@ html.dragging,html.dragging *{cursor:grabbing!important;user-select:none!importa
 #gn .cmenu .sw.on{box-shadow:0 0 0 2px var(--ink)!important}
 #gn .cmenu .sw.none{background:var(--btn)}
 #gn .cfm{z-index:90}
+@property --fd{syntax:'<length>';inherits:false;initial-value:0px}
+@property --fk{syntax:'<length>';inherits:false;initial-value:0px}
+#gn .card .ct{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - var(--fd) - var(--fk)),transparent calc(100% - var(--fd)));mask-image:linear-gradient(to right,#000 calc(100% - var(--fd) - var(--fk)),transparent calc(100% - var(--fd)));transition:--fd .22s ease,--fk .22s ease}
+#gn .card:hover .ct,#gn .card:focus-within .ct{--fd:64px;--fk:14px}
+#gn .card:has(.trash):hover .ct,#gn .card:has(.trash):focus-within .ct{--fd:94px;--fk:14px}
 #gn>.px{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:inherit;border-radius:inherit}
 #gn>.px>.pxi{position:absolute;inset:0;background:inherit;border-radius:inherit;will-change:transform}
 #gn>.px.img{position:fixed}
