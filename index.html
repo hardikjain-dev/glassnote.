@@ -223,8 +223,8 @@ textarea{line-height:1.6}
 .danger{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
 #gn button.red{color:var(--red)!important}
 #gatemsg:not(:empty){font-size:12px;color:var(--soft)}
-#gn #set{max-height:calc(100vh - 90px);max-height:calc(100dvh - 90px);overflow:hidden}
-#gn #setin{max-height:calc(100vh - 90px - 2*var(--sp,16px));max-height:calc(100dvh - 90px - 2*var(--sp,16px));overflow-y:auto;margin:calc(-1*var(--sp,16px));padding:var(--sp,16px)}
+#gn #set{max-height:calc((100vh - 90px)*.86);max-height:calc((100dvh - 90px)*.86);overflow:hidden}
+#gn #setin{max-height:calc((100vh - 90px)*.86 - 2*var(--sp,16px));max-height:calc((100dvh - 90px)*.86 - 2*var(--sp,16px));overflow-y:auto;margin:calc(-1*var(--sp,16px));padding:var(--sp,16px)}
 </style>
 <style>
 /* crossfade when the background changes */
@@ -376,15 +376,20 @@ html.dragging,html.dragging *{cursor:grabbing!important;user-select:none!importa
 #gn .cmenu .sw.on{box-shadow:0 0 0 2px var(--ink)!important}
 #gn .cmenu .sw.none{background:var(--btn)}
 #gn .cfm{z-index:90}
+@property --ga{syntax:'<color>';inherits:true;initial-value:#ffffff}
+@property --gb{syntax:'<color>';inherits:true;initial-value:#ffffff}
+@property --gc{syntax:'<color>';inherits:true;initial-value:#ffffff}
+@property --gang{syntax:'<angle>';inherits:true;initial-value:135deg}
+@property --z{syntax:'<number>';inherits:true;initial-value:1}
 /* star: no circle unless hovered, tasks too */
 #gn .task button.star.on:not(:hover):not(:focus-visible){background:transparent!important;border-color:transparent!important;box-shadow:none!important}
 /* while selecting, the side actions of the chosen items stay out of the way */
 #gn .task.picked .act,#gn .task.picked .act *{opacity:0!important;pointer-events:none!important}
 #gn .card.picked .acts2,#gn .row.picked .acts2{visibility:hidden}
 /* scroll shade: content fades where more is hiding */
-#gn .shade{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 calc(var(--su,0)*30px),#000 calc(100% - var(--sd,0)*30px),transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 calc(var(--su,0)*30px),#000 calc(100% - var(--sd,0)*30px),transparent 100%)}
+#gn .shade{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 calc(var(--su,0)*60px),#000 calc(100% - var(--sd,0)*60px),transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 calc(var(--su,0)*60px),#000 calc(100% - var(--sd,0)*60px),transparent 100%)}
 /* settings: wider, calmer */
-#gn #set{width:min(440px,calc(100% - 32px))!important}
+#gn #set{width:min(350px,calc(100% - 32px))!important}
 #gn #palb{font-style:italic;color:var(--soft);height:32px;margin-bottom:10px;background:transparent!important;border-color:transparent!important;box-shadow:none!important}
 #gn #palb:hover{background:var(--hov)!important;border-color:var(--edge)!important}
 #gn #palb *{color:var(--soft)!important;font-size:13px}
@@ -446,8 +451,8 @@ html.dragging,html.dragging *{cursor:grabbing!important;user-select:none!importa
 #gn>.px.img{position:fixed}
 #gn>.px.img>.pxi{inset:-90px 0;background-attachment:scroll}
 html.zm #gn{min-height:calc(100vh/var(--z));min-height:calc(100dvh/var(--z))}
-html.zm #gn #set{max-height:calc(100vh/var(--z) - 90px);max-height:calc(100dvh/var(--z) - 90px)}
-html.zm #gn #setin{max-height:calc(100vh/var(--z) - 90px);max-height:calc(100dvh/var(--z) - 90px)}
+html.zm #gn #set{max-height:calc((100vh/var(--z) - 90px)*.86);max-height:calc((100dvh/var(--z) - 90px)*.86)}
+html.zm #gn #setin{max-height:calc((100vh/var(--z) - 90px)*.86 - 2*var(--sp,16px));max-height:calc((100dvh/var(--z) - 90px)*.86 - 2*var(--sp,16px))}
 #gn .cmenu button.dot.on,#gn .pop button.dot.on{box-shadow:0 0 0 2px #7d9fe0}
 #gn button.dot.none{background:linear-gradient(to top right,transparent 44%,var(--soft) 44% 56%,transparent 56%)!important}
 .bkrow,.zrow{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:8px}
@@ -491,7 +496,7 @@ html.zm #gn #setin{max-height:calc(100vh/var(--z) - 90px);max-height:calc(100dvh
 </div>
 <div id="set" class="g"><div id="setin">
 <button id="palb" class="ghost"><i class="ti ti-search" aria-hidden="true"></i>Search &amp; commands<span>Ctrl K</span></button>
-<div style="font-weight:500;margin-bottom:10px;color:var(--ink)">Settings</div>
+<div style="display:flex;align-items:center;gap:8px;font-weight:500;font-size:1.15em;margin-bottom:10px;color:var(--ink)"><i class="ti ti-settings" aria-hidden="true"></i>Settings</div>
 <hr style="margin-top:0"><div style="font-size:13px;color:var(--soft);margin-bottom:6px">Theme</div>
 <div id="sw" role="radiogroup" aria-label="Theme" data-theme="light"><span id="knob"></span><button class="opt" role="radio" data-v="light"><i class="ti ti-sun" aria-hidden="true"></i> Light</button><button class="opt" role="radio" data-v="dark"><i class="ti ti-moon" aria-hidden="true"></i> Dark</button><button class="opt" role="radio" data-v="system"><i class="ti ti-device-desktop" aria-hidden="true"></i> System</button></div>
 <hr><div style="font-size:13px;color:var(--soft);margin-bottom:6px">Glass</div>
@@ -500,11 +505,11 @@ html.zm #gn #setin{max-height:calc(100vh/var(--z) - 90px);max-height:calc(100dvh
 <hr><div style="font-size:13px;color:var(--soft);margin-bottom:8px">Background</div>
 <div id="bgs"></div><div id="bgg"></div><div id="bgmsg" role="status"></div>
 <input id="file" type="file" accept="image/*" hidden>
-<hr><div class="srow"><span style="font-size:13px;color:var(--soft)">Size</span><div class="zrow"><button id="zm" class="ib ghost" aria-label="Smaller" title="Smaller"><i class="ti ti-minus" aria-hidden="true"></i></button><span id="zv" role="status" aria-live="polite">100%</span><button id="zp" class="ib ghost" aria-label="Bigger" title="Bigger"><i class="ti ti-plus" aria-hidden="true"></i></button><button id="zr" class="ghost">Reset size</button></div></div>
+<hr><div class="srow"><span style="font-size:13px;color:var(--soft)">Size</span><div class="zrow"><button id="zm" class="ib" aria-label="Smaller" title="Smaller"><i class="ti ti-minus" aria-hidden="true"></i></button><span id="zv" role="status" aria-live="polite">100%</span><button id="zp" class="ib" aria-label="Bigger" title="Bigger"><i class="ti ti-plus" aria-hidden="true"></i></button><button id="zr" class="ghost">Reset size</button></div></div>
 <hr><div style="font-size:13px;color:var(--soft);margin-bottom:8px">Tasks</div>
 <div style="font-size:12px;color:var(--soft);margin-bottom:6px">View</div>
 <div id="vw" class="seg" role="radiogroup" aria-label="Task view" data-v="a"><span class="kn"></span><button class="opt" role="radio" data-v="a"><i class="ti ti-category" aria-hidden="true"></i> Categorized</button><button class="opt" role="radio" data-v="b"><i class="ti ti-list" aria-hidden="true"></i> Simple</button></div>
-<div class="swrow" style="margin-top:12px"><span id="mvlab">Move unfinished tasks to today, every day</span><button id="mvsw" role="switch" aria-checked="false" aria-labelledby="mvlab"><span></span></button></div>
+<div class="swrow" style="margin-top:12px"><span id="mvlab">Automatically move unfinished tasks to the current day</span><button id="mvsw" role="switch" aria-checked="false" aria-labelledby="mvlab"><span></span></button></div>
 <input id="bkfile" type="file" accept=".json,application/json" hidden>
 <hr><div style="font-size:13px;color:var(--soft);margin-bottom:6px">Account</div>
 <div id="acct"></div>
@@ -1652,6 +1657,7 @@ const PRESETS=[
 let bg={type:'default'},wall='';
 try{wall=localStorage.getItem(WALL)||''}catch(e){}
 const mixHex=(a,b,k)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.substr(i,2),16)*k+parseInt(b.substr(i,2),16)*(1-k)).toString(16).padStart(2,'0')).join('');
+let lastBgType='';
 function paintBg(){
 const G=$('gn').style;
 ['background-color','background-image','background-size','background-position','background-attachment'].forEach(k=>G.removeProperty(k));
@@ -1664,14 +1670,20 @@ if(c){base=c[0];G.backgroundImage=c.length>1?'radial-gradient(circle at 12% 18%,
 base=dark?mixHex(bg.color,'#1a1c22',.28):mixHex(bg.color,'#ffffff',.55);G.backgroundImage='none'
 }else if(bg.type==='grad'&&Array.isArray(bg.stops)&&bg.stops.length>=2){
 const ok=bg.stops.filter(c=>/^#[0-9a-f]{6}$/i.test(c)).slice(0,3);
-if(ok.length>=2){const soft=c=>dark?mixHex(c,'#1a1c22',.5):mixHex(c,'#ffffff',.8),st=ok.map(soft);base=st[0];G.backgroundImage='linear-gradient('+((+bg.ang)%360||0)+'deg,'+st.join(',')+')'}
+if(ok.length>=2){const soft=c=>dark?mixHex(c,'#1a1c22',.5):mixHex(c,'#ffffff',.8),st=ok.map(soft);base=st[0];const fresh=lastBgType!=='grad';
+if(fresh)G.transition='none';
+G.setProperty('--ga',st[0]);G.setProperty('--gb',st[1]);G.setProperty('--gc',st[2]||st[1]);G.setProperty('--gang',((+bg.ang)%360||0)+'deg');
+G.backgroundImage='linear-gradient(var(--gang),var(--ga),var(--gb),var(--gc))';
+if(fresh){void $('gn').offsetWidth;G.transition='--ga .4s ease,--gb .4s ease,--gc .4s ease,--gang .4s ease'}}
 }else if(bg.type==='image'&&wall){
 const veil=dark?'rgba(12,14,20,.45)':'rgba(255,255,255,.15)';
 G.backgroundImage='linear-gradient('+veil+','+veil+'),url("'+wall+'")';
 G.backgroundSize='cover';G.backgroundPosition='center';G.backgroundAttachment='fixed'
 }
 if(base){G.backgroundColor=base;document.body.style.background=base}
-const tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=base||(dark?'#1a1c22':'#f3f4f6')
+const tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=base||(dark?'#1a1c22':'#f3f4f6');
+if(bg.type!=='grad'){G.transition='';['--ga','--gb','--gc','--gang'].forEach(k=>G.removeProperty(k))}
+lastBgType=bg.type
 }
 function fadeBg(){
 if(still()||$('gn').classList.contains('still'))return;
@@ -2758,6 +2770,7 @@ function setZoom(pc){
 const was=zo.on;
 Z=pc/100;try{pc===100?localStorage.removeItem(ZKEY):localStorage.setItem(ZKEY,String(Z))}catch(e){}
 const h=document.documentElement;
+if(!still()){h.style.transition='zoom .38s cubic-bezier(.3,1.1,.5,1),--z .38s cubic-bezier(.3,1.1,.5,1)';clearTimeout(setZoom.t);setZoom.t=setTimeout(()=>{h.style.transition='';dispatchEvent(new Event('resize'));pxPut()},440)}
 if(Z===1){h.style.removeProperty('zoom');h.style.removeProperty('--z');h.classList.remove('zm')}else{h.style.zoom=Z;h.style.setProperty('--z',Z);h.classList.add('zm')}
 if(zo.on){zshim(false)}
 zshim(Z!==1);
@@ -2829,7 +2842,7 @@ return{sync}
 function shade(sc){
 sc.classList.add('shade');
 let raf=0,end=0;
-const upd=()=>{raf=0;const max=sc.scrollHeight-sc.clientHeight,t=sc.scrollTop;sc.style.setProperty('--su',max>1?Math.min(1,t/28).toFixed(3):'0');sc.style.setProperty('--sd',max>1?Math.min(1,(max-t)/28).toFixed(3):'0');if(performance.now()<end)raf=requestAnimationFrame(upd)};
+const upd=()=>{raf=0;const max=sc.scrollHeight-sc.clientHeight,t=sc.scrollTop;sc.style.setProperty('--su',max>1?Math.min(1,t/50).toFixed(3):'0');sc.style.setProperty('--sd',max>1?Math.min(1,(max-t)/50).toFixed(3):'0');if(performance.now()<end)raf=requestAnimationFrame(upd)};
 const q=()=>{if(!raf)raf=requestAnimationFrame(upd)};
 const burst=()=>{end=performance.now()+700;q()};
 sc.addEventListener('scroll',q,{passive:true});
