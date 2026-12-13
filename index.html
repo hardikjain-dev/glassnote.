@@ -1619,7 +1619,7 @@ const px=x+.5-hw,py=y+.5-hh,qx=Math.abs(px)-(hw-r),qy=Math.abs(py)-(hh-r);
 let dist,nx=0,ny=0;
 if(qx>0&&qy>0){const l=Math.hypot(qx,qy);dist=r-l;nx=qx/l;ny=qy/l}
 else if(qx>qy){dist=r-qx;nx=1}else{dist=r-qy;ny=1}
-const tt=Math.max(0,Math.min(1,dist/bezel)),sm=tt*tt*(3-2*tt),rin=Math.max(0,Math.min(1,dist/18)),k=Math.pow(1-sm,1.7)*rin*rin*(3-2*rin);
+const tt=Math.max(0,Math.min(1,dist/bezel)),sm=tt*tt*(3-2*tt),k=2.37*tt*Math.pow(1-tt,3);
 const vx=-Math.sign(px)*nx*k-(px/hw)*.12,vy=-Math.sign(py)*ny*k-(py/hh)*.12;
 const o=(row*w+x)*4;
 d[o]=128+127*Math.max(-1,Math.min(1,vx));d[o+1]=128+127*Math.max(-1,Math.min(1,vy));d[o+2]=128;d[o+3]=255}}
@@ -1636,7 +1636,7 @@ return [{href:lensRows(w,h,r,seq(0,cap)),y:0,h:cap},{href:lensRows(w,h,r,ys),y:c
 function buildLens(e){
 const L=lenses.get(e),w=e.offsetWidth,h=e.offsetHeight;
 if(!lensRef){e.style.backdropFilter='';return}
-if(!w||!h){if(L.f){L.disp.setAttribute('scale',(44*lensRef).toFixed(1));lensRegion(L,L.w,L.h);e.style.backdropFilter='url(#'+L.id+') blur(var(--bl,var(--blur))) saturate(var(--sat))'}return}
+if(!w||!h){if(L.f){L.disp.setAttribute('scale',(34*lensRef).toFixed(1));lensRegion(L,L.w,L.h);e.style.backdropFilter='url(#'+L.id+') blur(var(--bl,var(--blur))) saturate(var(--sat))'}return}
 if(L.w!==w||L.h!==h){
 L.w=w;L.h=h;
 const r=Math.min(parseFloat(getComputedStyle(e).borderRadius)||0,w/2,h/2);
@@ -1649,7 +1649,7 @@ parts.forEach((p,n)=>f.append(make('feImage',{href:p.href,x:0,y:p.y,width:w,heig
 {const mg=make('feMerge',{result:'map'});mg.append(make('feMergeNode',{in:'neutral'}));parts.forEach((p,n)=>mg.append(make('feMergeNode',{in:'m'+n})));f.append(mg)}
 f.append(L.disp);
 if(L.f)L.f.replaceWith(f);else lensSvg.append(f);L.f=f}
-L.disp.setAttribute('scale',(44*lensRef).toFixed(1));
+L.disp.setAttribute('scale',(34*lensRef).toFixed(1));
 lensRegion(L,w,h);
 e.style.backdropFilter='url(#'+L.id+') blur(var(--bl,var(--blur))) saturate(var(--sat))'
 }
