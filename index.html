@@ -1608,48 +1608,55 @@ $('tT').onclick=()=>tab(true);$('tN').onclick=()=>tab(false);
 const canWarp=/Chrome\//.test(navigator.userAgent)&&!matchMedia('(pointer:coarse)').matches;
 const lenses=new Map();
 let lensRef=0,lensId=0,lensSvg=null;
-/* the refraction map; rows are computed with the full formula, only the ones asked for */
-const LB=58;
-function lensRows(w,h,r,ys){
-const c=document.createElement('canvas');c.width=w;c.height=ys.length;
-const x2=c.getContext('2d'),img=x2.createImageData(w,ys.length),d=img.data,bezel=Math.min(LB,w/2,h/2),hw=w/2,hh=h/2;
-for(let row=0;row<ys.length;row++){const y=ys[row];
-for(let x=0;x<w;x++){
-const px=x+.5-hw,py=y+.5-hh,qx=Math.abs(px)-(hw-r),qy=Math.abs(py)-(hh-r);
+/* the refraction map, modelled on a real glass slab: a flat middle and a rounded (squircle) rim.
+   Each point on the rim bends light by Snell's law (glass n=1.5), so the bend is strongest at the edge,
+   eases off smoothly and is exactly zero once the rim ends. Only the rim is computed: four corner tiles
+   and four one-pixel edge strips that the filter stretches, cached by corner shape and shared by every panel. */
+const LB=34,LRAMP=3;
+const lensLUT=(()=>{const n=512,o=new Float32Array(n+1),dev=t=>{const u=1-t,b=1-u*u*u*u;if(b<=0)return Math.PI/2-Math.asin(1/1.5);
+const sl=Math.pow(b,-.75)*u*u*u,th=Math.atan(sl);return th-Math.asin(Math.sin(th)/1.5)},m=Math.tan(dev(0));
+for(let i=0;i<=n;i++)o[i]=Math.tan(dev(i/n))/m;return o})();
+function lensP(dist,B){if(dist<=0)return 0;const t=dist/B;if(t>=1)return 0;const f=t*512,i=f|0,v=lensLUT[i]+(lensLUT[Math.min(512,i+1)]-lensLUT[i])*(f-i);
+const rr=Math.min(1,dist/LRAMP);return v*rr*rr*(3-2*rr)}
+function lensPx(d,o,vx,vy){d[o]=Math.round(128+127*Math.max(-1,Math.min(1,vx)));d[o+1]=Math.round(128+127*Math.max(-1,Math.min(1,vy)));d[o+2]=128;d[o+3]=255}
+/* a w x h block of the map for a rounded rect of size W x H, radius r, starting at (ox,oy) */
+function lensBlock(W,H,r,B,ox,oy,w,h){
+const c=document.createElement('canvas');c.width=w;c.height=h;const x2=c.getContext('2d'),img=x2.createImageData(w,h),d=img.data,hw=W/2,hh=H/2;
+for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+const px=ox+x+.5-hw,py=oy+y+.5-hh,qx=Math.abs(px)-(hw-r),qy=Math.abs(py)-(hh-r);
 let dist,nx=0,ny=0;
-if(qx>0&&qy>0){const l=Math.hypot(qx,qy);dist=r-l;nx=qx/l;ny=qy/l}
-else if(qx>qy){dist=r-qx;nx=1}else{dist=r-qy;ny=1}
-const tt=Math.max(0,Math.min(1,dist/bezel)),sm=tt*tt*(3-2*tt),k=2.37*tt*Math.pow(1-tt,3);
-const vx=-Math.sign(px)*nx*k-(px/hw)*.12,vy=-Math.sign(py)*ny*k-(py/hh)*.12;
-const o=(row*w+x)*4;
-d[o]=128+127*Math.max(-1,Math.min(1,vx));d[o+1]=128+127*Math.max(-1,Math.min(1,vy));d[o+2]=128;d[o+3]=255}}
-x2.putImageData(img,0,0);return c.toDataURL()
-}
-/* a very tall panel (a long note) only bends at its rim: the two rims are drawn in full, the plain middle is a thin ramp stretched between them, so the picture is the same but cheap */
+if(qx>0&&qy>0){const l=Math.hypot(qx,qy);dist=r-l;nx=qx/l;ny=qy/l}else if(qx>qy){dist=r-qx;nx=1}else{dist=r-qy;ny=1}
+const k=lensP(dist,B);lensPx(d,(y*w+x)*4,-Math.sign(px)*nx*k,-Math.sign(py)*ny*k)}
+x2.putImageData(img,0,0);return c.toDataURL()}
+const lensTiles=new Map();
 function lensParts(w,h,r){
-const bezel=Math.min(LB,w/2,h/2),cap=Math.ceil(bezel)+2;
-const seq=(a,b)=>Array.from({length:b-a},(_,i)=>a+i);
-if(h<cap*2+300||r>bezel)return [{href:lensRows(w,h,r,seq(0,h)),y:0,h}];
-const n=48,mid=h-cap*2,ys=Array.from({length:n},(_,i)=>Math.round(cap+(i+.5)*mid/n-.5));
-return [{href:lensRows(w,h,r,seq(0,cap)),y:0,h:cap},{href:lensRows(w,h,r,ys),y:cap,h:mid},{href:lensRows(w,h,r,seq(h-cap,h)),y:h-cap,h:cap}]
+const B=Math.min(LB,w/2,h/2),C=Math.ceil(Math.max(r,B))+1;
+if(w<2*C+2||h<2*C+2)return [{href:lensBlock(w,h,r,B,0,0,w,h),x:0,y:0,w,h}];
+const key=r.toFixed(1)+'/'+B.toFixed(1);let T=lensTiles.get(key);
+if(!T){const S=4*C+4;/* a stand-in rect big enough that each tile sees only its own corner and edge */
+T={tl:lensBlock(S,S,r,B,0,0,C,C),tr:lensBlock(S,S,r,B,S-C,0,C,C),bl:lensBlock(S,S,r,B,0,S-C,C,C),br:lensBlock(S,S,r,B,S-C,S-C,C,C),
+t:lensBlock(S,S,r,B,2*C,0,1,C),b:lensBlock(S,S,r,B,2*C,S-C,1,C),l:lensBlock(S,S,r,B,0,2*C,C,1),r:lensBlock(S,S,r,B,S-C,2*C,C,1)};
+lensTiles.set(key,T)}
+return [{href:T.tl,x:0,y:0,w:C,h:C},{href:T.tr,x:w-C,y:0,w:C,h:C},{href:T.bl,x:0,y:h-C,w:C,h:C},{href:T.br,x:w-C,y:h-C,w:C,h:C},
+{href:T.t,x:C,y:0,w:w-2*C,h:C},{href:T.b,x:C,y:h-C,w:w-2*C,h:C},{href:T.l,x:0,y:C,w:C,h:h-2*C},{href:T.r,x:w-C,y:C,w:C,h:h-2*C}]
 }
 function buildLens(e){
 const L=lenses.get(e),w=e.offsetWidth,h=e.offsetHeight;
 if(!lensRef){e.style.backdropFilter='';return}
-if(!w||!h){if(L.f){L.disp.setAttribute('scale',(34*lensRef).toFixed(1));lensRegion(L,L.w,L.h);e.style.backdropFilter='url(#'+L.id+') blur(var(--bl,var(--blur))) saturate(var(--sat))'}return}
+if(!w||!h){if(L.f){L.disp.setAttribute('scale',(36*lensRef).toFixed(1));lensRegion(L,L.w,L.h);e.style.backdropFilter='url(#'+L.id+') blur(var(--bl,var(--blur))) saturate(var(--sat))'}return}
 if(L.w!==w||L.h!==h){
 L.w=w;L.h=h;
 const r=Math.min(parseFloat(getComputedStyle(e).borderRadius)||0,w/2,h/2);
 const make=(n,a)=>{const x=document.createElementNS(NS,n);for(const k in a)x.setAttribute(k,a[k]);return x};
 const f=make('filter',{id:L.id,x:0,y:0,width:w,height:h,filterUnits:'userSpaceOnUse',primitiveUnits:'userSpaceOnUse','color-interpolation-filters':'sRGB'});
 f.append(make('feFlood',{'flood-color':'rgb(128,128,128)','flood-opacity':1,result:'neutral'}));
-f.append(make('feGaussianBlur',{in:'SourceGraphic',stdDeviation:1.3,result:'pre'}));L.disp=make('feDisplacementMap',{in:'pre',in2:'map',xChannelSelector:'R',yChannelSelector:'G'});
+f.append(make('feGaussianBlur',{in:'SourceGraphic',stdDeviation:.7,result:'pre'}));L.disp=make('feDisplacementMap',{in:'pre',in2:'map',xChannelSelector:'R',yChannelSelector:'G'});
 const parts=lensParts(w,h,r);
-parts.forEach((p,n)=>f.append(make('feImage',{href:p.href,x:0,y:p.y,width:w,height:p.h,preserveAspectRatio:'none',result:'m'+n})));
+parts.forEach((p,n)=>f.append(make('feImage',{href:p.href,x:p.x,y:p.y,width:p.w,height:p.h,preserveAspectRatio:'none',result:'m'+n})));
 {const mg=make('feMerge',{result:'map'});mg.append(make('feMergeNode',{in:'neutral'}));parts.forEach((p,n)=>mg.append(make('feMergeNode',{in:'m'+n})));f.append(mg)}
 f.append(L.disp);
 if(L.f)L.f.replaceWith(f);else lensSvg.append(f);L.f=f}
-L.disp.setAttribute('scale',(34*lensRef).toFixed(1));
+L.disp.setAttribute('scale',(36*lensRef).toFixed(1));
 lensRegion(L,w,h);
 e.style.backdropFilter='url(#'+L.id+') blur(var(--bl,var(--blur))) saturate(var(--sat))'
 }
