@@ -351,7 +351,7 @@ html.dragging,html.dragging *{cursor:grabbing!important;user-select:none!importa
 /* calendar highlight fades instead of snapping */
 #gn #cal button{transition:transform .2s cubic-bezier(.3,1.2,.5,1),background .2s,opacity .15s,scale .32s cubic-bezier(.3,1.5,.5,1),border-color .2s,box-shadow .2s}
 #gn #cal button:active{transition-duration:.15s,.15s,.15s,.07s,.2s,.2s}
-#gn .task.cut{opacity:.5}
+#gn .task.cut,#gn .card.cut,#gn .row.cut{opacity:.5;transition:opacity .2s}
 #gn .tok,#gn .lifting,#gn .ngc{backdrop-filter:blur(var(--blur)) saturate(var(--sat));-webkit-backdrop-filter:blur(var(--blur)) saturate(var(--sat))}
 #gn .task .stkl{position:absolute;left:calc(var(--i)*6px);right:calc(var(--i)*6px);top:0;bottom:0;z-index:-1;border-radius:var(--rm);background:var(--hi);border:.85px solid var(--edge);box-shadow:0 5px 12px rgba(15,23,42,.14);pointer-events:none;transform:translateY(calc(var(--i)*5px));clip-path:inset(calc(100% - var(--i)*5px - 1px) -14px -20px -14px)}
 #gn .task .stn{position:absolute;top:-8px;right:-6px;min-width:20px;height:20px;padding:0 5px;box-sizing:border-box;border-radius:10px;background:#7d9fe0;color:#fff;font-size:11px;font-weight:600;line-height:20px;text-align:center;box-shadow:0 2px 8px rgba(40,70,140,.4);pointer-events:none}
@@ -2778,7 +2778,7 @@ return w
 }
 function paintNSel(){
 const n=selItems.size,B=$('body');
-B.querySelectorAll('.card,.row').forEach(x=>{if(x._it)x.classList.toggle('picked',selItems.has(nkey(x._it)))});
+B.querySelectorAll('.card,.row').forEach(x=>{if(x._it){x.classList.toggle('picked',selItems.has(nkey(x._it)));x.classList.toggle('cut',ncut.has(nkey(x._it)))}});
 if(!nsb||!nsb.isConnected)return;
 nsb._cnt.textContent=n+' selected';
 if(n){
@@ -3074,10 +3074,49 @@ if(!(e.ctrlKey||e.metaKey)||e.altKey||inField()||$('gate'))return;
 const k=e.key.toLowerCase();
 if(!tasksOn()){
 if(k==='a'&&$('vN').style.display!=='none'&&active===null){e.preventDefault();rsN.reset();$('body').querySelectorAll('.card,.row').forEach(x=>{if(x._it)selItems.add(nkey(x._it))});paintNSel()}
+else if((k==='c'||k==='x')&&$('vN').style.display!=='none'&&active===null&&selItems.size){e.preventDefault();copyFiles(k==='x')}
+else if(k==='v'&&$('vN').style.display!=='none'&&active===null&&nclip){e.preventDefault();pasteFiles()}
 return}
 if(k==='a'){e.preventDefault();$('list').querySelectorAll('.task').forEach(r=>{selTasks.add(r._k);r.classList.add('picked')});paintSel()}
 else if((k==='c'||k==='x')&&selTasks.size)copyTasks(k==='x')
 });
+/* ---- notes and folders: copy, cut and paste, like Google Drive ---- */
+let nclip=null;const ncut=new Set();
+function copyFiles(cut){
+const its=selData().filter(it=>it.t==='n'?notes.some(n=>n.id===it.id):!!folderOf(it.id));if(!its.length)return;
+nclip={its,cut};ncut.clear();if(cut)its.forEach(it=>ncut.add(nkey(it)));
+const names=its.map(it=>it.t==='n'?(notes.find(n=>n.id===it.id).title||'Untitled'):(folderOf(it.id).name||'Untitled'));
+try{navigator.clipboard.writeText(names.join('\n')).catch(()=>{})}catch(_){}
+haptic(8);
+$('body').querySelectorAll('.card,.row').forEach(x=>{if(!x._it)return;const on=ncut.has(nkey(x._it));x.classList.toggle('cut',on);
+if(selItems.has(nkey(x._it))&&!still())x.animate([{scale:'1'},{scale:'.96'},{scale:'1'}],{duration:240,easing:'ease-out'})})
+}
+function pasteFiles(){
+if(!nclip)return;
+const its=nclip.its.filter(it=>it.t==='n'?notes.some(n=>n.id===it.id):!!folderOf(it.id));if(!its.length){nclip=null;return}
+const made=[];
+if(nclip.cut){
+if(!canMoveTo(its,cur)){haptic(20);const b=$('body');if(!still())b.animate([{transform:'translateX(0)'},{transform:'translateX(-6px)'},{transform:'translateX(5px)'},{transform:'translateX(-3px)'},{transform:'none'}],{duration:300});return}
+its.forEach(it=>made.push(nkey(it)));
+flip2(()=>{applyMove(its,cur);files()});nclip=null;ncut.clear()
+}else{
+const same=it=>it.t==='n'?notes.find(n=>n.id===it.id).f===cur:parentOf(folderOf(it.id))===cur;
+const clone=o=>JSON.parse(JSON.stringify(o));
+const copyNote=(n,f,rename)=>{const c=clone(n);c.id=uid++;c.f=f;c.m=Date.now();if(rename)c.title='Copy of '+(n.title||'Untitled');notes.push(c);return c};
+const copyFolder=(F,p,rename)=>{const kidsF=folders.filter(x=>parentOf(x)===F.id),kidsN=notes.filter(n=>n.f===F.id);
+const c=clone(F);c.id=uid++;c.p=p;if(rename)c.name='Copy of '+(F.name||'Untitled');folders.push(c);
+kidsN.forEach(n=>copyNote(n,c.id,false));kidsF.forEach(x=>copyFolder(x,c.id,false));return c};
+const add=[];
+its.forEach(it=>{if(it.t==='n'){const c=copyNote(notes.find(n=>n.id===it.id),cur,same(it));add.push({t:'n',id:c.id})}else{const c=copyFolder(folderOf(it.id),cur,same(it));add.push({t:'f',id:c.id})}});
+add.forEach(it=>made.push(nkey(it)));
+flip2(files)
+}
+haptic(10);
+selItems.clear();made.forEach(k=>selItems.add(k));
+$('body').querySelectorAll('.card,.row').forEach(x=>{if(x._it&&made.includes(nkey(x._it))&&!nclip?.cut&&!still())x.animate([{opacity:0,transform:'translateY(8px) scale(.96)'},{opacity:1,transform:'none'}],{duration:300,easing:'cubic-bezier(.3,1.2,.5,1)'})});
+paintNSel();save()
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ncut.size&&!inField()){ncut.clear();if(nclip)nclip.cut=false,nclip=null;$('body').querySelectorAll('.card.cut,.row.cut').forEach(x=>x.classList.remove('cut'))}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&cutSet.size&&!inField()){cutSet.clear();if(clip)clip.cut=null;$('list').querySelectorAll('.task.cut').forEach(r=>r.classList.remove('cut'))}});
 const onCopy=e=>{
 if(inField())return;
