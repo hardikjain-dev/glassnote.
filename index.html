@@ -1627,7 +1627,7 @@ function items(){
 const folder=folders.find(f=>f.id===cur),G=el('div',null,grid?'tiles':null);
 (starView?folders.filter(f=>f.s):kids(cur)).forEach(f=>{const nn=notes.filter(n=>n.f===f.id).length,nf=kids(f.id).length,t=nf?nf+nn:nn,s=t+(nf?(t===1?' item':' items'):(t===1?' note':' notes'));const w=item('folder',f.name||'Untitled',s,s,()=>go(f.id),null,f);w._it={t:'f',id:f.id};if(selItems.has('f'+f.id))w.classList.add('picked');G.append(w)});
 notes.filter(n=>starView?n.s:n.f===cur).forEach(n=>{const w=item('file-text',n.title||'Untitled',preview(n)||'Empty note',day(n.m),()=>openNote(n.id),n,n);w._it={t:'n',id:n.id};if(selItems.has('n'+n.id))w.classList.add('picked');G.append(w)});
-if(!G.children.length){const m=el('div',starView?'Nothing starred yet. Use the star on any note or folder.':'This folder is empty. Add a note to start.',null,'font-size:13px;color:var(--soft)');G.append(m);if(!still())m.animate([{opacity:0,transform:'translateY(-4px)'},{opacity:1,transform:'none'}],{duration:260,delay:60,easing:'cubic-bezier(.25,.8,.35,1)',fill:'backwards'})}
+if(!G.children.length){const m=el('div',starView?'Nothing starred yet. Use the star on any note or folder.':'This folder is empty. Add a note to start.',null,'font-size:13px;color:var(--soft);grid-column:1/-1;width:100%');G.append(m);if(!still())m.animate([{opacity:0,transform:'translateY(-4px)'},{opacity:1,transform:'none'}],{duration:260,delay:60,easing:'cubic-bezier(.25,.8,.35,1)',fill:'backwards'})}
 return G
 }
 function files(){
@@ -1844,6 +1844,10 @@ lenses.forEach((L,e)=>buildLens(e));
 (window.requestIdleCallback||setTimeout)(prebuildHidden,{timeout:1500})
 }
 /* the tab that is not showing gets its glass ready now, so switching shows it instantly */
+/* paint the settings glass once, invisibly, so the first real open has nothing left to prepare */
+function warmSet(){const P=$('set');if(!P||P.dataset.warm||setOpen||P.style.display==='block')return;P.dataset.warm='1';P.style.opacity='.002';P.style.pointerEvents='none';P.style.display='block';
+requestAnimationFrame(()=>requestAnimationFrame(()=>{if(!setOpen&&!setAnim){P.style.display='none';P.style.pointerEvents=''}P.style.opacity=''}))}
+setTimeout(()=>(window.requestIdleCallback||setTimeout)(warmSet,{timeout:2500}),1200);
 function prebuildHidden(){
 if(!lensRef)return;
 {const P=$('set');if(P&&P.style.display!=='block'&&lenses.has(P)&&!lenses.get(P).f){P.style.visibility='hidden';P.style.display='block';buildLens(P);P.style.display='none';P.style.visibility=''}}
