@@ -330,7 +330,7 @@ html.dragging,html.dragging *{cursor:grabbing!important;user-select:none!importa
 #gn .tok .tl,#gn .tok .tp,#gn .tok .tn{position:relative}
 #gn .tok .tl{opacity:1}
 #gn .tok .tn{grid-area:1/1;align-self:start;justify-self:end;margin:5px 6px 0 0;min-width:16px;height:16px;padding:0 4px;box-sizing:border-box;border-radius:8px;background:#fff;color:#1f2937;font-size:10.5px;font-weight:600;line-height:16px;text-align:center;opacity:0}
-#gn .task.picked{background:var(--hi);box-shadow:inset 0 0 0 1.275px #7d9fe0}
+#gn .task.picked{background:var(--lf,var(--hi));box-shadow:inset 0 0 0 1.275px #7d9fe0}
 #gn #sbar{margin:0}
 #gn #sbar .bar2{margin-top:10px}
 #gn #sbar .bar2{display:flex;align-items:center;gap:2px;padding:3px 6px 3px 14px;border-radius:999px;border:.85px solid var(--edge);background:var(--btn);font-size:13px;color:var(--ink)}
@@ -924,6 +924,7 @@ function draw(){cal();list();if(mvOn&&window.mvRefresh)mvRefresh()}
 function toggleHide(c){
 const L=$('list'),mine=[...L.children].filter(x=>x.dataset.cid===String(c.id)||(x._k&&x._k.c===c.id));
 editor();
+if(c.h&&!simple&&cats.every(x=>x.h)){draw();return}
 if(c.h&&mine.length&&!simple&&!still()){let n=mine.length;mine.forEach(x=>vanish(x,()=>{if(--n===0)draw()}));return}
 const keys=new Set([...L.children].map(KEYL));
 flipped(L,KEYL,draw);
@@ -992,7 +993,7 @@ return true
 const begin=()=>{
 st.on=true;clearTimeout(st.timer);swallow=true;haptic(12);st.h=el.offsetHeight;st.grp=o.group?o.group(el):null;
 st.pre=o.kids&&!st.grp?o.kids(el):[];
-if(o.begin&&!st.grp)o.begin(el);
+if(o.begin&&!st.grp){o.begin(el);const t0=performance.now(),keep=()=>{if(!st.on||st.tok||!el.isConnected)return;place();if(performance.now()-t0<320)requestAnimationFrame(keep)};requestAnimationFrame(keep)}
 document.documentElement.classList.add('dragging');
 el.classList.add('lifting');lensOn(el);
 if(st.grp){
@@ -1203,7 +1204,7 @@ if(st.nest&&o.nest&&el.isConnected){const T=st.nest;clearTimeout(st.dw);st.nest=
 if(!el.isConnected||(!fromTok&&!place())){sorting=false;lensOff(el);killStack();return}
 const rest=st.gr.filter(r=>r!==el&&r.isConnected);
 const tidy=()=>{['transform','transition','scale','willChange','zIndex','translate','rotate'].forEach(k=>el.style[k]='');el.classList.remove('lifting');el.querySelectorAll('.stn').forEach(x=>x.remove());lensOff(el);rest.forEach(r=>{r.style.overflow='';r.style.pointerEvents='';r.style.display='';r.classList.remove('stkh')});sorting=false;if(el.isConnected)o.done(el)};
-const wx=st.wx;st.wx=0;
+const wx=st.wx;st.wx=0;if(el.dataset.kids&&!still())el.animate([{opacity:1,transform:'none'},{opacity:0,transform:'scale(.6)'}],{pseudoElement:'::after',duration:140,easing:'ease-in',fill:'forwards'});
 /* let go: the lifted look is gone at once, only the glide into place remains */
 el.style.transition='none';el.style.scale='1';el.style.translate='';el.style.rotate='';
 el.classList.remove('lifting');lensOff(el);killStack();el.querySelectorAll('.stn').forEach(x=>x.remove());el.style.zIndex='3';
@@ -1230,8 +1231,8 @@ group:row=>selTasks.size>1&&selTasks.has(row._k)?[...selTasks]:null,
 begin:row=>{
 const k=row._k;if(k.i==null)return;
 const rows=[...$('list').children].filter(r=>r._k&&r.classList.contains('sub')&&r._k.p===k.i);if(!rows.length)return;
-row.dataset.kids=rows.length;
-rows.forEach(r=>{r.classList.add('tucked');r.style.overflow='hidden';r.style.pointerEvents='none';if(still())r.style.display='none';else r.animate([{height:r.offsetHeight+'px',minHeight:r.offsetHeight+'px',opacity:1},{height:'0px',minHeight:'0px',opacity:0}],{duration:200,easing:'ease',fill:'forwards'})})
+row.dataset.kids=rows.length;if(!still())row.animate([{opacity:0,transform:'scale(.4)'},{opacity:1,transform:'none'}],{pseudoElement:'::after',duration:300,delay:80,easing:'cubic-bezier(.3,1.5,.5,1)',fill:'backwards'});
+rows.forEach((r,i)=>{r.classList.add('tucked');r.style.overflow='hidden';r.style.pointerEvents='none';if(still())r.style.display='none';else r.animate([{height:r.offsetHeight+'px',minHeight:r.offsetHeight+'px',opacity:1,transform:'none'},{height:'0px',minHeight:'0px',opacity:0,transform:'translateY(-10px) scale(.96)'}],{duration:230,delay:i*20,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'})})
 },
 kids:row=>{
 const k=row._k;if(k.i==null)return[];
@@ -1268,8 +1269,8 @@ let i=Math.max(1,scanP(sibs,el,py));
 if(!el.classList.contains('sub'))while(sibs[i]&&sibs[i].classList.contains('sub'))i++;
 return sibs[i]||null
 },
-done:()=>{
-const order=[];let cat=null,top=null;
+done:row=>{
+const order=[];let cat=null,top=null;const par=row&&row._k&&row.dataset.kids?row._k:null;
 [...$('list').children].forEach(c=>{
 if(c.classList.contains('chead')){cat=Number(c.dataset.cid);top=null;return}
 const k=c._k;if(!k)return;
@@ -1281,7 +1282,9 @@ order.push(k)
 });
 tasks=tasks.filter(k=>!order.includes(k)).concat(order);
 if(!simple)order.forEach(k=>{const rp=repOf(k);if(rp&&rp.c!==k.c&&k.p==null){const was=rp.c;rp.c=k.c;tasks.forEach(t=>{if(t!==k&&t.rid===rp.id&&t.rd>k.rd&&!t.done&&t.c===was&&t.p==null)t.c=k.c})}});
-fixSubs();draw();save()
+fixSubs();draw();save();
+/* the subtasks unfold back out from under their parent */
+if(par&&!still()){const ks=subsOf(par);[...$('list').children].filter(r=>ks.includes(r._k)).forEach((r,i)=>{const h=r.offsetHeight;r.style.overflow='hidden';const a=r.animate([{height:'0px',minHeight:'0px',opacity:0,transform:'translateY(-8px) scale(.97)'},{height:h+'px',minHeight:h+'px',opacity:1,transform:'none'}],{duration:280,delay:i*35,easing:'cubic-bezier(.25,.8,.35,1)',fill:'backwards'});a.onfinish=a.oncancel=()=>{r.style.overflow=''}})}
 }
 });
 /* categories: only inside the category menu, by their grip */
@@ -1864,7 +1867,7 @@ let pos=1,level=1,raf=0;
 function paint(){
 const i=Math.min(5,Math.floor(pos)),f=pos-i,lerp=a=>a[i]+(a[i+1]-a[i])*f,t=lerp(T),G=$('gn').style;
 const mix=(a,b,c)=>t<=.25?a+(b-a)*(t/.25):b+(c-b)*((t-.25)/.75);
-const v=dark?{p1:[.17,.09,0],p2:[.1,.03,0],btn:[.13,.07,.008],hi:[.2,.17,.11],hov:[.14,.12,.08],lf:[.3,.26,.14]}:{p1:[.8,.55,0],p2:[.55,.22,0],btn:[.75,.55,.04],hi:[.94,.92,.38],hov:[.72,.66,.28],lf:[.94,.92,.38]};
+const v=dark?{p1:[.17,.09,0],p2:[.1,.03,0],btn:[.13,.07,.008],hi:[.2,.17,.11],hov:[.14,.12,.08],lf:[.3,.26,.14]}:{p1:[.8,.55,0],p2:[.55,.22,0],btn:[.75,.55,.04],hi:[.94,.92,.38],hov:[.72,.66,.28],lf:[.8,.78,.32]};
 for(const k in v)G.setProperty('--'+k,'rgba(255,255,255,'+mix(...v[k]).toFixed(3)+')');
 const blur=lerp(BL).toFixed(1)+'px',ref=mix(.2,.3,1);
 G.setProperty('--blur',blur);
@@ -3007,9 +3010,9 @@ if((k==='z'||k==='y')&&!inField()){e.preventDefault();histGo(k==='y'||e.shiftKey
 /* ---------- copy, cut and paste tasks ---------- */
 let clip=null;
 function copyTasks(cut){
-const ks=[...selTasks].sort((a,b)=>tasks.indexOf(a)-tasks.indexOf(b));if(!ks.length)return;
-const set=new Set(ks);
-clip={items:ks.map(k=>({t:k.t,c:k.c,done:!!k.done,s:!!k.s,o:k.i==null?null:k.i,p:k.p!=null&&set.has(byId(k.p))?k.p:null})),text:ks.map(k=>k.t).join('\n'),cut:cut?ks:null,fresh:true};
+const set=new Set(selTasks);[...set].forEach(k=>{if(k.p==null)subsOf(k).forEach(q=>set.add(q))});
+const ks=[...set].sort((a,b)=>tasks.indexOf(a)-tasks.indexOf(b));if(!ks.length)return;
+clip={items:ks.map(k=>{const rp=repOf(k);return{t:k.t,c:k.c,done:!!k.done,s:!!k.s,o:k.i==null?null:k.i,p:k.p!=null&&set.has(byId(k.p))?k.p:null,r:rp?JSON.parse(JSON.stringify(rp.r)):null,until:rp&&rp.until||null,rid:rp?rp.id:null}}),text:ks.map(k=>k.t).join('\n'),cut:cut?ks:null,fresh:true};
 cutSet.clear();if(cut)ks.forEach(k=>cutSet.add(k));
 $('list').querySelectorAll('.task').forEach(r=>{
 r.classList.toggle('cut',cutSet.has(r._k));
@@ -3026,17 +3029,27 @@ goneRep([...gone]);tasks=tasks.filter(k=>!gone.has(k))
 }
 const hasKid=it=>it.o!=null&&items.some(x=>x.p===it.o);
 items.forEach(it=>{if(hasKid(it))ids.set(it.o,uid++)});
+const byO=new Map(),merged=[];
 items.forEach(it=>{
-const par=it.p!=null&&ids.has(it.p)?made.find(m=>m.i===ids.get(it.p)):null;
+const par=it.p!=null?byO.get(it.p)||null:null;
 const k={t:it.t,c:par?par.c:(cats.some(c=>c.id===it.c)?it.c:cats[0].id),d:sel,done:!!it.done};
 if(it.s)k.s=true;
+/* a repeating task stays repeating. On a day its own series already lands on, it becomes (or merges into) that day's copy;
+   elsewhere a cut one keeps its series and just changes day, and a copy starts its own series from here */
+if(it.r&&!par){const own=reps.find(r=>r.id===it.rid);
+if(own&&occurs(own,sel)){const ex=tasks.find(t=>t.rid===own.id&&t.rd===sel&&!made.includes(t));
+if(ex){if(it.s)ex.s=true;if(hasKid(it)){if(ex.i==null)ex.i=uid++;}byO.set(it.o,ex);merged.push(ex);return}
+k.rid=own.id;k.rd=sel;own.skip=own.skip.filter(x=>x!==sel)}
+else if(cut&&own&&!tasks.some(t=>t.rid===own.id&&t.rd===sel)){k.rid=own.id;k.rd=sel}
+else{const nr={id:uid++,t:it.t,c:k.c,from:sel,r:it.r,skip:[]};if(it.until&&it.until>=sel)nr.until=it.until;reps.push(nr);k.rid=nr.id;k.rd=sel}}
 if(hasKid(it))k.i=ids.get(it.o);
 if(par)k.p=par.i;
+if(it.o!=null)byO.set(it.o,k);
 made.push(k)
 });
 tasks.push(...made);cutSet.clear();if(clip)clip.cut=null;
 flipped($('list'),KEYL,draw);
-if(!still())[...$('list').querySelectorAll('.task')].forEach(r=>{if(made.includes(r._k))r.animate([{opacity:0,transform:'translateY(8px) scale(.96)'},{opacity:1,transform:'none'}],{duration:300,easing:'ease-out'})});
+if(!still())[...$('list').querySelectorAll('.task')].forEach(r=>{if(made.includes(r._k)||merged.includes(r._k))r.animate([{opacity:0,transform:'translateY(8px) scale(.96)'},{opacity:1,transform:'none'}],{duration:300,easing:'ease-out'})});
 save()
 }
 const tasksOn=()=>$('vT').style.display!=='none'&&!$('gate');
