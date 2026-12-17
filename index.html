@@ -643,7 +643,8 @@ const icon=n=>{const i=el('i',null,'ti ti-'+n);i.setAttribute('aria-hidden','tru
 const btn=(text,fn,cls)=>{const b=el('button',text,cls);b.onclick=fn;return b};
 const can='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="lid"><path d="M4 7h16M9 7V4h6v3"/></g><path d="M6 10l1 10h10l1-10M10 11v5M14 11v5"/></svg>';
 const ibtn=(n,label,fn,cls)=>{const b=btn(null,fn,'ib '+(cls||''));if(n==='trash'){b.classList.add('trash','ghost');b.innerHTML=can}else b.append(icon(n));b.title=label;b.setAttribute('aria-label',label);return b};
-const anim=(e,a)=>{e.style.animation='none';e.offsetWidth;e.style.animation=a+' .3s ease'};
+const animQ=new Map();const anim=(e,a)=>{if(!animQ.size)queueMicrotask(()=>{const q=[...animQ];animQ.clear();q.forEach(([x])=>x.style.animation='none');if(q.length)q[0][0].offsetWidth;q.forEach(([x,y])=>x.style.animation=y+' .3s ease')});animQ.set(e,a)};
+let _ft=-1,_dt=16.667;const fk=k=>{const t=document.timeline.currentTime;if(t!==_ft){_dt=_ft<0?16.667:Math.min(33,Math.max(4,t-_ft));_ft=t}return 1-Math.pow(1-k,_dt/16.667)};
 const RMQ=matchMedia('(prefers-reduced-motion:reduce)'),still=()=>RMQ.matches;
 const slide=(e,h0,h1,ms)=>{if(h0===h1||still())return null;e.style.overflow='hidden';return e.animate([{height:h0+'px'},{height:h1+'px'}],{duration:ms,easing:'cubic-bezier(.25,.8,.35,1)'})};
 const grow=(e,fn)=>{const h0=e.offsetHeight;fn();const a=slide(e,h0,e.offsetHeight,240);if(a)a.onfinish=()=>e.style.overflow=''};
@@ -1022,12 +1023,12 @@ const tick=()=>{
 if(!st.sk.length)return;
 const host=st.sk[0].e.parentNode,hr=host.getBoundingClientRect(),r=el.getBoundingClientRect();
 st.sk.forEach(L=>{
-const k=L.i===1?.26:.17,tx=r.left+L.i*5,ty=r.top+L.i*6;
+const k=fk(L.i===1?.26:.17),tx=r.left+L.i*5,ty=r.top+L.i*6;
 L.x+=(tx-L.x)*k;L.y+=(ty-L.y)*k;
 L.x=tx+Math.max(-(L.i*5-1),Math.min(L.i*5-1,L.x-tx));L.y=ty+Math.max(-L.i*6,Math.min(9,L.y-ty));
 const lx=L.x-tx,ly=L.y-ty;
-L.rot+=(Math.max(-1.1,Math.min(1.1,-lx*.08+ly*(L.i===1?.03:-.03)))-L.rot)*.3;
-L.o+=(1-L.o)*.16;
+L.rot+=(Math.max(-1.1,Math.min(1.1,-lx*.08+ly*(L.i===1?.03:-.03)))-L.rot)*fk(.3);
+L.o+=(1-L.o)*fk(.16);
 const w=r.width-L.i*10,h=r.height,e=L.e;
 e.style.width=w+'px';e.style.height=h+'px';e.style.opacity=L.o.toFixed(2);
 e.style.transform='translate('+(L.x-hr.left-host.clientLeft).toFixed(1)+'px,'+(L.y-hr.top-host.clientTop).toFixed(1)+'px) rotate('+L.rot.toFixed(2)+'deg)';
@@ -1046,7 +1047,7 @@ let t=0;
 if(z){const p=Math.max(-1,Math.min(1,(st.x-(z.left+z.right)/2)/(z.width/2)));t=p*p*p*26}
 t+=Math.max(-7,Math.min(7,(st.x-st.x0)*.05));
 t=Math.max(-28,Math.min(28,t));
-st.wx+=(t-st.wx)*.2;
+st.wx+=(t-st.wx)*fk(.2);
 el.style.translate=st.wx.toFixed(2)+'px 0';el.style.rotate=(st.wx*.1).toFixed(2)+'deg';
 st.wr=requestAnimationFrame(wig)};
 const cellAt=(x,y)=>{const t=document.elementFromPoint(x,y);return t&&t.closest?t.closest('#cal button[data-d]'):null};
@@ -1067,14 +1068,14 @@ g.style.width=r.width+'px';g.style.height=r.height+'px';g.style.borderRadius=rad
 };
 const loop=()=>{
 if(!st.g)return;
-st.cx+=(st.x-st.cx)*.34;st.cy+=(st.y-st.cy)*.34;st.g.style.transform=place0(st.cx,st.cy);
+{const a=fk(.34);st.cx+=(st.x-st.cx)*a;st.cy+=(st.y-st.cy)*a}st.g.style.transform=place0(st.cx,st.cy);
 const now=performance.now();
 st.ex.forEach((x,i)=>{
 if(now<x.t0)return;
-const k=Math.min(.5,.32+i*.03);
+const k=fk(Math.min(.5,.32+i*.03));
 x.x+=(st.cx-x.x)*k;x.y+=(st.cy-x.y)*k;
 const d=Math.hypot(st.cx-x.x,st.cy-x.y);
-x.o+=((now<x.t0+200?1:Math.max(0,Math.min(1,(d-4)/30)))-x.o)*.4;
+x.o+=((now<x.t0+200?1:Math.max(0,Math.min(1,(d-4)/30)))-x.o)*fk(.4);
 x.g.style.transform=place0(x.x,x.y);x.g.style.opacity=x.o.toFixed(3)
 });
 st.raf=requestAnimationFrame(loop)};
@@ -1137,9 +1138,9 @@ const total=ms+exs.length*25,t=performance.now();
 const step=now=>{
 if(gen!==st.gen)return;
 const k=Math.min(1,(now-t)/total),[tx,ty]=ctr(rectFn());
-cx+=(tx-cx)*.45;cy+=(ty-cy)*.45;g.style.transform=place0(cx,cy);
+{const a=fk(.45);cx+=(tx-cx)*a;cy+=(ty-cy)*a}g.style.transform=place0(cx,cy);
 exs.forEach(x=>{
-if(x.row){const [ax,ay]=ctr(x.row.getBoundingClientRect());x.x+=(ax-x.x)*.35;x.y+=(ay-x.y)*.35}else{x.x+=(cx-x.x)*.4;x.y+=(cy-x.y)*.4}
+if(x.row){const [ax,ay]=ctr(x.row.getBoundingClientRect());const a=fk(.35);x.x+=(ax-x.x)*a;x.y+=(ay-x.y)*a}else{const a=fk(.4);x.x+=(cx-x.x)*a;x.y+=(cy-x.y)*a}
 x.g.style.transform=place0(x.x,x.y)
 });
 if(k>.5&&!shown){shown=true;dim('')}
@@ -1371,7 +1372,7 @@ walk(doc.body,out);return out.innerHTML
 }
 const preview=n=>new DOMParser().parseFromString(clean(rich(n)).replace(/<(br|\/div|\/p|\/li|\/h2|div|ul|ol)\b[^>]*>/gi,' $&'),'text/html').body.textContent.replace(/\s+/g,' ').trim();
 let syncTools=()=>{};
-document.addEventListener('selectionchange',()=>syncTools());
+let stq=0,stT=0;document.addEventListener('selectionchange',()=>{if(stq)return;const wait=Math.max(0,stT+90-performance.now());stq=setTimeout(()=>requestAnimationFrame(()=>{stq=0;stT=performance.now();syncTools()}),wait)});
 function editorFor(n){
 const ed=el('div',null,'rich');ed.contentEditable='true';ed.setAttribute('role','textbox');ed.setAttribute('aria-multiline','true');ed.setAttribute('aria-label','Note text');
 ed.innerHTML=clean(rich(n));
@@ -2068,9 +2069,9 @@ paint();
 document.querySelectorAll('#gn .g').forEach(g=>{
 const c={x:0,y:0,tx:0,ty:0,raf:0};
 const put=()=>{g.style.setProperty('--x',c.x.toFixed(1)+'px');g.style.setProperty('--y',c.y.toFixed(1)+'px')};
-const tick=()=>{c.x+=(c.tx-c.x)*.14;c.y+=(c.ty-c.y)*.14;put();c.raf=Math.abs(c.tx-c.x)+Math.abs(c.ty-c.y)>.4?requestAnimationFrame(tick):0};
-const at=e=>{const r=g.getBoundingClientRect();c.tx=e.clientX-r.left;c.ty=e.clientY-r.top};
-g.addEventListener('mouseenter',e=>{at(e);c.x=c.tx;c.y=c.ty;put()});
+const tick=()=>{const a=fk(.14);c.x+=(c.tx-c.x)*a;c.y+=(c.ty-c.y)*a;put();c.raf=Math.abs(c.tx-c.x)+Math.abs(c.ty-c.y)>.4?requestAnimationFrame(tick):0};
+const at=e=>{const now=e.timeStamp;if(!c.r||now-c.rt>250){c.r=g.getBoundingClientRect();c.rt=now}c.tx=e.clientX-c.r.left;c.ty=e.clientY-c.r.top};
+g.addEventListener('mouseenter',e=>{c.r=null;at(e);c.x=c.tx;c.y=c.ty;put()});
 g.addEventListener('mousemove',e=>{at(e);if(still()){c.x=c.tx;c.y=c.ty;put()}else if(!c.raf)c.raf=requestAnimationFrame(tick)})
 });
 if(document.fonts)document.fonts.ready.then(pill);
@@ -2129,7 +2130,7 @@ if(!still())[...$('vT').children].forEach((pane,i)=>pane.animate(
 {duration:600,delay:i*90,easing:'cubic-bezier(.2,.9,.25,1)',fill:'backwards'}));
 ['click','input','change','keyup','pointerup','focusout'].forEach(t=>document.addEventListener(t,()=>setTimeout(save),true));
 let saveDirty=true,saveAt=0;['input','change','pointerup','keyup','drop','paste','cut'].forEach(t=>addEventListener(t,()=>{saveDirty=true},true));
-setInterval(()=>{const n=Date.now();if(saveDirty||n-saveAt>10000){saveDirty=false;saveAt=n;save()}},1000);
+let saveIdle=0;setInterval(()=>{const n=Date.now();if((saveDirty||n-saveAt>10000)&&!saveIdle){saveDirty=false;saveAt=n;saveIdle=(window.requestIdleCallback||setTimeout)(()=>{saveIdle=0;save()},{timeout:800})}},1000);
 addEventListener('pagehide',save);
 lastSaved=saved?snapshot():'';save();
 addEventListener('storage',e=>{if(e.key===KEY)location.reload()});
@@ -2881,9 +2882,9 @@ const ctr=r=>[r.left+r.width/2,r.top+r.height/2];
 const tf=(x,y,r,k)=>'translate('+x+'px,'+y+'px) translate(-50%,-50%) rotate('+r+'deg) scale('+k+')';
 const frame=()=>{
 st.L.forEach(l=>{
-l.x+=(st.x+l.ox-l.x)*l.k;l.y+=(st.y+l.oy-l.y)*l.k;
+{const a=fk(l.k);l.x+=(st.x+l.ox-l.x)*a;l.y+=(st.y+l.oy-l.y)*a}
 const lag=l.x-(st.x+l.ox),rot=l.rot+Math.max(-14,Math.min(14,-lag*.22));
-l.s+=((st.tgt?.88:1)-l.s)*.2;
+l.s+=((st.tgt?.88:1)-l.s)*fk(.2);
 l.e.style.transform=tf(l.x,l.y,rot,l.s)
 });
 st.raf=requestAnimationFrame(frame)
@@ -3243,15 +3244,15 @@ return{sync}
 /* ---------- scroll shade: fades the edge where more content is hiding ---------- */
 function shade(sc){
 sc.classList.add('shade');
-let raf=0,end=0;
-let lu='',ld='';const upd=()=>{raf=0;const max=sc.scrollHeight-sc.clientHeight,t=sc.scrollTop,u=max>1?Math.min(1,t/50).toFixed(3):'0',d=max>1?Math.min(1,(max-t)/50).toFixed(3):'0';if(u!==lu){lu=u;sc.style.setProperty('--su',u)}if(d!==ld){ld=d;sc.style.setProperty('--sd',d)}if(performance.now()<end)raf=requestAnimationFrame(upd)};
+let raf=0,lu='',ld='';
+const upd=()=>{raf=0;const max=sc.scrollHeight-sc.clientHeight,t=sc.scrollTop,u=max>1?Math.min(1,t/50).toFixed(3):'0',d=max>1?Math.min(1,(max-t)/50).toFixed(3):'0';if(u!==lu){lu=u;sc.style.setProperty('--su',u)}if(d!==ld){ld=d;sc.style.setProperty('--sd',d)}};
 const q=()=>{if(!raf)raf=requestAnimationFrame(upd)};
-const burst=()=>{end=performance.now()+700;q()};
 sc.addEventListener('scroll',q,{passive:true});
-new ResizeObserver(burst).observe(sc);
-new MutationObserver(r=>{if(r.some(m=>m.target!==sc))burst()}).observe(sc,{childList:true,subtree:true,attributes:true,attributeFilter:['style','hidden']});
+/* the fade follows the scroller and everything inside it as they change size, so it is right on every frame of an animation */
+const ro=new ResizeObserver(q),watch=()=>{ro.disconnect();ro.observe(sc);[...sc.children].forEach(c=>ro.observe(c))};watch();
+new MutationObserver(()=>{watch();q()}).observe(sc,{childList:true});
 addEventListener('resize',q);
-burst();return q
+q();return q
 }
 const setShade=shade($('setin'));
 $('sb').addEventListener('click',()=>setTimeout(()=>{$('setin').scrollTop=0;setShade()},0));
