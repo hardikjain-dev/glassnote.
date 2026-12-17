@@ -534,6 +534,8 @@ html.dragging,html.dragging *{cursor:grabbing!important;user-select:none!importa
 #gn>.px.img{position:fixed}
 #gn>.px.img>.pxi{inset:0;background-attachment:scroll}
 html,#gn .shade{scrollbar-gutter:stable}
+#gn>.pgfade{position:fixed;left:0;right:0;bottom:0;height:64px;z-index:40;pointer-events:none;opacity:0;background:linear-gradient(to top,rgba(15,23,42,.075),rgba(15,23,42,.03) 45%,transparent);transition:opacity .25s ease}
+#gn.dark>.pgfade{background:linear-gradient(to top,rgba(0,0,0,.34),rgba(0,0,0,.12) 45%,transparent)}
 html.nosb,html.nosb #gn .shade{scrollbar-gutter:auto}
 html.nosb,html.nosb *{scrollbar-width:none!important}
 html.nosb ::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
@@ -3189,6 +3191,11 @@ settings(false);
 ask('Import this backup?','This replaces everything in glassnote on this device with the backup ('+d.tasks.length+' task'+(d.tasks.length===1?'':'s')+', '+d.notes.length+' note'+(d.notes.length===1?'':'s')+'). A safety copy of your current data is kept on this device.','Import',()=>{store.set(BACKUP,snapshot());apply(text);bkSay('Backup imported.')})
 };
 
+/* ---- a soft shade along the bottom of the window while there is more page below ---- */
+{const F=el0('div','pgfade');F.setAttribute('aria-hidden','true');$('gn').append(F);let raf=0,last='';
+const upd=()=>{raf=0;const left=document.documentElement.scrollHeight-innerHeight-scrollY,v=left>2?Math.min(1,left/90).toFixed(2):'0';if(v!==last){last=v;F.style.opacity=v}};
+const q=()=>{if(!raf)raf=requestAnimationFrame(upd)};
+addEventListener('scroll',q,{passive:true});addEventListener('resize',q);new ResizeObserver(q).observe($('gn'));q()}
 /* ---- parallax background ---- */
 const PX=el0('div','px'),PXI=el0('div','pxi');PX.append(PXI);$('gn').prepend(PX);
 const pxMode=()=>{PX.classList.toggle('img',bg.type==='image'&&!!wall);pxPut()};
