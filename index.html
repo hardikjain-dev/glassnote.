@@ -108,6 +108,7 @@ textarea{line-height:1.6}
 .task{display:flex;align-items:center;gap:8px;padding:0 6px;min-height:26px;font-size:13.5px;line-height:1.35;border-radius:var(--rm);color:var(--ink)}
 .task:hover{transform:translateY(-1px);background:var(--btn)}
 .tbody{flex:1;min-width:0;cursor:text;outline:0!important}
+#gn #list.selmode .tbody{cursor:pointer}
 #gn .tx{outline:0!important;box-shadow:none!important;border:0!important;-webkit-tap-highlight-color:transparent}
 #gn .tx:focus-visible{outline:2px solid #7d9fe0!important}
 #gn .task input.ren{display:block;box-sizing:border-box;width:100%;height:22px;margin:0;padding:0 8px;font-size:13.5px}
@@ -140,6 +141,10 @@ textarea{line-height:1.6}
 #gn .tab button.x:hover{opacity:1;background:var(--line)!important}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
 .card:hover{transform:translateY(-3px)}
+.card:hover::before{content:'';position:absolute;left:0;right:0;top:100%;height:4px}
+.task:hover::before{content:'';position:absolute;left:0;right:0;top:100%;height:2px}
+#gn #cal button{position:relative}
+#gn #cal button:hover::before{content:'';position:absolute;left:0;right:0;top:100%;height:4px}
 #gn .card>button.main{width:100%;height:100%;border-radius:var(--r)!important;border:.85px solid var(--edge)!important;box-shadow:0 1px 4px rgba(15,23,42,.08)!important;padding:14px;text-align:left;transform:none;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .card small{display:block;overflow:hidden;text-overflow:ellipsis;margin-top:5px}
 #gn button small,#gn button .meta{color:var(--soft)!important}
@@ -262,7 +267,7 @@ textarea{line-height:1.6}
 /* drag to reorder */
 .task{cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .cg{margin-left:-6px;margin-right:-6px;padding:0 6px;border-radius:var(--rm)}
-.lifting{z-index:30!important;position:relative;background:var(--lf,var(--hi))!important;box-shadow:inset 0 1px 1px var(--shine),0 14px 30px rgba(15,23,42,.22)!important}
+.lifting{z-index:30!important;position:relative;background:var(--lfi,var(--lf))!important;box-shadow:inset 0 1px 1px var(--shine),0 14px 30px rgba(15,23,42,.22)!important}
 #gn.dark .lifting{box-shadow:inset 0 1px 1px var(--shine),0 14px 30px rgba(0,0,0,.45)!important}
 #gn button.grip{width:22px;height:22px;font-size:15px;cursor:grab;touch-action:none;opacity:.6;margin:0 -2px 0 -4px}
 #gn button.grip:hover,#gn button.grip:focus-visible{opacity:1}
@@ -365,7 +370,7 @@ html.dragging,html.dragging *{cursor:grabbing!important;user-select:none!importa
 #gn .ngh.back .ngc>*{opacity:0}
 #gn .ngn{position:absolute;top:-9px;right:-9px;min-width:22px;height:22px;padding:0 6px;box-sizing:border-box;border-radius:11px;background:#7d9fe0;color:#fff;font-size:11.5px;font-weight:600;line-height:22px;text-align:center;box-shadow:0 2px 8px rgba(40,70,140,.4)}
 
-#gn .stkg{position:absolute;left:0;top:0;z-index:29;pointer-events:none;border-radius:var(--rm);background:var(--lf,var(--hi));border:.85px solid var(--edge);box-shadow:0 6px 14px rgba(15,23,42,.16);backdrop-filter:blur(var(--blur)) saturate(var(--sat));-webkit-backdrop-filter:blur(var(--blur)) saturate(var(--sat));will-change:transform}
+#gn .stkg{position:absolute;left:0;top:0;z-index:29;pointer-events:none;border-radius:var(--rm);background:color-mix(in srgb,var(--lfi,var(--lf)) 55%,transparent);border:.85px solid var(--edge);box-shadow:0 6px 14px rgba(15,23,42,.16);will-change:transform}
 #gn .tw{display:flow-root}
 #gn .ntitle{display:flex;gap:6px;align-items:center;margin-bottom:10px}
 #gn .fmtbtn i{transition:transform .28s cubic-bezier(.3,1.4,.5,1)}
@@ -1018,7 +1023,10 @@ try{if(el.hasPointerCapture&&el.hasPointerCapture(e.pointerId))el.releasePointer
 if(touch&&navigator.vibrate)navigator.vibrate(8)
 };
 const killStack=(fly)=>{cancelAnimationFrame(st.skRaf);const sk=st.sk;st.sk=[];
-if(fly&&!still())sk.forEach((L,j)=>{L.e.getAnimations().forEach(a=>a.cancel());L.e.animate([{scale:'1',opacity:1},{scale:'.35',opacity:0}],{duration:200,delay:j*25,easing:'cubic-bezier(.5,0,.75,.4)',fill:'forwards'}).onfinish=()=>L.e.remove()});
+if(fly&&!still()&&sk.length){const host=sk[0].e.parentNode,hr=host.getBoundingClientRect(),r=el.getBoundingClientRect(),cx=r.left+r.width/2-hr.left-host.clientLeft,cy=r.top+r.height/2-hr.top-host.clientTop;
+/* each pane is drawn toward the centre of the held row (where the bubble forms), shrinking into it */
+sk.forEach((L,j)=>{const e=L.e;e.getAnimations().forEach(a=>a.cancel());const w=e.offsetWidth,h=e.offsetHeight,t0=e.style.translate||'0px 0px';
+e.animate([{translate:t0,rotate:e.style.rotate||'0deg',scale:'1',opacity:1},{translate:(cx-w/2).toFixed(1)+'px '+(cy-h/2).toFixed(1)+'px',rotate:'0deg',scale:'.12',opacity:0}],{duration:230,delay:j*30,easing:'cubic-bezier(.55,0,.35,1)',fill:'forwards'}).onfinish=()=>e.remove()})}
 else sk.forEach(L=>L.e.remove())};
 /* the stack behind a held group: up to two full task-shaped glass panes that trail the held row on springs and tilt as they lag,
    the same feel as dragging several files (it stays light no matter how many are selected) */
@@ -1039,7 +1047,7 @@ const lag=L.x-tx,rot=BASE[L.i]+Math.max(-1.6,Math.min(1.6,lag*.06));
 L.rot+=(rot-L.rot)*fk(.25);
 const e=L.e;
 e.style.width=r.width.toFixed(1)+'px';e.style.height=r.height.toFixed(1)+'px';
-e.style.transform='translate('+(L.x-hr.left-host.clientLeft).toFixed(1)+'px,'+(L.y-hr.top-host.clientTop).toFixed(1)+'px) rotate('+L.rot.toFixed(2)+'deg)'
+e.style.translate=(L.x-hr.left-host.clientLeft).toFixed(1)+'px '+(L.y-hr.top-host.clientTop).toFixed(1)+'px';e.style.rotate=L.rot.toFixed(2)+'deg'
 });
 st.skRaf=requestAnimationFrame(tick)};
 st.skRaf=requestAnimationFrame(tick)
@@ -1875,6 +1883,8 @@ const i=Math.min(5,Math.floor(pos)),f=pos-i,lerp=a=>a[i]+(a[i+1]-a[i])*f,t=lerp(
 const mix=(a,b,c)=>t<=.25?a+(b-a)*(t/.25):b+(c-b)*((t-.25)/.75);
 const v=dark?{p1:[.17,.09,0],p2:[.1,.03,0],btn:[.13,.07,.008],hi:[.2,.17,.11],hov:[.14,.12,.08],lf:[.26,.15,.04],mf:[.3,.26,.14]}:{p1:[.8,.55,0],p2:[.55,.22,0],btn:[.75,.55,.04],hi:[.94,.92,.38],hov:[.72,.66,.28],lf:[.84,.6,.14],mf:[.8,.78,.32]};
 for(const k in v)G.setProperty('--'+k,'rgba(255,255,255,'+mix(...v[k]).toFixed(3)+')');
+/* things lifted inside a panel already see the panel's own glass behind them, so they only add the difference */
+G.setProperty('--lfi','rgba(255,255,255,'+Math.max(dark?.03:.06,mix(...v.lf)-mix(...v.p1)*.9).toFixed(3)+')');
 const blur=lerp(BL).toFixed(1)+'px',ref=mix(.2,.3,1);
 G.setProperty('--blur',blur);
 G.setProperty('--sat',mix(180,180,100).toFixed(0)+'%');
@@ -2672,7 +2682,7 @@ const here=new Set([...$('list').querySelectorAll('.task')].map(r=>r._k));
 [...selTasks].forEach(k=>{if(!here.has(k))selTasks.delete(k)});
 paintSel()
 }
-function paintSel(){
+function paintSel(){$('list').classList.toggle('selmode',selTasks.size>0);
 const n=selTasks.size,B=$('sbar');
 $('scount').textContent=n+' selected';
 if($('sdone')){
