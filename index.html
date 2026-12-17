@@ -1080,9 +1080,10 @@ st.wx+=(t-st.wx)*fk(.2);
 el.style.translate=st.wx.toFixed(2)+'px 0';el.style.rotate=(st.wx*.1).toFixed(2)+'deg';
 st.wr=requestAnimationFrame(wig)};
 const cellAt=(x,y)=>{const t=document.elementFromPoint(x,y);return t&&t.closest?t.closest('#cal button[data-d]'):null};
-const arrowAt=(x,y)=>{const t=document.elementFromPoint(x,y);return t&&t.closest?t.closest('#prev,#next'):null};
+const arrowAt=(x,y)=>{const t=document.elementFromPoint(x,y);return t&&t.closest?t.closest('#prev,#next,#tod'):null};
 /* holding the bubble on the calendar's up/down arrow turns the month after a short pause, then keeps turning slowly */
-const flipHold=b=>{if(st.fb===b)return;if(st.fb){st.fb.classList.remove('holdflip');clearTimeout(st.ft)}st.fb=b;if(!b)return;b.classList.add('holdflip');haptic(5);
+const flipHold=b=>{if(st.fb===b){if(b&&b.id==='tod'&&st.tc&&st.tc.isConnected)hot(st.tc);return}if(st.fb){st.fb.classList.remove('holdflip');clearTimeout(st.ft)}st.fb=b;st.tc=null;if(!b)return;b.classList.add('holdflip');haptic(5);
+if(b.id==='tod'){st.tc=window.calToday?window.calToday():null;if(st.tc)hot(st.tc);return}
 const go=()=>{if(st.fb!==b||!st.tok)return;if(b.onclick)b.onclick();haptic(8);if(!still())b.animate([{scale:'1.1'},{scale:'.92'},{scale:'1.1'}],{duration:260,easing:'cubic-bezier(.3,1.4,.5,1)'});st.ft=setTimeout(go,750)};st.ft=setTimeout(go,550)};
 const hot=c=>{if(st.hot===c)return;if(st.hot)st.hot.classList.remove('drop');st.hot=c;if(c){haptic(5);c.style.setProperty('--dc',st.col);c.classList.add('drop')}};
 const ctr=r=>[r.left+r.width/2,r.top+r.height/2];
@@ -1202,7 +1203,7 @@ if(o.zone){
 const z=o.zone().getBoundingClientRect(),m=14,out=st.x<z.left-m||st.x>z.right+m||st.y<z.top-m||st.y>z.bottom+m,deep=st.x>z.left+8&&st.x<z.right-8&&st.y>z.top+8&&st.y<z.bottom-8;
 if(!st.tok&&out){setNest(null);clearTimeout(st.dw);st.cand=null;enterTok()}
 else if(st.tok&&deep){leaveTok();if(!place())abort();return}
-if(st.tok){const ar=arrowAt(st.x,st.y);hot(ar?null:cellAt(st.x,st.y));flipHold(ar);return}
+if(st.tok){const ar=arrowAt(st.x,st.y);if(!ar)hot(cellAt(st.x,st.y));else if(ar.id!=='tod')hot(null);flipHold(ar);return}
 }
 if(!place()){abort();return}
 if(o.moved)o.moved(el,st.grp);
@@ -1219,7 +1220,7 @@ setTimeout(()=>{swallow=false},80);
 document.documentElement.classList.remove('dragging');
 let fromTok=false;
 if(st.tok){
-const cell=cellAt(st.x,st.y),d=cell&&cell.dataset.d,ks=st.grp||[el._k];
+const cell=cellAt(st.x,st.y)||(st.fb&&st.fb.id==='tod'&&st.tc&&st.tc.isConnected?st.tc:null),d=cell&&cell.dataset.d,ks=st.grp||[el._k];
 el.style.transition='none';el.style.scale='1';
 if(cell&&o.drop&&ks.some(k=>k.d!==d)){
 const g=st.g,exs=st.ex,cr=cell.getBoundingClientRect(),[tx,ty]=ctr(cr),grp=st.grp;st.g=null;st.ex=[];cancelAnimationFrame(st.raf);
@@ -1344,6 +1345,7 @@ const fadeOut=(e,then)=>{if(!e||still()){then();return}e.animate([{opacity:1,tra
 function move(s){view.setMonth(view.getMonth()+s);cal();anim($('cal'),s>0?'fromB':'fromT')}
 $('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);
 $('tod').onclick=()=>{view=new Date(now.getFullYear(),now.getMonth(),1);sel=iso(now);draw();anim($('cal'),'up')};
+window.calToday=()=>{const n=new Date(),v=new Date(n.getFullYear(),n.getMonth(),1);if(v.getTime()!==view.getTime()){const s=v>view?1:-1;view=v;cal();anim($('cal'),s>0?'fromB':'fromT')}return $('cal').querySelector('button[data-d="'+iso(n)+'"]')};
 $('calBox').addEventListener('wheel',e=>{e.preventDefault();const t=Date.now();if(Math.abs(e.deltaY)>8&&t-last>500){last=t;move(e.deltaY>0?1:-1)}},{passive:false});
 let startX=0;
 $('cal').addEventListener('touchstart',e=>{startX=e.touches[0].clientX;startY=e.touches[0].clientY},{passive:true});
@@ -2843,18 +2845,18 @@ const zones=[
 {on:()=>$('vT').style.display!=='none',ref:()=>$('list'),rows:()=>[...$('list').querySelectorAll('.task')].filter(r=>r._k&&!r.classList.contains('tucked')&&r.offsetHeight),key:r=>r._k,set:selTasks,apply:rows=>{rows.forEach(r=>r.classList.toggle('picked',selTasks.has(r._k)));paintSel()},reset:()=>rsT.reset()},
 {on:()=>$('vN').style.display!=='none',ref:()=>$('body'),rows:()=>[...$('body').querySelectorAll('.card,.row')].filter(x=>x._it&&x.offsetHeight),key:x=>nkey(x._it),set:selItems,apply:()=>paintNSel(),reset:()=>rsN.reset()}];
 document.addEventListener('pointerdown',e=>{
-if(e.button!==0||e.pointerType!=='mouse'||sorting||!$('gn').contains(e.target)||e.target.closest(SKIP))return;
+if(e.button!==0||e.pointerType!=='mouse'||sorting||!(e.target===document.documentElement||e.target===document.body||$('gn').contains(e.target))||(e.target.closest&&e.target.closest(SKIP)))return;
 const z=zones.find(z=>z.on());if(!z)return;pend=true;
 const add=e.ctrlKey||e.metaKey||e.shiftKey,base=add?new Set(z.set):new Set(),x0=e.clientX,y0=e.clientY;
 let on=false,box=null,raf=0,cx=x0,cy=y0,cache=null,lastL=-1,lastT=-1,lastW=-1,lastH=-1;const RF=z.ref(),ry0=RF.getBoundingClientRect().top;let cyL=y0-ry0;
 /* row positions are read once, relative to the list, so each frame only does arithmetic */
 const measure=()=>{const ry=RF.getBoundingClientRect().top;cache=z.rows().map(w=>{const q=w.getBoundingClientRect();return{w,k:z.key(w),l:q.left,r:q.right,t:q.top-ry,b:q.bottom-ry}})};
 const frame=()=>{raf=0;if(!box)return;const ry=RF.getBoundingClientRect().top,ya=y0+ry-ry0,yb=cyL+ry;
-const l=Math.max(0,Math.min(x0,cx)),r=Math.min(innerWidth,Math.max(x0,cx)),t=Math.max(0,Math.min(ya,yb)),b=Math.min(innerHeight,Math.max(ya,yb));
+const L0=Math.min(x0,cx),R0=Math.max(x0,cx),T0=Math.min(ya,yb),B0=Math.max(ya,yb),l=Math.max(0,L0),r=Math.min(innerWidth,R0),t=Math.max(0,T0),b=Math.min(innerHeight,B0);
 if(l!==lastL||t!==lastT){lastL=l;lastT=t;box.style.transform='translate3d('+l+'px,'+t+'px,0)'}
 if(r-l!==lastW){lastW=r-l;box.style.width=lastW+'px'}if(b-t!==lastH){lastH=b-t;box.style.height=lastH+'px'}
-const hit=new Set(base),tt=t-ry,bb=b-ry;
-for(const c of cache)if(c.r>l&&c.l<r&&c.b>tt&&c.t<bb)hit.add(c.k);
+const hit=new Set(base),tt=T0-ry,bb=B0-ry;
+for(const c of cache)if(c.r>L0&&c.l<R0&&c.b>tt&&c.t<bb)hit.add(c.k);
 let same=hit.size===z.set.size;if(same)for(const k of hit)if(!z.set.has(k)){same=false;break}
 if(!same){z.set.clear();hit.forEach(k=>z.set.add(k));z.apply(cache.map(c=>c.w))}};
 const tick=()=>{if(!box)return;if(!raf)frame();requestAnimationFrame(tick)};
