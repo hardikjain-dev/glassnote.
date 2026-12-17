@@ -1398,7 +1398,7 @@ const snap=()=>({h:ed.innerHTML,s:offs()});
 const at=k=>{const w=document.createTreeWalker(ed,NodeFilter.SHOW_TEXT);let c=0,nd;while(nd=w.nextNode()){const l=nd.data.length;if(k<=c+l)return [nd,k-c];c+=l}return [ed,ed.childNodes.length]};
 const setSel=x=>{if(!x)return;const [a,ao]=at(x[0]),[f,fo]=at(x[1]);getSelection().setBaseAndExtent(a,ao,f,fo)};
 U.last=snap();
-const pushU=()=>{U.u.push(U.last);if(U.u.length>200)U.u.shift();U.r.length=0};
+const pushU=()=>{U.u.push(U.last);let tot=0;for(let i=U.u.length-1;i>=0;i--){tot+=(U.u[i]&&U.u[i].h?U.u[i].h.length:0);if(tot>3e6){U.u.splice(0,i+1);break}}if(U.u.length>200)U.u.shift();U.r.length=0};
 const load=x=>{ed.innerHTML=x.h;setSel(x.s);U.grp=null;n.body=ed.innerHTML;n.m=Date.now();empty();U.last=snap();grow();syncTools()};
 const undo=()=>{const c=snap();let x;while((x=U.u.pop())&&x.h===c.h);if(!x)return;U.r.push(c);load(x)};
 const redo=()=>{const c=snap();let x;while((x=U.r.pop())&&x.h===c.h);if(!x)return;U.u.push(c);load(x)};
@@ -2077,7 +2077,7 @@ g.addEventListener('mousemove',e=>{at(e);if(still()){c.x=c.tx;c.y=c.ty;put()}els
 if(document.fonts)document.fonts.ready.then(pill);
 function inField(){const a=document.activeElement;return !!a&&a!==document.body&&a.matches('input:not([type=checkbox]):not([type=button]):not([type=submit]),textarea,select,[contenteditable=true],[contenteditable=""]')}
 const hist={u:[],r:[],snap:null,key:'',t:0,
-take(){const j=o=>[o,JSON.stringify(o)];return{c:cats.map(j),t:tasks.map(j),r:reps.map(j),f:folders.map(j),n:notes.map(o=>[o,o.f,o.col,o.s]),uid}},
+take(){const m=this.jm||(this.jm=new WeakMap()),j=o=>{const s=JSON.stringify(o),c=m.get(o);if(c&&c[1]===s)return c;const v=[o,s];m.set(o,v);return v};return{c:cats.map(j),t:tasks.map(j),r:reps.map(j),f:folders.map(j),n:notes.map(o=>[o,o.f,o.col,o.s]),uid}},
 keyOf(x){return x.c.map(a=>a[1]).join('|')+'\u0001'+x.t.map(a=>a[1]).join('|')+'\u0001'+(x.r||[]).map(a=>a[1]).join('|')+'\u0001'+x.f.map(a=>a[1]).join('|')+'\u0001'+x.n.map(a=>a[0].id+':'+a[1]+':'+a[2]+':'+(a[3]?1:0)).join('|')},
 check(){
 const x=this.take(),k=this.keyOf(x);
@@ -2130,7 +2130,7 @@ if(!still())[...$('vT').children].forEach((pane,i)=>pane.animate(
 {duration:600,delay:i*90,easing:'cubic-bezier(.2,.9,.25,1)',fill:'backwards'}));
 ['click','input','change','keyup','pointerup','focusout'].forEach(t=>document.addEventListener(t,()=>setTimeout(save),true));
 let saveDirty=true,saveAt=0;['input','change','pointerup','keyup','drop','paste','cut'].forEach(t=>addEventListener(t,()=>{saveDirty=true},true));
-let saveIdle=0;setInterval(()=>{const n=Date.now();if((saveDirty||n-saveAt>10000)&&!saveIdle){saveDirty=false;saveAt=n;saveIdle=(window.requestIdleCallback||setTimeout)(()=>{saveIdle=0;save()},{timeout:800})}},1000);
+let saveIdle=0;setInterval(()=>{if(document.hidden)return;const n=Date.now();if((saveDirty||n-saveAt>10000)&&!saveIdle){saveDirty=false;saveAt=n;saveIdle=(window.requestIdleCallback||setTimeout)(()=>{saveIdle=0;save()},{timeout:800})}},1000);
 addEventListener('pagehide',save);
 lastSaved=saved?snapshot():'';save();
 addEventListener('storage',e=>{if(e.key===KEY)location.reload()});
@@ -2597,7 +2597,9 @@ return true
 function tick(){if(autoMove&&!typing()&&rollOver()){hist.absorb();draw();save()}}
 $('mvsw').onclick=()=>{autoMove=!autoMove;paintMove();if(autoMove&&rollOver()){hist.absorb();draw()}save()};
 paintMove();
-setInterval(tick,30000);
+setInterval(()=>{if(!document.hidden)tick()},30000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){try{save()}catch(_){}}else tick()});
+addEventListener('pagehide',()=>{try{save()}catch(_){}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
 tick();
 
@@ -3237,7 +3239,7 @@ else stk[idx]=n
 });
 new MutationObserver(()=>sync()).observe($('gn'),{childList:true});
 ['click','keyup','pointerup'].forEach(t=>addEventListener(t,()=>setTimeout(sync,0),true));
-setInterval(sync,250);
+setInterval(()=>{if(!document.hidden)sync()},250);
 return{sync}
 })();
 
