@@ -417,6 +417,19 @@ html.dragging,html.dragging *{cursor:grabbing!important;user-select:none!importa
 .rbadge{display:inline-grid;place-items:center;vertical-align:-2px;margin-left:6px;font-size:13px;opacity:.6;cursor:pointer;transition:opacity .15s,transform .15s}
 .rbadge:hover{opacity:1;transform:scale(1.15)}
 #gn .cfm{z-index:90}
+#gn #wnbtn{display:inline-flex;align-items:center;gap:6px;position:relative}
+#gn #wnbtn .wndot{width:7px;height:7px;border-radius:50%;background:#7d9fe0;box-shadow:0 0 0 3px rgba(125,159,224,.22);margin-left:2px;display:none}
+#gn #wnbtn.new .wndot{display:block}
+#gn .wn>.g{text-align:left;width:min(460px,calc(100vw - 32px));max-height:min(74vh,640px);display:flex;flex-direction:column;padding:18px 0 10px}
+#gn .wn .wnh,#gn .wn .wnl{align-self:stretch}
+#gn .wn .wnh{display:flex;align-items:center;gap:8px;padding:0 18px 10px}
+#gn .wn .wnh h3{margin:0;flex:1;font-size:19px;display:flex;align-items:center;gap:8px}
+#gn .wn .wnl{overflow-y:auto;padding:4px 18px 8px}
+#gn .wn .wnd{font-size:12px;font-weight:600;letter-spacing:.02em;color:var(--soft);margin:0 0 6px}
+#gn .wn section+section{margin-top:16px}
+#gn .wn .wnh h3{justify-content:flex-start;text-align:left}
+#gn .wn ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:5px}
+#gn .wn li{font-size:13.5px;line-height:1.4}
 @property --ga{syntax:'<color>';inherits:true;initial-value:#ffffff}
 @property --gb{syntax:'<color>';inherits:true;initial-value:#ffffff}
 @property --gc{syntax:'<color>';inherits:true;initial-value:#ffffff}
@@ -609,6 +622,7 @@ html.zm #gn #setin{max-height:calc((100vh/var(--z) - 90px)*.86 - 2*var(--sp,16px
 <input id="bkfile" type="file" accept=".json,application/json" hidden>
 <hr><div style="font-size:13px;color:var(--soft);margin-bottom:6px">Account</div>
 <div id="acct"></div>
+<hr><button id="wnbtn" class="ghost"><i class="ti ti-sparkles" aria-hidden="true"></i> What's new<span class="wndot" aria-hidden="true"></span></button>
 <div id="inst" hidden><hr><div style="font-size:13px;color:var(--soft);margin-bottom:6px">App</div><button id="instbtn"><i class="ti ti-download" aria-hidden="true"></i> Install glassnote</button></div>
 </div>
 </div>
@@ -1636,6 +1650,37 @@ $('gn').append(back);lensOn(bx);
 if(!still()){back.animate([{opacity:0},{opacity:1}],{duration:260,easing:'ease-out',pseudoElement:'::before'});bx.animate([{transform:'scale(.9) translateY(10px)',opacity:0},{transform:'none',opacity:1}],{duration:340,easing:'cubic-bezier(.3,1.25,.45,1)'})}
 yes.focus({preventScroll:true})
 }
+/* ---------- what's new ---------- */
+const CHANGELOG=[
+['Dec 17, 2026',['Drag a task onto the Today button to move it to today, from any month','Hold a dragged task on the calendar\u2019s up or down arrow to flip months','Holding anything near the top or bottom of the window scrolls the page','Drag-to-select keeps everything it swept over, even after scrolling','A soft shade at the bottom of the window shows when there\u2019s more below','New setting: Hide scroll bars; nothing shifts when a scroll bar appears','Background parallax removed for smoother scrolling','What\u2019s new (this list)']],
+['Dec 16, 2026',['Repeating tasks: every day, weekday, week, month, year or a custom rule, with an end date','Dragging several tasks shows a stack of panes that trails your cursor; the others merge into it','Copy, cut and paste notes and folders (Ctrl+C, Ctrl+X, Ctrl+V)','Copy and paste tasks keeps stars, categories, repeats and subtasks','Drag a box from anywhere to select tasks or files','Drag several tasks onto one to make them all its subtasks','Settings pours out of the gear like liquid glass','Days where everything is done show a tick in all their categories\u2019 colors','Smooth animations when switching grid and list view','More natural glass warp, faster performance, less memory, nothing running in hidden tabs','Vibration on phones for ticks, drags and deletes']],
+['Dec 13, 2026',['glassnote moved to glassnote-web.vercel.app','Cleaner glass with real blur at frosted levels','Selection bar close button moved to the left','Notes grow and shrink smoothly as you type','Sliding bubble on the note alignment buttons','\u201cAdd to Today\u201d follows the clearness setting']],
+['Dec 10, 2026',['Command palette (Ctrl+K) with search across tasks and notes','Turn highlighted note text into a task for today','Custom gradient backgrounds','Move unfinished tasks to any day','Gray keyboard-key chips in menus']],
+['Earlier',['Sign in to sync across devices, plus backup export and import','Subtasks, stars, multi-select, undo and redo','Notes with folders, tabs, colors, grid and list views','Glass slider from frosted to clear, light, dark and system themes','Install glassnote as an app']]];
+const CL_ID=CHANGELOG[0][0]+'|'+CHANGELOG[0][1].length,CL_KEY='glassnote-seen-changes';
+function paintWn(){let seen='';try{seen=localStorage.getItem(CL_KEY)||''}catch(e){}const b=$('wnbtn');if(b)b.classList.toggle('new',seen!==CL_ID)}
+function showChangelog(){
+if($('gn').querySelector('.cfm'))return;
+try{localStorage.setItem(CL_KEY,CL_ID)}catch(e){}paintWn();
+const back=el0('div','gate cfm wn'),bx=el0('div','g'),head=el0('div','wnh'),h=el('h3');h.append(icon('sparkles'),document.createTextNode("What's new"));
+bx.setAttribute('role','dialog');bx.setAttribute('aria-modal','true');bx.setAttribute('aria-label',"What's new");
+const x=ibtn('x','Close',()=>close(),'ghost');head.append(h,x);
+const list=el0('div','wnl');
+CHANGELOG.forEach(([d,items])=>{const sec=el0('section');sec.append(el0('div','wnd',d));const ul=el('ul');items.forEach(t=>ul.append(el('li',t)));sec.append(ul);list.append(sec)});
+bx.append(head,list);back.append(bx);
+const key=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close()}};
+const close=()=>{
+if(back.dataset.out)return;back.dataset.out='1';cfmClose=null;document.removeEventListener('keydown',key,true);
+if(still()){lensOff(bx);back.remove();return}
+back.animate([{opacity:1},{opacity:0}],{duration:220,easing:'ease-in',fill:'forwards',pseudoElement:'::before'});
+bx.animate([{transform:'none',opacity:1},{transform:'scale(.92)',opacity:0}],{duration:200,easing:'ease-in',fill:'forwards'}).onfinish=()=>{lensOff(bx);back.remove()}};
+back.onpointerdown=e=>{if(e.target===back)close()};
+document.addEventListener('keydown',key,true);cfmClose=()=>close();
+$('gn').append(back);lensOn(bx);shade(list);
+if(!still()){back.animate([{opacity:0},{opacity:1}],{duration:260,easing:'ease-out',pseudoElement:'::before'});bx.animate([{transform:'scale(.9) translateY(10px)',opacity:0},{transform:'none',opacity:1}],{duration:340,easing:'cubic-bezier(.3,1.25,.45,1)'});
+[...list.children].forEach((c,i)=>c.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:320,delay:90+Math.min(i,6)*45,easing:'cubic-bezier(.25,.8,.35,1)',fill:'backwards'}))}
+bx.tabIndex=-1;bx.style.outline='none';bx.focus({preventScroll:true})
+}
 function deleteFolder(f){
 const to=parentOf(f);notes.forEach(n=>{if(n.f===f.id)n.f=to});folders.forEach(x=>{if(parentOf(x)===f.id)x.p=to});folders=folders.filter(x=>x!==f);selItems.delete('f'+f.id);open=open.filter(id=>notes.some(n=>n.id===id));if(cur===f.id)cur=to;save()
 }
@@ -2634,6 +2679,7 @@ return true
 function tick(){if(autoMove&&!typing()&&rollOver()){hist.absorb();draw();save()}}
 {const SBK='glassnote-nosb',paintSb=on=>{document.documentElement.classList.toggle('nosb',on);$('sbsw').setAttribute('aria-checked',on)};let sbOn=false;try{sbOn=localStorage.getItem(SBK)==='1'}catch(e){}paintSb(sbOn);
 $('sbsw').onclick=()=>{sbOn=!sbOn;haptic(8);paintSb(sbOn);try{sbOn?localStorage.setItem(SBK,'1'):localStorage.removeItem(SBK)}catch(e){}}}
+$('wnbtn').onclick=()=>showChangelog();paintWn();
 $('mvsw').onclick=()=>{autoMove=!autoMove;paintMove();if(autoMove&&rollOver()){hist.absorb();draw()}save()};
 paintMove();
 setInterval(()=>{if(!document.hidden)tick()},30000);
@@ -3373,6 +3419,7 @@ const cmdList=()=>[
 {l:'Use system theme',ic:'device-desktop',k:'theme auto',run:()=>{const b=$('sw').querySelector('.opt[data-v="system"]');if(b)b.click()}},
 {l:simple?'Switch to categorized view':'Switch to simple view',ic:'layout-list',k:'tasks mode',run:()=>setMode(!simple)},
 {l:'Open settings',ic:'settings',k:'preferences options',run:()=>settings(true)},
+{l:"What's new",ic:'sparkles',k:'changelog updates version release notes',run:()=>setTimeout(showChangelog,230)},
 {l:'Undo',ic:'arrow-back-up',k:'ctrl z',sc:['Ctrl','Z'],run:()=>histGo(-1)},
 {l:'Redo',ic:'arrow-forward-up',k:'ctrl y',sc:['Ctrl','Y'],run:()=>histGo(1)},
 {l:autoMove?'Stop automatically moving unfinished tasks':'Automatically move unfinished tasks to the current day',ic:'calendar-repeat',k:'auto move rollover unfinished late overdue setting',run:()=>$('mvsw').click()},
