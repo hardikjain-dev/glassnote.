@@ -2797,14 +2797,14 @@ else{const a=slide(nsb,nsb.offsetHeight,0,180),end=()=>{nsb.style.display='none'
 function clearNSel(){rsN.reset();selItems.clear();paintNSel()}
 /* ---------- drag to select: sweep a box from anywhere on the page, like Notion ---------- */
 (()=>{
-const SKIP='button,input,textarea,select,a,label,[contenteditable],.task,.card,.row,#sbar,.selbar,.rich,.tools,#tabs,#strip,.bub,#set,.gate,.cmenu,#mv,.pop,.seltk,.tok';
+const SKIP='input,textarea,select,a,label,[contenteditable],.task,.card,.row,.rich,.tools,#strip,.tab,.bub,#set,.gate,.cmenu,#mv,.pop,.seltk,.tok,#glass,.grip';
+let pend=false;document.addEventListener('selectstart',e=>{if(pend)e.preventDefault()},true);
 const zones=[
 {on:()=>$('vT').style.display!=='none',ref:()=>$('list'),rows:()=>[...$('list').querySelectorAll('.task')].filter(r=>r._k&&!r.classList.contains('tucked')&&r.offsetHeight),key:r=>r._k,set:selTasks,apply:rows=>{rows.forEach(r=>r.classList.toggle('picked',selTasks.has(r._k)));paintSel()},reset:()=>rsT.reset()},
 {on:()=>$('vN').style.display!=='none',ref:()=>$('body'),rows:()=>[...$('body').querySelectorAll('.card,.row')].filter(x=>x._it&&x.offsetHeight),key:x=>nkey(x._it),set:selItems,apply:()=>paintNSel(),reset:()=>rsN.reset()}];
 document.addEventListener('pointerdown',e=>{
 if(e.button!==0||e.pointerType!=='mouse'||sorting||!$('gn').contains(e.target)||e.target.closest(SKIP))return;
-const z=zones.find(z=>z.on());if(!z)return;
-const rows0=z.rows();if(!rows0.length)return;
+const z=zones.find(z=>z.on());if(!z)return;pend=true;
 const add=e.ctrlKey||e.metaKey||e.shiftKey,base=add?new Set(z.set):new Set(),x0=e.clientX,y0=e.clientY;
 let on=false,box=null,raf=0,cx=x0,cy=y0,cache=null,lastL=-1,lastT=-1,lastW=-1,lastH=-1;const RF=z.ref(),ry0=RF.getBoundingClientRect().top;
 /* row positions are read once, relative to the list, so each frame only does arithmetic */
@@ -2827,7 +2827,7 @@ const dk=$('gn').classList.contains('dark');
 box.style.cssText='position:fixed;left:0;top:0;width:0;height:0;z-index:2147483000;pointer-events:none;border-radius:7px;contain:strict;background:'+(dk?'rgba(140,170,230,.16)':'rgba(100,140,215,.13)')+';border:1px solid '+(dk?'rgba(160,190,240,.55)':'rgba(90,130,210,.5)')+';box-shadow:inset 0 0 0 .5px rgba(255,255,255,.3);will-change:transform';
 document.body.append(box);if(!still())box.animate([{opacity:0},{opacity:1}],{duration:120});requestAnimationFrame(tick)}
 if(!raf)raf=requestAnimationFrame(frame)};
-const up=ev=>{if(ev.pointerId!==e.pointerId)return;
+const up=ev=>{if(ev.pointerId!==e.pointerId)return;pend=false;
 document.removeEventListener('pointermove',move);document.removeEventListener('pointerup',up);document.removeEventListener('pointercancel',up);
 if(!on)return;cancelAnimationFrame(raf);raf=0;frame();document.documentElement.style.userSelect='';
 const bx=box;box=null;if(still())bx.remove();else bx.animate([{opacity:1},{opacity:0}],{duration:160,easing:'ease-out'}).onfinish=()=>bx.remove();
