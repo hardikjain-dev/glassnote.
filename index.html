@@ -3422,7 +3422,7 @@ const cmdList=()=>[
 {l:'Use system theme',ic:'device-desktop',k:'theme auto',run:()=>{const b=$('sw').querySelector('.opt[data-v="system"]');if(b)b.click()}},
 {l:simple?'Switch to categorized view':'Switch to simple view',ic:'layout-list',k:'tasks mode',run:()=>setMode(!simple)},
 {l:'Open settings',ic:'settings',k:'preferences options',run:()=>settings(true)},
-{l:"What's new",ic:'sparkles',k:'changelog updates version release notes',run:()=>setTimeout(showChangelog,230)},
+{l:"What's new",ic:'sparkles',k:'whats new changelog updates version release notes history',run:()=>setTimeout(showChangelog,230)},
 {l:'Undo',ic:'arrow-back-up',k:'ctrl z',sc:['Ctrl','Z'],run:()=>histGo(-1)},
 {l:'Redo',ic:'arrow-forward-up',k:'ctrl y',sc:['Ctrl','Y'],run:()=>histGo(1)},
 {l:autoMove?'Stop automatically moving unfinished tasks':'Automatically move unfinished tasks to the current day',ic:'calendar-repeat',k:'auto move rollover unfinished late overdue setting',run:()=>$('mvsw').click()},
