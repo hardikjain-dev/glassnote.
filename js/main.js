@@ -905,9 +905,10 @@ $('sdone').title=all?'Mark not done':'Mark done';$('sdone').setAttribute('aria-l
 if($('sstar')&&n){const al=chosen().every(k=>k.s),b=$('sstar');b.classList.toggle('on',al);if(b.firstChild.getAttribute&&b.firstChild.getAttribute('fill')!==(al?'currentColor':'none'))b.firstChild.setAttribute('fill',al?'currentColor':'none');b.title=al?'Remove star from selected':'Star selected';b.setAttribute('aria-label',b.title)}
 if((n>0)===barOn)return;
 barOn=n>0;
-B.getAnimations().forEach(a=>a.cancel());
-if(barOn){B.style.display='flow-root';const a=slide(B,0,B.offsetHeight,220);if(a)a.onfinish=()=>B.style.overflow=''}
-else{const a=slide(B,B.offsetHeight,0,180),end=()=>{B.style.display='none';B.style.overflow=''};if(a)a.onfinish=end;else end()}
+/* the bar floats over the day header, so the list never shifts under the cursor */
+B.getAnimations().forEach(a=>a.cancel());$('dhead').classList.toggle('hid',barOn);
+if(barOn){B.style.display='block';if(!still())B.animate([{opacity:0,transform:'translateY(-6px) scale(.97)'},{opacity:1,transform:'none'}],{duration:220,easing:'cubic-bezier(.3,1.25,.45,1)'})}
+else{const end=()=>{if(!barOn)B.style.display='none'};if(still())end();else B.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(-4px) scale(.97)'}],{duration:150,easing:'ease-in'}).onfinish=end}
 }
 function clearSel(){rsT.reset();selTasks.clear();$('list').querySelectorAll('.task.picked').forEach(r=>r.classList.remove('picked'));paintSel()}
 function toggleSel(r){haptic(6);const k=r._k;if(selTasks.has(k))selTasks.delete(k);else selTasks.add(k);r.classList.toggle('picked',selTasks.has(k));if(selTasks.has(k))rsT.pick(k);paintSel()}
@@ -944,7 +945,13 @@ bar.prepend(mk('sx','x','Clear selection',clearSel));
 $('list').addEventListener('click',e=>{
 const r=e.target.closest('.task');if(!r||!r._k||e.target.closest('button,input.ck'))return;
 if(e.shiftKey&&rsT.click(r._k)){e.preventDefault();e.stopPropagation();return}
-if(e.ctrlKey||e.metaKey||selTasks.size){e.preventDefault();e.stopPropagation();toggleSel(r)}
+if(e.target.closest('input'))return;
+e.preventDefault();e.stopPropagation();
+/* Ctrl/Cmd+click adds or removes one task; a plain click selects just that task (double-click renames it) */
+if(e.ctrlKey||e.metaKey){toggleSel(r);return}
+if(e.detail>1)return;
+if(selTasks.size===1&&selTasks.has(r._k)){toggleSel(r);return}
+rsT.reset();selTasks.clear();$('list').querySelectorAll('.task.picked').forEach(q=>q.classList.remove('picked'));toggleSel(r)
 },true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&selTasks.size&&!typing())clearSel()});
 document.addEventListener('pointerdown',e=>{if(selTasks.size&&!sorting&&!(e.ctrlKey||e.metaKey||e.shiftKey)&&!e.target.closest('#list .task,#sbar,#set,#mv,#sb,.cfm'))clearSel()});
@@ -1020,6 +1027,7 @@ if(canMoveTo(its,null)){const o=el('option','All files');o.value='root';P.append
 folders.filter(f=>canMoveTo(its,f.id)).map(f=>({id:f.id,name:pathOf(f)})).sort((a,b)=>a.name.localeCompare(b.name)).forEach(f=>{const o=el('option',f.name||'Untitled');o.value=f.id;P.append(o)});
 P.value=''
 }
+if(window.marqOn)return;
 if((n>0)===nBarOn&&(nsb.style.display!=='none')===(n>0))return;
 nBarOn=n>0;
 nsb.getAnimations().forEach(a=>a.cancel());
@@ -1061,7 +1069,7 @@ document.body.append(box);if(!still())box.animate([{opacity:0},{opacity:1}],{dur
 if(!raf)raf=requestAnimationFrame(frame)};
 const up=ev=>{if(ev.pointerId!==e.pointerId)return;pend=false;
 document.removeEventListener('pointermove',move);document.removeEventListener('pointerup',up);document.removeEventListener('pointercancel',up);
-marqOn=false;if(!on)return;cancelAnimationFrame(raf);raf=0;frame();document.documentElement.style.userSelect='';
+marqOn=false;if(!on)return;cancelAnimationFrame(raf);raf=0;frame();if(cache)z.apply(cache.map(c=>c.w));document.documentElement.style.userSelect='';
 const bx=box;box=null;if(still())bx.remove();else bx.animate([{opacity:1},{opacity:0}],{duration:160,easing:'ease-out'}).onfinish=()=>bx.remove();
 const eat=c=>{c.stopPropagation();c.preventDefault()};document.addEventListener('click',eat,true);setTimeout(()=>document.removeEventListener('click',eat,true),0)};
 document.addEventListener('pointermove',move,{passive:true});document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up)

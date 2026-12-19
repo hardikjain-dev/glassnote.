@@ -77,8 +77,8 @@
 #list{display:flow-root}
 .task{display:flex;align-items:center;gap:8px;padding:0 6px;min-height:26px;font-size:13.5px;line-height:1.35;border-radius:var(--rm);color:var(--ink)}
 .task:hover{transform:translateY(-1px);background:var(--btn)}
-.tbody{flex:1;min-width:0;cursor:text;outline:0!important}
-#gn #list.selmode .tbody{cursor:pointer}
+.tbody{flex:1;min-width:0;cursor:default;outline:0!important}
+#gn .tbody:has(input.ren){cursor:text}
 #gn .tx{outline:0!important;box-shadow:none!important;border:0!important;-webkit-tap-highlight-color:transparent}
 #gn .tx:focus-visible{outline:2px solid #7d9fe0!important}
 #gn .task input.ren{display:block;box-sizing:border-box;width:100%;height:22px;margin:0;padding:0 8px;font-size:13.5px}

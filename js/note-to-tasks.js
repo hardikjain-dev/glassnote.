@@ -49,3 +49,11 @@ const ic=SEL.firstChild;ic.className='ti ti-check';
 if(!still())SEL.animate([{transform:'scale(1)'},{transform:'scale(1.12)',offset:.4},{transform:'scale(1)'}],{duration:320,easing:'ease-out'});
 setTimeout(()=>{selBusy=false;ic.className='ti ti-calendar-plus';selHide()},2200)
 };
+/* clicking anywhere outside the note's panel lets go of highlighted note text */
+document.addEventListener('pointerdown',e=>{
+const q=getSelection();if(!q||!q.rangeCount||q.isCollapsed)return;
+const n=q.anchorNode,ed=n&&(n.nodeType===1?n:n.parentElement).closest('.rich');if(!ed)return;
+const t=e.target,pane=ed.closest('.g');
+if(!t.closest||(pane&&pane.contains(t))||t.closest('.seltk,.cmenu,.gate,.cfm'))return;
+q.removeAllRanges();if(document.activeElement===ed)ed.blur()
+},true);
