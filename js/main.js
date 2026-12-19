@@ -794,7 +794,7 @@ setTimeout(()=>{bubbles.forEach(g=>g.remove());cell.classList.remove('drop');don
 }
 function moveUnfinished(to){
 if(!/^\d{4}-\d{2}-\d{2}$/.test(to)||to===sel)return;
-const mv=tasks.filter(k=>k.d===sel&&!k.done&&!(repOf(k)&&occurs(repOf(k),to)));if(!mv.length)return;
+const mv=tasks.filter(k=>k.d===sel&&!k.done&&!k.e&&!(repOf(k)&&occurs(repOf(k),to)));if(!mv.length)return;
 const from=sel;
 movePanel(false);
 flyTasks(mv,to,()=>{
@@ -814,7 +814,7 @@ $('gn').addEventListener('keydown',e=>{if(e.key==='Escape')movePanel(false)});
 function paintMove(){const b=$('mvsw');if(b)b.setAttribute('aria-checked',autoMove)}
 function rollOver(){
 if(!autoMove)return false;
-const today=iso(new Date()),late=tasks.filter(k=>!k.done&&k.d<today&&!(repOf(k)&&occurs(repOf(k),today)));
+const today=iso(new Date()),late=tasks.filter(k=>!k.done&&!k.e&&k.d<today&&!(repOf(k)&&occurs(repOf(k),today)));
 if(!late.length)return false;
 const moved=relocate(late,today);
 tasks=tasks.filter(k=>!moved.includes(k)).concat(moved);
@@ -900,8 +900,9 @@ function paintSel(){$('list').classList.toggle('selmode',selTasks.size>0);
 const n=selTasks.size,B=$('sbar');
 $('scount').textContent=n+' selected';
 if($('sdone')){
-const all=n&&chosen().every(k=>k.done);
+const tk=chosen().filter(k=>!k.e),all=tk.length&&tk.every(k=>k.done);$('sdone').disabled=n>0&&!tk.length;
 $('sdone').title=all?'Mark not done':'Mark done';$('sdone').setAttribute('aria-label',$('sdone').title);}
+if($('sev')&&n){const al=chosen().every(k=>k.e),b=$('sev');b.title=al?'Turn into tasks':'Turn into events';b.setAttribute('aria-label',b.title);const want='ti ti-'+(al?'checkbox':'calendar-event');if(b.firstChild.className!==want)b.firstChild.className=want}
 if($('sstar')&&n){const al=chosen().every(k=>k.s),b=$('sstar');b.classList.toggle('on',al);if(b.firstChild.getAttribute&&b.firstChild.getAttribute('fill')!==(al?'currentColor':'none'))b.firstChild.setAttribute('fill',al?'currentColor':'none');b.title=al?'Remove star from selected':'Star selected';b.setAttribute('aria-label',b.title)}
 if((n>0)===barOn)return;
 barOn=n>0;
@@ -916,11 +917,11 @@ function toggleSel(r){haptic(6);const k=r._k;if(selTasks.has(k))selTasks.delete(
 const bar=$('sbar').firstChild;
 const mk=(id,ic,label,fn)=>{const b=ibtn(ic,label,fn,'ghost');b.id=id;bar.append(b);return b};
 mk('sdone','checks','Mark done',()=>{
-const ks=chosen(),to=!ks.every(k=>k.done),rows=[...$('list').querySelectorAll('.task')].filter(r=>ks.includes(r._k));
+const ks=chosen().filter(k=>!k.e),to=!ks.every(k=>k.done),rows=[...$('list').querySelectorAll('.task')].filter(r=>ks.includes(r._k));if(!ks.length)return;
 ks.forEach(k=>k.done=to);
 rows.forEach((r,i)=>{const go=()=>{const x=r.querySelector('input.ck');if(x)x.checked=to;r.classList.toggle('done',to)};if(still())go();else setTimeout(go,Math.min(i*18,160))});
 ks.filter(k=>!rows.some(r=>r._k===k)).length&&draw();
-cal();$('mvb').disabled=!tasks.some(k=>k.d===sel&&!k.done);paintSel();save()});
+cal();$('mvb').disabled=!tasks.some(k=>k.d===sel&&!k.done&&!k.e);paintSel();save()});
 {const sb=mk('sstar','star','Star or unstar',()=>{
 const ks=chosen(),to=!ks.every(k=>k.s),rows=[...$('list').querySelectorAll('.task')].filter(r=>ks.includes(r._k));
 ks.forEach(k=>k.s=to);
@@ -934,6 +935,7 @@ if(still())go();else setTimeout(go,Math.min(i*18,160))});
 if(simple&&stab==='starred'&&!to)setTimeout(draw,Math.min(rows.length*18,160)+380);
 paintSel();save()});
 sb.classList.add('star');sb.firstChild.replaceWith(starSvg(false))}
+mk('sev','calendar-event','Turn into events',()=>{const ks=chosen();if(!ks.length)return;const to=!ks.every(k=>k.e);setKind(ks,to);haptic(10);flipped($('list'),KEYL,draw);paintSel();save()});
 mk('sdel','trash','Delete selected',()=>{
 const ks=chosen(),rows=[...$('list').querySelectorAll('.task')].filter(r=>selTasks.has(r._k));if(!rows.length)return;
 let n=rows.length;
@@ -1252,7 +1254,7 @@ let clip=null;
 function copyTasks(cut){
 const set=new Set(selTasks);[...set].forEach(k=>{if(k.p==null)subsOf(k).forEach(q=>set.add(q))});
 const ks=[...set].sort((a,b)=>tasks.indexOf(a)-tasks.indexOf(b));if(!ks.length)return;
-clip={items:ks.map(k=>{const rp=repOf(k);return{t:k.t,c:k.c,done:!!k.done,s:!!k.s,o:k.i==null?null:k.i,p:k.p!=null&&set.has(byId(k.p))?k.p:null,r:rp?JSON.parse(JSON.stringify(rp.r)):null,until:rp&&rp.until||null,rid:rp?rp.id:null}}),text:ks.map(k=>k.t).join('\n'),cut:cut?ks:null,fresh:true};
+clip={items:ks.map(k=>{const rp=repOf(k);return{t:k.t,c:k.c,done:!!k.done,s:!!k.s,x:EVF.reduce((o,f)=>{if(k[f]!=null)o[f]=k[f];return o},{}),o:k.i==null?null:k.i,p:k.p!=null&&set.has(byId(k.p))?k.p:null,r:rp?JSON.parse(JSON.stringify(rp.r)):null,until:rp&&rp.until||null,rid:rp?rp.id:null}}),text:ks.map(k=>k.t).join('\n'),cut:cut?ks:null,fresh:true};
 cutSet.clear();if(cut)ks.forEach(k=>cutSet.add(k));
 $('list').querySelectorAll('.task').forEach(r=>{
 r.classList.toggle('cut',cutSet.has(r._k));
@@ -1272,7 +1274,7 @@ items.forEach(it=>{if(hasKid(it))ids.set(it.o,uid++)});
 const byO=new Map(),merged=[];
 items.forEach(it=>{
 const par=it.p!=null?byO.get(it.p)||null:null;
-const k={t:it.t,c:par?par.c:(cats.some(c=>c.id===it.c)?it.c:cats[0].id),d:sel,done:!!it.done};
+const k={t:it.t,c:par?par.c:(cats.some(c=>c.id===it.c)?it.c:cats[0].id),d:sel,done:!!it.done};if(it.x)Object.assign(k,it.x);
 if(it.s)k.s=true;
 /* a repeating task stays repeating. On a day its own series already lands on, it becomes (or merges into) that day's copy;
    elsewhere a cut one keeps its series and just changes day, and a copy starts its own series from here */
@@ -1281,7 +1283,7 @@ if(own&&occurs(own,sel)){const ex=tasks.find(t=>t.rid===own.id&&t.rd===sel&&!mad
 if(ex){if(it.s)ex.s=true;if(hasKid(it)){if(ex.i==null)ex.i=uid++;}byO.set(it.o,ex);merged.push(ex);return}
 k.rid=own.id;k.rd=sel;own.skip=own.skip.filter(x=>x!==sel)}
 else if(cut&&own&&!tasks.some(t=>t.rid===own.id&&t.rd===sel)){k.rid=own.id;k.rd=sel}
-else{const nr={id:uid++,t:it.t,c:k.c,from:sel,r:it.r,skip:[]};if(it.until&&it.until>=sel)nr.until=it.until;reps.push(nr);k.rid=nr.id;k.rd=sel}}
+else{const nr={id:uid++,t:it.t,c:k.c,from:sel,r:it.r,skip:[]};if(it.x)Object.assign(nr,it.x);if(it.until&&it.until>=sel)nr.until=it.until;reps.push(nr);k.rid=nr.id;k.rd=sel}}
 if(hasKid(it))k.i=ids.get(it.o);
 if(par)k.p=par.i;
 if(it.o!=null)byO.set(it.o,k);
