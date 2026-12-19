@@ -74,8 +74,8 @@
 </div>
 <div id="calwrap"><div id="cal"></div></div>
 </div>
-<div class="g" style="flex:1.3 1 290px">
-<div style="display:flex;justify-content:space-between;align-items:center"><span id="day" style="font-weight:500;color:var(--ink)"></span><span style="display:flex;gap:2px"><button id="mvb" class="ib ghost" aria-label="Move unfinished tasks" aria-expanded="false" title="Move unfinished tasks"><i class="ti ti-calendar-share"></i></button><button id="edc" class="ib ghost" aria-label="Edit categories" title="Edit categories"><i class="ti ti-tags"></i></button></span></div>
+<div class="g" id="tpane" style="flex:1.3 1 290px">
+<div id="dhead" style="display:flex;justify-content:space-between;align-items:center"><span id="day" style="font-weight:500;color:var(--ink)"></span><span style="display:flex;gap:2px"><button id="mvb" class="ib ghost" aria-label="Move unfinished tasks" aria-expanded="false" title="Move unfinished tasks"><i class="ti ti-calendar-share"></i></button><button id="edc" class="ib ghost" aria-label="Edit categories" title="Edit categories"><i class="ti ti-tags"></i></button></span></div>
 <div id="mv" class="g" role="dialog" aria-label="Move unfinished tasks"><div id="mvn"></div><div id="mvto" class="empty" role="status">Pick a day on the calendar</div><div class="mvr"><button id="mvt"><i class="ti ti-calendar-event" aria-hidden="true"></i> Today</button><button id="mvg" disabled><i class="ti ti-send" aria-hidden="true"></i> Move</button></div></div>
 <div id="ed" style="display:none"></div><div id="sbar" style="display:none"><div class="bar2"><span id="scount"></span><span class="sp"></span></div></div><div id="stabs" style="display:none"><div id="st" class="seg" role="radiogroup" aria-label="Show tasks" data-v="a"><span class="kn"></span><button class="opt" role="radio" data-v="a"><i class="ti ti-list" aria-hidden="true"></i> All</button><button class="opt" role="radio" data-v="b"><i class="ti ti-star" aria-hidden="true"></i> Starred</button></div></div><div id="list"></div>
 </div>
@@ -87,6 +87,7 @@
 </div>
 <script src="js/core.js"></script>
 <script src="js/tasks.js"></script>
+<script src="js/events.js"></script>
 <script src="js/drag.js"></script>
 <script src="js/notes.js"></script>
 <script src="js/menus.js"></script>

@@ -63,15 +63,15 @@ const ctx=document.createElement('canvas').getContext('2d');
 function bubble(label,aria,onEnter,small){
 const i=el('input',null,'add'+(small?' sm':''));i.type='text';i.placeholder='+';i.setAttribute('aria-label',aria);
 let over=false;
-const set=()=>{const o=over||document.activeElement===i||!!i.value;i.classList.toggle('open',o);i.placeholder=o?label:'+';
-if(o){const s=getComputedStyle(i);ctx.font=s.fontWeight+' '+s.fontSize+' '+s.fontFamily;i.style.width=Math.ceil(Math.max(ctx.measureText(label).width,ctx.measureText(i.value).width))+(small?24:32)+'px'}else i.style.width=''};
+const set=()=>{const o=over||document.activeElement===i||!!i.value,lb=i._lab||label;i.classList.toggle('open',o);i.placeholder=o?lb:'+';
+if(o){const s=getComputedStyle(i);ctx.font=s.fontWeight+' '+s.fontSize+' '+s.fontFamily;i.style.width=Math.ceil(Math.max(ctx.measureText(lb).width,ctx.measureText(i.value).width))+(small?24:32)+'px'}else i.style.width=''};
 i.onmouseenter=()=>{over=true;set()};i.onmouseleave=()=>{over=false;set()};i.onfocus=set;i.onblur=set;i.oninput=()=>{i.style.transition='none';set();i.offsetWidth;i.style.transition=''};
 i.enterKeyHint='enter';
 /* phone keyboards don't always send a clean Enter keydown (mid-word suggestions swallow it), so keyup is a backup */
 let sent=0;const fire=()=>{const v=i.value.trim();if(!v||performance.now()-sent<350)return;sent=performance.now();onEnter(v)};
 i.onkeydown=e=>{if((e.key==='Enter'||e.keyCode===13)&&!e.isComposing)fire()};
 i.onkeyup=e=>{if(e.key==='Enter'||e.keyCode===13)fire()};
-i._send=fire;
+i._send=fire;i._set=set;
 return i
 }
 const NS='http://www.w3.org/2000/svg';

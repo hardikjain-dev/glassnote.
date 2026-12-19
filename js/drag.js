@@ -307,7 +307,7 @@ const er=row.getBoundingClientRect();
 return [...$('list').children].filter(r=>r._k&&r.classList.contains('sub')&&r._k.p===k.i).map(r=>{const q=r.getBoundingClientRect();return{k:r._k,dx:q.left-er.left,dy:q.top-er.top,w:q.width,h:q.height,rad:getComputedStyle(r).borderRadius}})
 },
 moved:(row,grp)=>{if(simple)return;let h=row.previousElementSibling;while(h&&!h.classList.contains('chead'))h=h.previousElementSibling;const c=h&&cats.find(x=>x.id===Number(h.dataset.cid));if(!c)return;
-const rows=grp?[...$('list').children].filter(r=>r._k&&grp.includes(r._k)):[row];rows.forEach(r=>{const x=r.querySelector('input.ck');if(x&&x.style.getPropertyValue('--c')!==c.color)x.style.setProperty('--c',c.color)})},
+const rows=grp?[...$('list').children].filter(r=>r._k&&grp.includes(r._k)):[row];rows.forEach(r=>{const x=r.querySelector('input.ck,.evt');if(x&&x.style.getPropertyValue('--c')!==c.color)x.style.setProperty('--c',c.color)})},
 nestAt:(row,py,grp)=>{
 if(simple&&stab==='starred')return null;
 if(!grp&&subsOf(row._k).length)return null;
