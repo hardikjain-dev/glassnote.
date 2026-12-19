@@ -79,3 +79,23 @@ background:color-mix(in srgb,var(--solid) 70%,transparent);backdrop-filter:blur(
 #gn #calBox #prev i,#gn #calBox #next i{transition:rotate .3s cubic-bezier(.3,1.3,.5,1)}
 #gn #calBox.wk #prev i,#gn #calBox.wk #next i{rotate:-90deg}
 }
+#gn #sbar button.one{display:none}
+@media (max-width:600px){
+/* task rows: the action buttons move to the selection bar (tap a task), so long names and event times fit */
+#gn .task .act:not(.star.on){display:none}
+#gn .task .act.star.on{pointer-events:none}
+#gn .task .tbody{flex:1;min-width:0}
+#gn .task button.evt{min-width:0;height:22px;padding:0 7px;font-size:11px}
+#gn .task{min-height:40px}
+#gn #sbar .bar2.single button.one{display:inline-flex}
+#gn #sbar .bar2{gap:0}
+}
+@media (max-width:600px){
+#gn #sbar .bar2 button.ib{width:34px;height:34px;font-size:18px}
+#gn #scount{white-space:nowrap;font-size:12.5px;margin-right:2px}
+}
+@media (max-width:360px){
+#gn #scount{display:none}
+#gn #sbar .bar2{padding-left:6px}
+#gn #sbar .bar2 button.ib{width:32px;height:32px}
+}
