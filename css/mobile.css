@@ -1,0 +1,81 @@
+/* ---------- phones (mobile web, kept in step with the Android app) ---------- */
+
+/* touch screens: no keyboard shortcut chips, and a press shows while your finger is down instead of a hover that sticks */
+@media (hover:none),(pointer:coarse){
+#gn .kb,#gn kbd{display:none!important}
+#gn button:active:not(:disabled){scale:.93;transition:scale .08s ease-out}
+#gn #cal button:active{background:var(--hov)}
+#gn .task:active:not(.swiping){background:var(--btn)}
+}
+html.setpage,html.setpage body{overflow:hidden;overscroll-behavior:none}
+#gn #setx,#gn #calx{display:none}
+#calx i{transition:transform .3s cubic-bezier(.3,1.3,.5,1)}
+#calx[aria-expanded=true] i{transform:rotate(180deg)}
+
+/* swipe a task: the row slides and a coloured strip opens behind it */
+#gn .task{position:relative}
+#gn .task.swiping{transform:none!important;overflow:hidden}
+#gn .task.swiping>*{transform:translateX(var(--sx,0));will-change:transform}
+#gn .task.swl{background:linear-gradient(to left,rgba(220,38,38,.16) var(--sw),transparent var(--sw))}
+#gn .task.swr{background:linear-gradient(to right,rgba(125,159,224,.22) var(--sw),transparent var(--sw))}
+#gn .task.swl.arm{background:linear-gradient(to left,rgba(220,38,38,.3) var(--sw),transparent var(--sw))}
+#gn .task.swr.arm{background:linear-gradient(to right,rgba(125,159,224,.4) var(--sw),transparent var(--sw))}
+#gn .task.swl::after,#gn .task.swr::after{position:absolute;top:50%;margin:0;padding:0;height:auto;background:none;font-family:'tabler-icons';font-size:19px;line-height:1;translate:0 -50%;opacity:.55;transition:opacity .15s,scale .2s cubic-bezier(.3,1.6,.5,1)}
+#gn .task.swl::after{content:'\eb41';right:14px;color:var(--red)}
+#gn .task.swr::after{content:'\ea5e';left:14px;color:#5b82cf}
+#gn .task.arm::after{opacity:1;scale:1.2}
+
+/* send button next to the box you type a task in */
+#gn button.sendb{flex:none;width:30px!important;height:30px!important;margin-left:6px;font-size:16px!important;opacity:.45;background:var(--btn);transition:opacity .15s,background .2s}
+#gn button.sendb.on{opacity:1;background:#7d9fe0;border-color:#7d9fe0}
+#gn button.sendb.on i{color:#fff!important}
+#gn .tbody button.sendb{width:28px!important;height:28px!important}
+
+/* undo toast */
+#gn .mtoast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:10px;padding:6px 6px 6px 16px;border-radius:999px;font-size:13.5px;color:var(--ink);white-space:nowrap;box-shadow:0 8px 26px rgba(15,23,42,.18)}
+#gn .mtoast button{font-weight:500;color:#5b82cf!important;padding:6px 14px}
+
+@keyframes wkR{from{opacity:0;transform:translateX(36px)}}
+@keyframes wkL{from{opacity:0;transform:translateX(-36px)}}
+
+@media (max-width:600px){
+html,body{overscroll-behavior-y:none}
+#gn{padding-top:max(10px,env(safe-area-inset-top))}
+
+/* header: a smaller logo with the three buttons beside it, on one line */
+#gn #hdr{flex-wrap:nowrap;margin-bottom:10px;gap:4px}
+#gn #logo{min-height:0;min-width:0;flex:0 1 auto}
+#gn #logo svg{height:40px;width:auto;max-width:100%;display:block}
+#gn #hdr>div:last-child{gap:2px;flex:none}
+
+/* calendar: one week, with the month a tap or a swipe down away */
+#gn #calx{display:inline-flex}
+#gn #mon{cursor:pointer;-webkit-user-select:none;user-select:none}
+#gn #calBox{flex-basis:100%!important;padding-bottom:12px}
+#gn #calBox.wk #cal button.ow{display:none}
+#gn #calBox>div:first-child{margin-bottom:6px!important}
+#gn #vT{gap:10px!important}
+
+/* settings: its own page */
+#gn #set{position:fixed!important;inset:0!important;width:auto!important;max-width:none!important;max-height:none!important;height:100%;border-radius:0;z-index:50;padding:0;
+background:linear-gradient(145deg,color-mix(in srgb,var(--solid) 88%,transparent),color-mix(in srgb,var(--solid) 80%,transparent));backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);box-shadow:none;will-change:transform}
+#gn #set::before,#gn #set::after{display:none}
+#gn #setin{max-height:none!important;height:100%;margin:0!important;display:flex;flex-direction:column;
+padding:0 max(18px,env(safe-area-inset-right)) calc(32px + env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))!important;overscroll-behavior:contain}
+html.zm #gn #setin{max-height:none!important}
+#gn #setin>*{flex-shrink:0}
+#gn #sethd{order:-1;position:sticky;top:0;z-index:2;margin:0 -18px 6px!important;padding:max(10px,env(safe-area-inset-top)) 12px 10px;font-size:1.25em!important;
+background:color-mix(in srgb,var(--solid) 70%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+#gn #sethd>.ti-settings{display:none}
+#gn #setx{display:inline-flex;margin-right:2px}
+#gn #palb{margin-top:8px}
+#gn #set hr{margin:18px 0 14px}
+#gn #set hr+div{font-size:12px!important;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--soft)}
+#gn #set .swrow{font-size:14.5px;min-height:44px}
+#gn #set{text-shadow:none}
+}
+@media (max-width:600px){
+/* in the week strip the arrows step sideways, a week at a time */
+#gn #calBox #prev i,#gn #calBox #next i{transition:rotate .3s cubic-bezier(.3,1.3,.5,1)}
+#gn #calBox.wk #prev i,#gn #calBox.wk #next i{rotate:-90deg}
+}

@@ -255,11 +255,20 @@ let setOpen=false,setAnim=null;
 function settings(o){
 if(o===setOpen)return;setOpen=o;
 const P=$('set'),B=$('sb');if(o)$('setin').scrollTop=0;B.classList.toggle('on',o);B.setAttribute('aria-expanded',o);
-const from=setAnim?getComputedStyle(P).clipPath:null,fromS=setAnim?getComputedStyle(P).scale:null;
+const from=setAnim?getComputedStyle(P).clipPath:null,fromS=setAnim?getComputedStyle(P).scale:null,fromT=setAnim?getComputedStyle(P).transform:null;
 if(setAnim){setAnim.onfinish=null;setAnim.cancel();setAnim=null}
 const IN=$('setin');IN.getAnimations().forEach(a=>a.cancel());
 P.style.display='block';P.style.pointerEvents=o?'':'none';
-const done=()=>{setAnim=null;P.style.clipPath='';if(!setOpen)P.style.display='none'};
+const done=()=>{setAnim=null;P.style.clipPath='';if(!setOpen){P.style.display='none';document.documentElement.classList.remove('setpage')}};
+/* phones: settings is its own page that slides in from the right (transform only, so nothing behind it repaints) */
+if(PAGE.matches){
+if(o)document.documentElement.classList.add('setpage');
+if(still()){done();return}
+const t0=fromT&&fromT!=='none'?fromT:o?'translateX(100%)':'none';
+setAnim=P.animate([{transform:t0},{transform:o?'none':'translateX(100%)'}],{duration:o?380:260,easing:o?'cubic-bezier(.2,.9,.25,1)':'cubic-bezier(.45,0,.75,.4)',fill:'forwards'});
+if(o)IN.animate([{opacity:0},{opacity:1}],{duration:260,delay:60,easing:'ease-out',fill:'backwards'});
+setAnim.onfinish=()=>{const a=setAnim;done();a.cancel()};
+return}
 if(still()){done();return}
 /* liquid glass: the panel springs out of the settings button like a drop of glass. Its outline grows
    from the button's circle while the panel stretches on two springs (width a touch ahead of height),
@@ -288,7 +297,7 @@ setAnim.onfinish=()=>{const a=setAnim;done();a.cancel();IN.getAnimations().forEa
 function setSpring(k,d){const w=Math.sqrt(k),z=d/(2*w);
 if(z<1){const wd=w*Math.sqrt(1-z*z);return t=>1-Math.exp(-z*w*t)*(Math.cos(wd*t)+z*w/wd*Math.sin(wd*t))}
 return t=>1-Math.exp(-w*t)*(1+w*t)}
-$('sb').onclick=()=>{haptic(8);settings(!setOpen)};
+$('sb').onclick=()=>{haptic(setOpen?'close':'open');settings(!setOpen)};
 $('gn').addEventListener('pointerdown',e=>{if(!$('set').contains(e.target)&&!$('sb').contains(e.target))settings(false)});
 $('gn').addEventListener('keydown',e=>{if(e.key==='Escape')settings(false)});
 paint();
@@ -822,7 +831,7 @@ return true
 }
 function tick(){if(autoMove&&!typing()&&rollOver()){hist.absorb();draw();save()}}
 {const SBK='glassnote-nosb',paintSb=on=>{document.documentElement.classList.toggle('nosb',on);$('sbsw').setAttribute('aria-checked',on)};let sbOn=false;try{sbOn=localStorage.getItem(SBK)==='1'}catch(e){}paintSb(sbOn);
-$('sbsw').onclick=()=>{sbOn=!sbOn;haptic(8);paintSb(sbOn);try{sbOn?localStorage.setItem(SBK,'1'):localStorage.removeItem(SBK)}catch(e){}}}
+$('sbsw').onclick=()=>{sbOn=!sbOn;haptic('toggle');paintSb(sbOn);try{sbOn?localStorage.setItem(SBK,'1'):localStorage.removeItem(SBK)}catch(e){}}}
 $('wnbtn').onclick=()=>showChangelog();paintWn();
 $('mvsw').onclick=()=>{autoMove=!autoMove;paintMove();if(autoMove&&rollOver()){hist.absorb();draw()}save()};
 paintMove();
@@ -910,7 +919,7 @@ if(barOn){B.style.display='flow-root';const a=slide(B,0,B.offsetHeight,220);if(a
 else{const a=slide(B,B.offsetHeight,0,180),end=()=>{B.style.display='none';B.style.overflow=''};if(a)a.onfinish=end;else end()}
 }
 function clearSel(){rsT.reset();selTasks.clear();$('list').querySelectorAll('.task.picked').forEach(r=>r.classList.remove('picked'));paintSel()}
-function toggleSel(r){haptic(6);const k=r._k;if(selTasks.has(k))selTasks.delete(k);else selTasks.add(k);r.classList.toggle('picked',selTasks.has(k));if(selTasks.has(k))rsT.pick(k);paintSel()}
+function toggleSel(r){haptic('select');const k=r._k;if(selTasks.has(k))selTasks.delete(k);else selTasks.add(k);r.classList.toggle('picked',selTasks.has(k));if(selTasks.has(k))rsT.pick(k);paintSel()}
 (()=>{
 const bar=$('sbar').firstChild;
 const mk=(id,ic,label,fn)=>{const b=ibtn(ic,label,fn,'ghost');b.id=id;bar.append(b);return b};
@@ -1136,7 +1145,7 @@ if(!still())c.animate([{transform:'scale(.6)',opacity:0},{transform:'none',opaci
 els.forEach(x=>{x.style.transition='opacity .2s';x.style.opacity='.35'});
 const sel=getSelection();if(sel)sel.removeAllRanges();
 try{document.documentElement.setPointerCapture(e.pointerId)}catch(_){}
-if(touch&&navigator.vibrate)navigator.vibrate(8);
+haptic('lift');
 st.raf=requestAnimationFrame(frame)
 };
 const move=ev=>{
@@ -1328,7 +1337,7 @@ if(!nclip)return;
 const its=nclip.its.filter(it=>it.t==='n'?notes.some(n=>n.id===it.id):!!folderOf(it.id));if(!its.length){nclip=null;return}
 const made=[];
 if(nclip.cut){
-if(!canMoveTo(its,cur)){haptic(20);const b=$('body');if(!still())b.animate([{transform:'translateX(0)'},{transform:'translateX(-6px)'},{transform:'translateX(5px)'},{transform:'translateX(-3px)'},{transform:'none'}],{duration:300});return}
+if(!canMoveTo(its,cur)){haptic('warn');const b=$('body');if(!still())b.animate([{transform:'translateX(0)'},{transform:'translateX(-6px)'},{transform:'translateX(5px)'},{transform:'translateX(-3px)'},{transform:'none'}],{duration:300});return}
 its.forEach(it=>made.push(nkey(it)));
 flip2(()=>{applyMove(its,cur);files()});nclip=null;ncut.clear()
 }else{

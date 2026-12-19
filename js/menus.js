@@ -26,7 +26,7 @@ const had=cmenu&&cmenu._a===a;closeMenu();if(had)return;
 const rp=repOf(k),day=rp?k.rd:k.d,[y,mo,d]=day.split('-').map(Number),dt=new Date(y,mo-1,d),dow=dt.getDay();
 const m=el0('div','cmenu rmenu');m._a=a;m.setAttribute('role','menu');
 const same=R=>rp&&JSON.stringify({u:rp.r.u,n:rp.r.n||1,w:(rp.r.w||[]).slice().sort()})===JSON.stringify({u:R.u,n:R.n||1,w:(R.w||[]).slice().sort()});
-const pick=(R,until)=>{closeMenu();setRepeat(k,R,until);if(R)k._pop=true;haptic(8);flipped($('list'),KEYL,draw);save()};
+const pick=(R,until)=>{closeMenu();setRepeat(k,R,until);if(R)k._pop=true;haptic('select');flipped($('list'),KEYL,draw);save()};
 const opts=[['repeat-off',"Doesn't repeat",null],['calendar-repeat','Every day',{u:'d',n:1}],['briefcase','Every weekday',{u:'w',n:1,w:[1,2,3,4,5]}],
 ['calendar-week','Every week on '+dt.toLocaleDateString('en-US',{weekday:'long'}),{u:'w',n:1,w:[dow]}],
 ['calendar-month','Every month on the '+ordn(d),{u:'m',n:1}],['calendar-event','Every year on '+dt.toLocaleDateString('en-US',{month:'short',day:'numeric'}),{u:'y',n:1}]];
