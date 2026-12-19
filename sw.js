@@ -6,9 +6,9 @@
 const CACHE = 'glassnote-v1';
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest',
-  'css/base.css', 'css/theme.css', 'css/components.css', 'css/overrides.css',
-  'js/core.js', 'js/tasks.js', 'js/drag.js', 'js/notes.js', 'js/menus.js', 'js/changelog.js',
-  'js/files.js', 'js/main.js', 'js/page.js', 'js/palette.js', 'js/note-to-tasks.js',
+  'css/base.css', 'css/theme.css', 'css/components.css', 'css/overrides.css', 'css/mobile.css',
+  'js/core.js', 'js/tasks.js', 'js/events.js', 'js/drag.js', 'js/notes.js', 'js/menus.js', 'js/changelog.js',
+  'js/files.js', 'js/main.js', 'js/page.js', 'js/palette.js', 'js/note-to-tasks.js', 'js/mobile.js',
   'icon-192.png', 'icon-512.png'
 ];
 const CDN = ['cdn.jsdelivr.net', 'fonts.googleapis.com', 'fonts.gstatic.com'];
