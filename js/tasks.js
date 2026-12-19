@@ -124,10 +124,10 @@ let x;
 if(k.e){r.classList.add('event');r.classList.remove('done');x=btn(null,()=>timeMenu(x,k),'evt');x.style.setProperty('--c',c.color);x.append(el('span',evLabel(k)));x.title=k.tm?'Event time: '+evLabel(k):'All-day event';x.setAttribute('aria-label',x.title+'. Change time')}
 else{x=el('input',null,'ck');x.type='checkbox';x.checked=k.done;x.style.setProperty('--c',c.color);x.setAttribute('aria-label','Done: '+k.t);
 x.onchange=()=>{haptic(k.done?6:12);k.done=x.checked;r.classList.toggle('done',k.done);cal()}}
-const s=el('span',null,'tbody'),tx=el('span',k.t,'tx');tx.tabIndex=0;tx.setAttribute('role','button');tx.title='Click to rename';
+const s=el('span',null,'tbody'),tx=el('span',k.t,'tx');tx.tabIndex=0;tx.setAttribute('role','button');tx.title='Double-click to rename';
 tx.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();rename(k,s)}if(e.altKey&&(e.key==='ArrowUp'||e.key==='ArrowDown')){e.preventDefault();moveTask(k,e.key==='ArrowUp'?-1:1)}};
 s.onmousedown=e=>{if(e.target.tagName!=='INPUT')e.preventDefault()};
-s.onclick=e=>rename(k,s,e);s.append(tx);
+s.ondblclick=e=>{if(e.target.tagName==='INPUT')return;if(selTasks.size===1&&selTasks.has(k))clearSel();rename(k,s,e)};s.append(tx);
 const rp=repOf(k);
 if(rp){const bd=el0('span','rbadge');bd.append(icon('repeat'));bd.title=repLabel(rp);bd.setAttribute('aria-label','Repeats: '+bd.title);s.append(bd);
 bd.onclick=e=>{e.stopPropagation();repeatMenu(bd,k)};
