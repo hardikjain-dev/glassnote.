@@ -1,0 +1,93 @@
+/* full-page layout */
+#gn{--side-pad:max(16px,calc((100% - 760px) / 2));min-height:100vh;min-height:100dvh;border-radius:0;padding:32px var(--side-pad)}
+#gn #set{right:max(16px,calc((100% - 760px) / 2));top:74px}
+#gn.still *{transition:none!important}
+/* press bounce (uses "scale" so it stacks with the hover lift) */
+#gn button{transition:transform .15s,background .15s,opacity .15s,scale .3s cubic-bezier(.3,2.2,.5,1)}
+#gn button.ghost{transition:background .2s,border-color .2s,box-shadow .2s,transform .15s,opacity .15s,scale .3s cubic-bezier(.3,2.2,.5,1)}
+#gn button:active{scale:.9;transition-duration:.15s,.15s,.15s,.07s}
+#gn button.ghost:active{scale:.9;transition-duration:.2s,.2s,.2s,.15s,.15s,.07s}
+#gn .row>button.main:active,#gn .card>button.main:active{scale:.97}
+/* no outline around text fields while typing */
+#gn input[type=text]:focus,#gn input[type=text]:focus-visible,#gn textarea:focus,#gn select:focus,#gn .rich:focus{outline:0}
+/* keeps the lifted view buttons from being clipped while the panel resizes */
+#body{display:flow-root;padding:5px;margin:-5px}
+/* note formatting */
+.tools{display:flex;flex-wrap:wrap;align-items:center;gap:2px;margin-bottom:8px}
+#gn .tools button.ib{width:30px;height:30px;font-size:16px}
+.tools{position:relative}
+#gn .tools button.al.on{background:transparent!important;border-color:transparent!important;box-shadow:none!important}
+#gn .tools button.al:hover{background:var(--hov)!important}
+.tools .albub{position:absolute;left:0;top:0;border-radius:var(--rs);background:var(--hov);border:.85px solid var(--edge);box-shadow:0 3px 10px rgba(15,23,42,.1);pointer-events:none;opacity:0;transition:transform .26s cubic-bezier(.3,1.35,.5,1),opacity .14s}
+.tools .sep{width:1px;height:18px;margin:0 5px;background:var(--line)}
+.rich{min-height:250px;height:auto;resize:vertical;overflow:auto;padding:14px;font-size:13px;line-height:1.6;background:var(--btn);color:var(--ink);border:.85px solid var(--edge);border-radius:var(--r);box-shadow:0 1px 4px rgba(15,23,42,.08);overflow-wrap:anywhere;cursor:text}
+.rich.empty::before{content:'Start writing...';position:absolute;color:var(--soft);pointer-events:none}
+.rich h2{font-size:19px;line-height:1.35;margin:6px 0 4px}
+.rich p{margin:0}
+.rich ul,.rich ol{margin:2px 0;padding-left:24px}
+.rich ul.checks{list-style:none}
+.rich ul.checks>li{position:relative}
+.rich ul.checks>li::before{content:'';position:absolute;left:-21px;top:3px;width:13px;height:13px;border-radius:4px;border:1.275px solid #7d9fe0;background:var(--btn);cursor:pointer}
+.rich ul.checks>li[data-done]{color:var(--soft);text-decoration:line-through}
+.rich ul.checks>li[data-done]::before{background:#7d9fe0}
+.rich ul.checks>li[data-done]::after{content:'';position:absolute;left:-19px;top:5px;width:12px;height:12px;background:#fff;clip-path:polygon(14% 51%,27% 38%,42% 53%,73% 23%,86% 36%,42% 79%);pointer-events:none}
+/* background picker */
+#bgs{display:flex;flex-wrap:wrap;align-items:center;gap:8px 4px}
+#gn #bgs button.dot{width:22px;height:22px}
+#gn #bgs button.dot.on,.spec.on{box-shadow:0 0 0 2px #7d9fe0}
+#bgs .spec{width:22px;height:22px}
+#gn #bgs button.ib:not(.dot){width:28px;height:28px;font-size:16px}
+#gn #bgs .trash svg{width:15px;height:15px}
+#bgmsg:not(:empty){font-size:12px;color:var(--soft);margin-top:6px}
+/* sign-in screen */
+.gate{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:16px}
+.gate::before{content:'';position:fixed;inset:0;background:rgba(150,165,190,.18);backdrop-filter:blur(max(2px,calc(var(--blur,14px)*.35)));-webkit-backdrop-filter:blur(max(2px,calc(var(--blur,14px)*.35)));pointer-events:none}
+#gn .gate .g{display:flex;flex-direction:column;align-items:center;gap:10px;width:340px;max-width:100%;padding:28px 24px;text-align:center}
+.gate svg{overflow:visible;flex:none}
+.gate svg text{font-family:'Playfair Display',Georgia,serif;font-size:46px;font-weight:900;fill:#000;stroke:#000;stroke-width:.8px;stroke-linejoin:round}
+.gate svg text.gl{fill:url(#glint);opacity:0;stroke:none;pointer-events:none}
+#gn .gate .choices button{display:flex;align-items:center;justify-content:center;gap:8px;width:240px;max-width:100%;height:38px;text-align:center}
+.gate button i{font-size:16px}
+.gate p{margin:0 0 6px;font-size:14px;color:var(--ink)}
+#gn .gate button{min-height:36px;padding:6px 18px}
+.gate form{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%;margin:0}
+#gn .gate input{width:100%;height:36px;padding:0 14px;font:inherit;font-size:13px;color:var(--ink);background:var(--btn);border:.85px solid var(--edge);border-radius:var(--pill);box-shadow:0 1px 4px rgba(15,23,42,.08);outline:0}
+#gn .gate input:focus{background:var(--hi)}
+.gate{overflow-y:auto}
+#gn .gate .g{margin:auto}
+#gn.dark .gate::before{background:rgba(10,12,18,.4)}
+.fine{font-size:11.5px;line-height:1.5;color:var(--soft);margin-top:4px}
+.danger{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+#gn button.red{color:var(--red)!important}
+#gatemsg:not(:empty){font-size:12px;color:var(--soft)}
+#gn #set{max-height:calc((100vh - 90px)*.86);max-height:calc((100dvh - 90px)*.86);overflow:hidden}
+#gn #setin{max-height:calc((100vh - 90px)*.86 - 2*var(--sp,16px));max-height:calc((100dvh - 90px)*.86 - 2*var(--sp,16px));overflow-y:auto;margin:calc(-1*var(--sp,16px));padding:var(--sp,16px)}
+/* crossfade when the background changes */
+#gn{isolation:isolate}
+.bgfade{position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:inherit}
+/* tidier settings */
+#set hr{height:1px;border:0;background:var(--line);margin:14px 0}
+/* sign-in panels: the glass resizes to fit whatever is inside */
+#gn .gate .g.gcard{display:block;overflow:hidden;transition:height .34s cubic-bezier(.3,1.12,.45,1),transform .2s}
+.gatein{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px}
+.gate .ghosted{position:absolute;left:24px;right:24px;top:28px;pointer-events:none}
+#gatemsg:empty{display:none}
+#gn .gate form button[type=submit],#gn .gate .choices button{width:240px;max-width:100%;height:38px}
+#gn .gate button.small{min-height:0;padding:3px 10px;font-size:12px;color:var(--soft)!important}
+.gate .links{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 10px}
+#gn .gate button.forgot{align-self:flex-end;margin-top:-4px}
+.gate.leaving{pointer-events:none}
+#glint .a{stop-opacity:.65}
+#glint .b{stop-color:#c9d9f5;stop-opacity:.5}
+#gn{--gl:#a8c1ee}
+#gn.dark{--gl:#9fc0ff}
+#gn.dark #glint .a{stop-opacity:.7}
+#gn.dark #glint .b{stop-color:#fff;stop-opacity:.15}
+/* drag to reorder */
+.task{cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.cg{margin-left:-6px;margin-right:-6px;padding:0 6px;border-radius:var(--rm)}
+.lifting{z-index:30!important;position:relative;background:var(--lfi,var(--lf))!important;box-shadow:inset 0 1px 1px var(--shine),0 14px 30px rgba(15,23,42,.22)!important}
+#gn.dark .lifting{box-shadow:inset 0 1px 1px var(--shine),0 14px 30px rgba(0,0,0,.45)!important}
+#gn button.grip{width:22px;height:22px;font-size:15px;cursor:grab;touch-action:none;opacity:.6;margin:0 -2px 0 -4px}
+#gn button.grip:hover,#gn button.grip:focus-visible{opacity:1}
+html.dragging,html.dragging *{cursor:grabbing!important;user-select:none!important;-webkit-user-select:none!important}
