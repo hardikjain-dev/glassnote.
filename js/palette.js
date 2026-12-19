@@ -107,7 +107,7 @@ if(nn.length){head(ws.length?'Notes':'Recent notes');nn.forEach(({n,pl})=>{let s
 const fo=folders.find(x=>x.id===n.f);
 addRow(rs,{ic:'file-text',title:hlFrag(n.title||'Untitled',ws),sub:sn?hlFrag(sn,ws):(fo?fo.name:'My files'),kind:fo?fo.name:'Note',run:()=>showNote(n,ws)})})}
 if(ff.length){head('Folders');ff.forEach(({f})=>addRow(rs,{ic:'folder',title:hlFrag(f.name||'Untitled',ws),sub:pathOf(f),kind:'Folder',run:()=>{if($('tT').classList.contains('on'))tab(false);go(f.id)}}))}
-if(tt.length){head('Tasks');tt.forEach(({t})=>{const c=cats.find(x=>x.id===t.c);addRow(rs,{dot:c&&c.color,ic:'checkbox',title:hlFrag(t.t||'',ws),sub:[c&&!simple?c.name:'',dayLabel(t.d),t.done?'done':''].filter(Boolean).join(' · '),kind:'Task',run:()=>showTask(t)})})}
+if(tt.length){head('Tasks');tt.forEach(({t})=>{const c=cats.find(x=>x.id===t.c);addRow(rs,{dot:c&&c.color,ic:t.e?'calendar-event':'checkbox',title:hlFrag(t.t||'',ws),sub:[c&&!simple?c.name:'',dayLabel(t.d),t.e?evLabel(t):'',t.done&&!t.e?'done':''].filter(Boolean).join(' · '),kind:t.e?'Event':'Task',run:()=>showTask(t)})})}
 if(!rows.length)rs.append(el('div','No matches for “'+q+'”.','none'));
 setAct(0)
 }

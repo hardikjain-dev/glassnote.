@@ -3,6 +3,7 @@
    Each day it lands on gets a real task (rid = series id, rd = the date it belongs to) the first time
    that day is shown, so ticking, starring, dragging and subtasks all work exactly like any task. */
 let reps=[];
+const EVF=['e','tm','te','rm'];
 const cleanReps=a=>Array.isArray(a)?a.filter(r=>r&&r.r&&typeof r.from==='string'&&r.id!=null).map(r=>{if(!Array.isArray(r.skip))r.skip=[];return r}):[];
 const isoN=s=>{const [y,m,d]=s.split('-').map(Number);return Date.UTC(y,m-1,d)/864e5};
 const nIso=n=>new Date(n*864e5).toISOString().slice(0,10);
@@ -38,13 +39,13 @@ if(!reps.length)return;
 const have=new Set(tasks.filter(k=>k.rid!=null).map(k=>k.rid+'|'+k.rd)),add=reps.filter(rp=>!have.has(rp.id+'|'+d)&&!rp.skip.includes(d)&&occurs(rp,d));
 if(!add.length)return;
 const clean=hist.snap&&hist.keyOf(hist.take())===hist.key;
-add.forEach(rp=>{const k={t:rp.t,c:cats.some(c=>c.id===rp.c)?rp.c:cats[0].id,d,done:false,rid:rp.id,rd:d};
+add.forEach(rp=>{const k={t:rp.t,c:cats.some(c=>c.id===rp.c)?rp.c:cats[0].id,d,done:false,rid:rp.id,rd:d};EVF.forEach(f=>{if(rp[f]!=null)k[f]=rp[f]});
 let at=-1;tasks.forEach((x,i)=>{if(x.rid===rp.id&&x.p==null)at=i});
 if(at<0)tasks.push(k);else tasks.splice(at+1,0,k)});
 if(clean){hist.absorb();save()}
 }
 /* the days a series still owes, for the calendar marks (no tasks are made for them) */
-function repDue(d,have){let n=0;for(const rp of reps)if(!have.has(rp.id+'|'+d)&&!rp.skip.includes(d)&&!isHid({c:rp.c})&&occurs(rp,d))n++;return n}
+function repDue(d,have,ev){let n=0;for(const rp of reps)if(!rp.e===!ev&&!have.has(rp.id+'|'+d)&&!rp.skip.includes(d)&&!isHid({c:rp.c})&&occurs(rp,d)){if(ev)return rp;n++}return ev?null:n}
 /* deleting a copy means that day is skipped, so it never comes back */
 function goneRep(ks){ks.forEach(k=>{const rp=repOf(k);if(rp&&k.rd&&!rp.skip.includes(k.rd))rp.skip.push(k.rd)})}
 /* untouched upcoming copies are dropped so they can be made again from the series as it is now */
@@ -56,7 +57,7 @@ if(!R){if(!rp)return;const d=k.rd;dropAhead(rp,d);delete k.rid;delete k.rd;endSe
 const day=rp?k.rd:k.d;
 if(rp&&day===rp.from){rp.r=R;if(until)rp.until=until;else delete rp.until;rp.skip=rp.skip.filter(x=>x<=day);dropAhead(rp,day);return}
 if(rp){dropAhead(rp,day);endSeries(rp,day)}
-const nr={id:uid++,t:k.t,c:k.c,from:day,r:R,skip:[]};if(until)nr.until=until;
+const nr={id:uid++,t:k.t,c:k.c,from:day,r:R,skip:[]};if(until)nr.until=until;EVF.forEach(f=>{if(k[f]!=null)nr[f]=k[f]});
 reps.push(nr);k.rid=nr.id;k.rd=day
 }
 
@@ -73,13 +74,14 @@ $('tod').classList.toggle('off',sel!==iso(now));
 const lead=view.getDay(),cells=Math.ceil((lead+new Date(y,m+1,0).getDate())/7)*7,haveR=reps.length?new Set(tasks.filter(k=>k.rid!=null).map(k=>k.rid+'|'+k.rd)):null;
 for(let n=0;n<cells;n++){
 const date=new Date(y,m,n-lead+1),d=iso(date),out=date.getMonth()!==m;
-const all=tasks.filter(k=>k.d===d&&!isHid(k)),left=all.filter(k=>!k.done).length+(haveR?repDue(d,haveR):0),done=all.length&&!left;
+const day=tasks.filter(k=>k.d===d&&!isHid(k)),all=day.filter(k=>!k.e),evs=day.filter(k=>k.e),left=all.filter(k=>!k.done).length+(haveR?repDue(d,haveR):0),done=all.length&&!left;
 const b=el('button',null,(d===sel?'sel ':'')+(out?'out':''));b.setAttribute('aria-label',d+(done?', all done':''));b.dataset.d=d;if(mvOn&&mvPick===d)b.classList.add('mvt');
 const prevC=calPrev.get(d),mk=el('span',left||'','mk'+(done?' dn':'')+(done&&prevC===false?' mkp':'')+(!done&&typeof prevC==='string'?' mku':''));
 if(done){const cols=cats.filter(c=>all.some(k=>k.c===c.id)).map(c=>c.color);if(!cols.length)cols.push('#64748b');mk.style.setProperty('--c',cols[0]);if(cols.length>1)mk.style.setProperty('--cg','conic-gradient(from 210deg,'+cols.concat(cols[0]).join(',')+')')}
 nxt.set(d,done?mk.style.getPropertyValue('--c'):false);
 if(!done&&typeof prevC==='string'){mk.style.setProperty('--c',prevC);if(!still())mk.animate([{background:prevC,transform:'scale(1.18)'},{background:'rgba(148,163,184,.28)',transform:'scale(1)'}],{duration:420,easing:'cubic-bezier(.3,1.4,.5,1)'})}
 b.append(mk,el('span',date.getDate(),d===iso(now)?'today':''));
+{const ev=evs[0]||(haveR?repDue(d,haveR,true):null);if(ev){const dt=el0('span','evd');dt.style.setProperty('--c',(cats.find(c=>c.id===ev.c)||cats[0]).color);b.append(dt);b.setAttribute('aria-label',b.getAttribute('aria-label')+', has events')}}
 b.onclick=()=>{if(mvOn){mvSelect(d);return}haptic(6);if(sel===d)return;const s=date<view?-1:1;sel=d;if(out){view=new Date(date.getFullYear(),date.getMonth(),1);draw();anim(C,s>0?'fromB':'fromT');anim($('list'),'up');return}
 C.querySelectorAll('button.sel').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');$('tod').classList.toggle('off',sel!==iso(new Date()));list();anim($('list'),'up');if(mvOn&&window.mvRefresh)mvRefresh()};
 C.append(b)}
@@ -118,8 +120,10 @@ return [...set]
 const starSvg=on=>{const v=document.createElementNS(NS,'svg');[['viewBox','0 0 24 24'],['fill',on?'currentColor':'none'],['stroke','currentColor'],['stroke-width','2'],['stroke-linecap','round'],['stroke-linejoin','round'],['aria-hidden','true']].forEach(a=>v.setAttribute(a[0],a[1]));v.style.cssText='width:1em;height:1em;display:block';const q=document.createElementNS(NS,'path');q.setAttribute('d','M12 17.75l-6.172 3.245l1.179 -6.873l-5 -4.867l6.9 -1l3.086 -6.253l3.086 6.253l6.9 1l-5 4.867l1.179 6.873z');v.append(q);return v};
 function taskRow(k,c,sub){
 const r=el('div',null,'task'+(k.done?' done':'')+(sub?' sub':''));r.dataset.c=c.id;r._k=k;
-const x=el('input',null,'ck');x.type='checkbox';x.checked=k.done;x.style.setProperty('--c',c.color);x.setAttribute('aria-label','Done: '+k.t);
-x.onchange=()=>{haptic(k.done?6:12);k.done=x.checked;r.classList.toggle('done',k.done);cal()};
+let x;
+if(k.e){r.classList.add('event');r.classList.remove('done');x=btn(null,()=>timeMenu(x,k),'evt');x.style.setProperty('--c',c.color);x.append(el('span',evLabel(k)));x.title=k.tm?'Event time: '+evLabel(k):'All-day event';x.setAttribute('aria-label',x.title+'. Change time')}
+else{x=el('input',null,'ck');x.type='checkbox';x.checked=k.done;x.style.setProperty('--c',c.color);x.setAttribute('aria-label','Done: '+k.t);
+x.onchange=()=>{haptic(k.done?6:12);k.done=x.checked;r.classList.toggle('done',k.done);cal()}}
 const s=el('span',null,'tbody'),tx=el('span',k.t,'tx');tx.tabIndex=0;tx.setAttribute('role','button');tx.title='Click to rename';
 tx.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();rename(k,s)}if(e.altKey&&(e.key==='ArrowUp'||e.key==='ArrowDown')){e.preventDefault();moveTask(k,e.key==='ArrowUp'?-1:1)}};
 s.onmousedown=e=>{if(e.target.tagName!=='INPUT')e.preventDefault()};
@@ -128,7 +132,9 @@ const rp=repOf(k);
 if(rp){const bd=el0('span','rbadge');bd.append(icon('repeat'));bd.title=repLabel(rp);bd.setAttribute('aria-label','Repeats: '+bd.title);s.append(bd);
 bd.onclick=e=>{e.stopPropagation();repeatMenu(bd,k)};
 if(k._pop){delete k._pop;if(!still())bd.animate([{transform:'scale(0) rotate(-180deg)',opacity:0},{transform:'scale(1.25) rotate(10deg)',opacity:1,offset:.6},{transform:'none',opacity:.6}],{duration:480,easing:'cubic-bezier(.3,1.3,.5,1)'})}}
-const del=ibtn('trash','Delete task',()=>{
+if(k.rm!=null){const bl=el0('span','rbadge bbadge');bl.append(icon('bell'));bl.title='Reminder: '+rmLabel(k);bl.setAttribute('aria-label',bl.title);s.append(bl);bl.onclick=e=>{e.stopPropagation();remindMenu(bl,k)};
+if(k._ring){delete k._ring;if(!still())bl.animate([{transform:'rotate(0)'},{transform:'rotate(-22deg)',offset:.2},{transform:'rotate(18deg)',offset:.4},{transform:'rotate(-12deg)',offset:.6},{transform:'rotate(6deg)',offset:.8},{transform:'none'}],{duration:620,easing:'ease-out'})}}
+const del=ibtn('trash',k.e?'Delete event':'Delete task',()=>{
 haptic(14);const kids=subsOf(k),rq=repOf(k);
 if(rq){ask('Delete repeating task?','\u201c'+k.t+'\u201d repeats '+repLabel(rq).replace(/^E/,'e')+'.','Only this one',()=>{
 [...r.parentNode.children].filter(q=>q._k&&kids.includes(q._k)).forEach(q=>vanish(q,()=>{}));
@@ -146,7 +152,8 @@ if(!still())ic.animate([{transform:'scale(.55) rotate(-30deg)'},{transform:'scal
 if(simple&&stab==='starred'&&!k.s)setTimeout(()=>vanish(r,draw),200);
 save()},'ghost act star'+(k.s?' on':''));
 st.firstChild.replaceWith(starSvg(k.s));
-const rb=ibtn('repeat',rp?'Repeats: '+repLabel(rp):'Repeat',()=>repeatMenu(rb,k),'ghost act rpt'+(rp?' on':''));r.append(rb,st)}
+const rb=ibtn('repeat',rp?'Repeats: '+repLabel(rp):'Repeat',()=>repeatMenu(rb,k),'ghost act rpt'+(rp?' on':''));
+const bb=ibtn(k.rm!=null?'bell-ringing':'bell',k.rm!=null?'Reminder: '+rmLabel(k):'Remind me',()=>remindMenu(bb,k),'ghost act rmd'+(k.rm!=null?' on':''));r.append(bb,rb,st)}
 if(selTasks.has(k))r.classList.add('picked');
 if(cutSet.has(k))r.classList.add('cut');
 r.append(del);return r
@@ -154,7 +161,7 @@ r.append(del);return r
 let listDay=null;
 function list(){
 $('day').textContent=new Date(sel+'T00:00').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
-$('mvb').disabled=!tasks.some(k=>k.d===sel&&!k.done);
+$('mvb').disabled=!tasks.some(k=>k.d===sel&&!k.done&&!k.e);
 spawnReps(sel);
 const L=$('list'),h0=L.offsetHeight,oldK=new Set([...L.children].map(c=>KEYL(c)||c.dataset.k).filter(Boolean)),sameDay=listDay===sel;listDay=sel;
 /* what is about to leave the list is remembered where it stood, so it can fade out instead of blinking away */
@@ -162,8 +169,8 @@ const leaving=sameDay&&!still()&&!sorting&&L.parentElement?(()=>{const pr=L.pare
 const today=tasks.filter(k=>k.d===sel);
 if(simple){
 const head=el('div',null,'chead');
-const i=bubble('add a task...','Add task',v=>{tasks.push({t:v,c:cats[0].id,d:sel,done:false,s:stab==='starred'});flipped(L,KEYL,draw);const made=[...L.querySelectorAll('.task')].pop();if(made)anim(made,'up');const b=L.querySelector('input.add');if(b)b.focus({preventScroll:true})},true);
-head.append(i);L.append(head);
+const i=bubble('add a task...','Add task or event',v=>{const nk=newItem(v,cats[0].id,stab==='starred'?{s:true}:null);flipped(L,KEYL,draw);const made=[...L.querySelectorAll('.task')].find(x=>x._k===nk);if(made)anim(made,'up');const b=L.querySelector('input.add');if(b)b.focus({preventScroll:true})},true);
+head.append(i,kindToggle(i));L.append(head);
 const cof=k=>cats.find(c=>c.id===k.c)||cats[0];
 const shown=stab==='starred'?today.filter(k=>k.s):today.filter(k=>!isSub(k));
 shown.forEach(k=>{L.append(taskRow(k,cof(k)));if(stab!=='starred')subsOf(k).forEach(q=>L.append(taskRow(q,cof(k),true)))});
@@ -171,9 +178,9 @@ if(stab==='starred'&&!shown.length){const m=el('div','Nothing starred on this da
 }else cats.forEach(c=>{
 if(c.h)return;
 const head=el('div',null,'chead');head.dataset.cid=c.id;
-const i=bubble('add a task...','Add '+c.name+' task',v=>{tasks.push({t:v,c:c.id,d:sel,done:false});flipped(L,KEYL,draw);const made=[...L.querySelectorAll('.task')].filter(x=>x.dataset.c===String(c.id)).pop();if(made)anim(made,'up');L.querySelector('input[data-c="'+c.id+'"]').focus({preventScroll:true})},true);
+const i=bubble('add a task...','Add '+c.name+' task or event',v=>{const nk=newItem(v,c.id);flipped(L,KEYL,draw);const made=[...L.querySelectorAll('.task')].find(x=>x._k===nk);if(made)anim(made,'up');L.querySelector('input[data-c="'+c.id+'"]').focus({preventScroll:true})},true);
 i.dataset.c=c.id;
-head.append(el('span',c.name||'Untitled','cat','font-size:13px;font-weight:500;color:'+c.color),i);L.append(head);
+head.append(el('span',c.name||'Untitled','cat','font-size:13px;font-weight:500;color:'+c.color),i,kindToggle(i));L.append(head);
 today.filter(k=>k.c===c.id&&!isSub(k)).forEach(k=>{L.append(taskRow(k,c));subsOf(k).forEach(q=>L.append(taskRow(q,c,true)))})
 });
 if(!simple&&cats.every(c=>c.h)){const m=el('div','All categories are hidden. Show them again from the category editor.',null,'font-size:13px;color:var(--soft);padding:10px 6px');m.dataset.k='msg-hid';L.append(m)}
