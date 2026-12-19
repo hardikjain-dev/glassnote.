@@ -1,0 +1,19 @@
+{
+  "appId": "com.hardikjain.glassnote",
+  "appName": "glassnote",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#f3f4f6"
+  },
+  "plugins": {
+    "FirebaseAuthentication": {
+      "skipNativeAuth": true,
+      "providers": [
+        "google.com"
+      ]
+    },
+    "SystemBars": {
+      "initialViewportFitValueHint": "cover"
+    }
+  }
+}
