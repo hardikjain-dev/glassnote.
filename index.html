@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#f3f4f6">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -21,6 +21,7 @@
 <link href="css/theme.css" rel="stylesheet">
 <link href="css/components.css" rel="stylesheet">
 <link href="css/overrides.css" rel="stylesheet">
+<link href="css/mobile.css" rel="stylesheet">
 </head>
 <body>
 <h1 class="sr-only">glassnote planner with a flat glass logo, settings, calendar, editable task list, and notes with tabs, folders, grid and list views.</h1>
@@ -34,7 +35,7 @@
 <feGaussianBlur in="SourceAlpha" stdDeviation="3" result="bl"/><feOffset in="bl" dy="5" result="o4"/><feFlood flood-color="#14203c" flood-opacity=".16"/><feComposite in2="o4" operator="in"/><feComposite in2="SourceAlpha" operator="out" result="sh"/>
 <feMerge><feMergeNode in="sh"/><feMergeNode in="depth"/><feMergeNode in="body"/><feMergeNode in="rim"/><feMergeNode in="shade"/><feMergeNode in="light"/></feMerge>
 </filter></svg>
-<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:14px">
+<div id="hdr" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:14px">
 <div id="logo" role="img" aria-label="glassnote."></div>
 <div style="display:flex;gap:6px">
 <button id="tT" class="ib ghost on" aria-label="To-do" title="To-do"><i class="ti ti-checkbox"></i></button>
@@ -44,7 +45,7 @@
 </div>
 <div id="set" class="g"><div id="setin">
 <button id="palb" class="ghost"><i class="ti ti-search" aria-hidden="true"></i>Search &amp; commands<span class="kb"><kbd>Ctrl</kbd><kbd>K</kbd></span></button>
-<div style="display:flex;align-items:center;gap:8px;font-weight:500;font-size:1.15em;margin-bottom:10px;color:var(--ink)"><i class="ti ti-settings" aria-hidden="true"></i>Settings</div>
+<div id="sethd" style="display:flex;align-items:center;gap:8px;font-weight:500;font-size:1.15em;margin-bottom:10px;color:var(--ink)"><button id="setx" class="ib ghost" aria-label="Back" title="Back"><i class="ti ti-arrow-left" aria-hidden="true"></i></button><i class="ti ti-settings" aria-hidden="true"></i>Settings</div>
 <hr style="margin-top:0"><div style="font-size:13px;color:var(--soft);margin-bottom:6px">Theme</div>
 <div id="sw" role="radiogroup" aria-label="Theme" data-theme="light"><span id="knob"></span><button class="opt" role="radio" data-v="light"><i class="ti ti-sun" aria-hidden="true"></i> Light</button><button class="opt" role="radio" data-v="dark"><i class="ti ti-moon" aria-hidden="true"></i> Dark</button><button class="opt" role="radio" data-v="system"><i class="ti ti-device-desktop" aria-hidden="true"></i> System</button></div>
 <hr><div style="font-size:13px;color:var(--soft);margin-bottom:6px">Glass</div>
@@ -69,7 +70,7 @@
 <div id="vT" style="display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start">
 <div class="g" id="calBox" style="flex:1 1 260px;overflow:hidden">
 <div style="display:flex;align-items:center;gap:2px;margin-bottom:10px">
-<span id="mon" style="font-weight:500;font-size:14px;flex:1;padding-left:6px;color:var(--ink)"></span><button id="prev" class="ib ghost" aria-label="Previous month"><i class="ti ti-chevron-up"></i></button><button id="next" class="ib ghost" aria-label="Next month"><i class="ti ti-chevron-down"></i></button><button id="tod" class="ghost">Today</button>
+<span id="mon" style="font-weight:500;font-size:14px;flex:1;padding-left:6px;color:var(--ink)"></span><button id="prev" class="ib ghost" aria-label="Previous month"><i class="ti ti-chevron-up"></i></button><button id="next" class="ib ghost" aria-label="Next month"><i class="ti ti-chevron-down"></i></button><button id="tod" class="ghost">Today</button><button id="calx" class="ib ghost" aria-label="Show the whole month" aria-expanded="false" title="Show the whole month"><i class="ti ti-chevron-down" aria-hidden="true"></i></button>
 </div>
 <div id="calwrap"><div id="cal"></div></div>
 </div>
@@ -96,5 +97,6 @@
 <script src="js/page.js"></script>
 <script src="js/palette.js"></script>
 <script src="js/note-to-tasks.js"></script>
+<script src="js/mobile.js"></script>
 </body>
 </html>

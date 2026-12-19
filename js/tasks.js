@@ -82,10 +82,11 @@ nxt.set(d,done?mk.style.getPropertyValue('--c'):false);
 if(!done&&typeof prevC==='string'){mk.style.setProperty('--c',prevC);if(!still())mk.animate([{background:prevC,transform:'scale(1.18)'},{background:'rgba(148,163,184,.28)',transform:'scale(1)'}],{duration:420,easing:'cubic-bezier(.3,1.4,.5,1)'})}
 b.append(mk,el('span',date.getDate(),d===iso(now)?'today':''));
 {const ev=evs[0]||(haveR?repDue(d,haveR,true):null);if(ev){const dt=el0('span','evd');dt.style.setProperty('--c',(cats.find(c=>c.id===ev.c)||cats[0]).color);b.append(dt);b.setAttribute('aria-label',b.getAttribute('aria-label')+', has events')}}
-b.onclick=()=>{if(mvOn){mvSelect(d);return}haptic(6);if(sel===d)return;const s=date<view?-1:1;sel=d;if(out){view=new Date(date.getFullYear(),date.getMonth(),1);draw();anim(C,s>0?'fromB':'fromT');anim($('list'),'up');return}
+b.onclick=()=>{if(mvOn){mvSelect(d);return}haptic('tick');if(sel===d)return;const s=date<view?-1:1;sel=d;if(out){view=new Date(date.getFullYear(),date.getMonth(),1);draw();anim(C,s>0?'fromB':'fromT');anim($('list'),'up');return}
 C.querySelectorAll('button.sel').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');$('tod').classList.toggle('off',sel!==iso(new Date()));list();anim($('list'),'up');if(mvOn&&window.mvRefresh)mvRefresh()};
 C.append(b)}
 calPrev=nxt;
+if(window.calWeek)calWeek(C);
 const h1=W.offsetHeight;
 if(h0&&h1)slide(W,h0,h1,220)
 }
@@ -123,7 +124,7 @@ const r=el('div',null,'task'+(k.done?' done':'')+(sub?' sub':''));r.dataset.c=c.
 let x;
 if(k.e){r.classList.add('event');r.classList.remove('done');x=btn(null,()=>timeMenu(x,k),'evt');x.style.setProperty('--c',c.color);x.append(el('span',evLabel(k)));x.title=k.tm?'Event time: '+evLabel(k):'All-day event';x.setAttribute('aria-label',x.title+'. Change time')}
 else{x=el('input',null,'ck');x.type='checkbox';x.checked=k.done;x.style.setProperty('--c',c.color);x.setAttribute('aria-label','Done: '+k.t);
-x.onchange=()=>{haptic(k.done?6:12);k.done=x.checked;r.classList.toggle('done',k.done);cal()}}
+x.onchange=()=>{haptic(x.checked?'done':'undone');k.done=x.checked;r.classList.toggle('done',k.done);cal()}}
 const s=el('span',null,'tbody'),tx=el('span',k.t,'tx');tx.tabIndex=0;tx.setAttribute('role','button');tx.title='Double-click to rename';
 tx.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();rename(k,s)}if(e.altKey&&(e.key==='ArrowUp'||e.key==='ArrowDown')){e.preventDefault();moveTask(k,e.key==='ArrowUp'?-1:1)}};
 s.onmousedown=e=>{if(e.target.tagName!=='INPUT')e.preventDefault()};
@@ -135,7 +136,7 @@ if(k._pop){delete k._pop;if(!still())bd.animate([{transform:'scale(0) rotate(-18
 if(k.rm!=null){const bl=el0('span','rbadge bbadge');bl.append(icon('bell'));bl.title='Reminder: '+rmLabel(k);bl.setAttribute('aria-label',bl.title);s.append(bl);bl.onclick=e=>{e.stopPropagation();remindMenu(bl,k)};
 if(k._ring){delete k._ring;if(!still())bl.animate([{transform:'rotate(0)'},{transform:'rotate(-22deg)',offset:.2},{transform:'rotate(18deg)',offset:.4},{transform:'rotate(-12deg)',offset:.6},{transform:'rotate(6deg)',offset:.8},{transform:'none'}],{duration:620,easing:'ease-out'})}}
 const del=ibtn('trash',k.e?'Delete event':'Delete task',()=>{
-haptic(14);const kids=subsOf(k),rq=repOf(k);
+haptic('delete');const kids=subsOf(k),rq=repOf(k);
 if(rq){ask('Delete repeating task?','\u201c'+k.t+'\u201d repeats '+repLabel(rq).replace(/^E/,'e')+'.','Only this one',()=>{
 [...r.parentNode.children].filter(q=>q._k&&kids.includes(q._k)).forEach(q=>vanish(q,()=>{}));
 vanish(r,()=>{goneRep([k,...kids]);tasks=tasks.filter(t=>t!==k&&!kids.includes(t));selTasks.delete(k);draw();save()})},
@@ -147,7 +148,7 @@ vanish(r,()=>{goneRep([k,...kids]);tasks=tasks.filter(t=>t!==k&&!kids.includes(t
 r.append(x,s);
 {
 const st=ibtn('star',k.s?'Remove star':'Star task',()=>{
-haptic(8);k.s=!k.s;st.classList.toggle('on',k.s);const ic=st.firstChild;ic.setAttribute('fill',k.s?'currentColor':'none');st.title=k.s?'Remove star':'Star task';st.setAttribute('aria-label',st.title);
+haptic('toggle');k.s=!k.s;st.classList.toggle('on',k.s);const ic=st.firstChild;ic.setAttribute('fill',k.s?'currentColor':'none');st.title=k.s?'Remove star':'Star task';st.setAttribute('aria-label',st.title);
 if(!still())ic.animate([{transform:'scale(.55) rotate(-30deg)'},{transform:'scale(1.3) rotate(10deg)',offset:.55},{transform:'none'}],{duration:360,easing:'ease-out'});
 if(simple&&stab==='starred'&&!k.s)setTimeout(()=>vanish(r,draw),200);
 save()},'ghost act star'+(k.s?' on':''));

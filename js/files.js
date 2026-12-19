@@ -122,7 +122,7 @@ w.style.transition='none';w.style.zIndex='30';w.style.scale='1.06';w.style.willC
 $('pill').style.transition='none';if(!isAct)w.classList.add('lifting');s.raf=requestAnimationFrame(loop);
 const sel=getSelection();if(sel)sel.removeAllRanges();
 try{document.documentElement.setPointerCapture(e.pointerId)}catch(_){}
-if(touch&&navigator.vibrate)navigator.vibrate(8)
+haptic('lift')
 };
 const place=()=>{
 const want=s.left+(s.x-s.x0)+(S.scrollLeft-s.sl),mid=want+w.offsetWidth/2;
@@ -143,7 +143,7 @@ const v=s.x<r.left+z?-(r.left+z-s.x)/z:s.x>r.right-z?(s.x-(r.right-z))/z:0;
 if(v){const before=S.scrollLeft;S.scrollLeft+=v*14;if(S.scrollLeft!==before)place()}
 }
 const a=T.querySelector('.tab.on');
-if(a){const m=new DOMMatrix(getComputedStyle(a).transform);$('pill').style.left=(a.offsetLeft+m.m41).toFixed(1)+'px';$('pill').style.width=a.offsetWidth+'px'}
+if(a){const m=new DOMMatrix(getComputedStyle(a).transform);pillAt(a.offsetLeft+m.m41,a.offsetWidth)}
 if(!s.done||performance.now()<s.end)s.raf=requestAnimationFrame(loop);else{$('pill').style.transition='';pill()}
 };
 const move=ev=>{
@@ -170,4 +170,4 @@ if(touch){document.addEventListener('touchmove',block,{passive:false});s.timer=s
 })
 })();
 function tab(t){$('vT').style.display=t?'flex':'none';$('vN').style.display=t?'none':'block';$('tT').classList.toggle('on',t);$('tN').classList.toggle('on',!t);[...$(t?'vT':'vN').children].forEach(c=>anim(c,'up'));if(!t)pill()}
-$('tT').onclick=()=>{haptic(6);tab(true)};$('tN').onclick=()=>{haptic(6);tab(false)};
+$('tT').onclick=()=>{if(!$('tT').classList.contains('on'))haptic('thwip');tab(true)};$('tN').onclick=()=>{if(!$('tN').classList.contains('on'))haptic('thwip');tab(false)};
