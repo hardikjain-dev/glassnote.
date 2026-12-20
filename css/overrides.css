@@ -552,3 +552,10 @@ html.nosb #gn #setin{padding-right:var(--sp,16px)}
 /* a hidden logo keeps its place and can be clicked anywhere in its box to bring it back */
 #logo svg{pointer-events:bounding-box}
 #logo svg.off g.lt{opacity:0}
+/* tiles: the star sits centered under the folder or note icon, and the count lines up with the star's middle */
+#gn .card>.star{left:11.5px}
+#gn .card .acts2{left:39.5px}
+#gn .card.st small{padding-left:27.5px}
+#gn .card small{translate:0 1px}
+#gn .card:hover small,#gn .card:has(:focus-visible) small{--fd:83.5px}
+#gn #body.selmode .card:hover small{--fd:0px}
