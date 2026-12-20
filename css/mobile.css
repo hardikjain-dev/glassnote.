@@ -90,3 +90,18 @@ html.zm #gn #setin{max-height:none!important}
 #gn #sbar .bar2{padding-left:6px}
 #gn #sbar .bar2 button.ib{width:32px;height:32px}
 }
+
+/* app icon picker (settings) */
+#icons{display:flex;flex-wrap:wrap;gap:8px}
+#gn #icons button.itile{display:flex;flex-direction:column;align-items:center;gap:5px;width:62px;padding:6px 0 5px;border-radius:var(--rm);background:transparent;border-color:transparent;box-shadow:none}
+#gn #icons button.itile.on{background:var(--hov);border-color:var(--edge);box-shadow:0 3px 10px rgba(15,23,42,.1)}
+#icons .ip{position:relative;display:block;width:40px;height:40px;transition:scale .2s}
+#icons .ip img{position:absolute;inset:0;width:100%;height:100%;-webkit-user-drag:none;user-select:none}
+#icons .ip.split img:last-child{clip-path:inset(0 0 0 50%)}
+#gn #icons .itile.on .ip{box-shadow:0 0 0 2px #7d9fe0;border-radius:10px}
+#icons .il{font-size:11.5px;color:var(--soft);line-height:1.1}
+#gn #icons .itile.on .il{color:var(--ink)}
+
+/* edge to edge: the glassnote background runs under the status bar, the camera cutout and the home bar;
+   only the content keeps clear of them (env(safe-area-inset-*), already in #gn's padding) */
+#gn{min-height:100vh;min-height:100lvh}
