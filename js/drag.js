@@ -132,9 +132,21 @@ const g=el0('div','tok'),pl=icon('plus');pl.classList.add('tp');
 g.style.setProperty('--cbg',color);g.append(el0('span','tc'),el0('span','tl',label),pl);
 g.style.width=r.width+'px';g.style.height=r.height+'px';g.style.borderRadius=rad;return g
 };
+/* row -> bubble: the edge on the pointer's side turns into the bubble right away, while the edge on the
+   task panel's side holds on a moment and then snaps after it, so the row stretches out of the panel */
+const morphAxis=(lo,hi,c,half,p,lead,trail)=>{const a=p<lo?lead:p>hi?trail:lead,b=p<lo?trail:p>hi?lead:lead;
+return [lo+(c-half-lo)*a,hi+(c+half-hi)*b]};
+const morph=()=>{const m=st.mo,t=performance.now()-m.t0,o=k=>1-Math.pow(1-Math.max(0,Math.min(1,k)),3);
+const lead=o(t/240),trail=o((t-50)/380),h=m.S/2;
+const [x0,x1]=morphAxis(m.r.left,m.r.right,st.cx,h,m.px,lead,trail),[y0,y1]=morphAxis(m.r.top,m.r.bottom,st.cy,h,m.py,lead,trail);
+const w=x1-x0,hh=y1-y0,g=st.g;
+g.style.width=w+'px';g.style.height=hh+'px';g.style.borderRadius=(m.rad+(Math.min(w,hh)/2-m.rad)*lead)+'px';
+g.style.transform=place0((x0+x1)/2,(y0+y1)/2);
+if(t>=430){g.style.width=g.style.height=m.S+'px';g.style.borderRadius='50%';st.mo=null}};
 const loop=()=>{
 if(!st.g)return;
-{const a=fk(.34);st.cx+=(st.x-st.cx)*a;st.cy+=(st.y-st.cy)*a}st.g.style.transform=place0(st.cx,st.cy);
+{const a=fk(.34);st.cx+=(st.x-st.cx)*a;st.cy+=(st.y-st.cy)*a}
+if(st.mo)morph();else st.g.style.transform=place0(st.cx,st.cy);
 const now=performance.now();
 st.ex.forEach((x,i)=>{
 if(now<x.t0)return;
@@ -155,6 +167,7 @@ q('.tp',toCircle?0:1,toCircle?1:0,toCircle?ms*.6:ms*.4,toCircle?ms*.35:0);
 const n=g.querySelector('.tn');if(n)q('.tn',toCircle?0:1,toCircle?1:0,ms*.6,toCircle?ms*.4:0)
 };
 const enterTok=()=>{
+st.mo=null;
 killStack(true);cancelAnimationFrame(st.wr);el.style.translate='';el.style.rotate='';st.wx=0;
 st.gen++;killSg();clearEx();
 const ks=st.grp||[el._k],r=el.getBoundingClientRect(),rows=st.grp?rowsOf():[],total=st.grp?rows.length:1+st.pre.length;
@@ -176,7 +189,7 @@ x.g.style.transform=place0(x.x,x.y);$('gn').append(x.g)
 st.ex=extra;
 $('gn').append(g);st.g=g;dim('0');
 if(!still()){
-g.animate([{width:r.width+'px',height:r.height+'px',borderRadius:rad},{width:size,height:size,borderRadius:'50%'}],{duration:280,easing:EASE,fill:'forwards'});layers(g,true,260);
+st.mo={t0:performance.now(),r,rad:parseFloat(rad)||0,S:parseFloat(size),px:st.x,py:st.y};layers(g,true,260);
 st.ex.forEach((x,i)=>{const d=40+i*45;x.g.animate([{width:x.r.width+'px',height:x.r.height+'px',borderRadius:x.rad},{width:size,height:size,borderRadius:'50%'}],{duration:300,delay:d,easing:EASE,fill:'forwards'});layers(x.g,true,280,d)})
 }else{
 clearEx();
@@ -185,7 +198,7 @@ st.raf=requestAnimationFrame(loop)
 };
 /* turn the token back into a glass row, gliding to wherever the row currently is */
 const settle=(rectFn,then)=>{
-const g=st.g,exs=st.ex;st.g=null;st.ex=[];cancelAnimationFrame(st.raf);hot(null);flipHold(null);killSg();
+const g=st.g,exs=st.ex;st.g=null;st.mo=null;st.ex=[];cancelAnimationFrame(st.raf);hot(null);flipHold(null);killSg();
 const gen=++st.gen;
 if(!g||still()){if(g)g.remove();exs.forEach(x=>x.g.remove());dim('');then();return}
 st.sg=[g,...exs.map(x=>x.g)];

@@ -89,8 +89,8 @@
 /* drag to reorder */
 .task{cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .cg{margin-left:-6px;margin-right:-6px;padding:0 6px;border-radius:var(--rm)}
-.lifting{z-index:30!important;position:relative;background:var(--lfi,var(--lf))!important;box-shadow:inset 0 1px 1px var(--shine),0 14px 30px rgba(15,23,42,.22)!important}
-#gn.dark .lifting{box-shadow:inset 0 1px 1px var(--shine),0 14px 30px rgba(0,0,0,.45)!important}
+.lifting{z-index:30!important;position:relative;background:var(--lfi,var(--lf))!important;box-shadow:inset 0 0 1.5px var(--shine),0 14px 30px rgba(15,23,42,.22)!important}
+#gn.dark .lifting{box-shadow:inset 0 0 1.5px var(--shine),0 14px 30px rgba(0,0,0,.45)!important}
 #gn button.grip{width:22px;height:22px;font-size:14px;cursor:grab;touch-action:none;opacity:.6;margin:0 -2px 0 -4px}
 #gn button.grip:hover,#gn button.grip:focus-visible{opacity:1}
 html.dragging,html.dragging *{cursor:grabbing!important;user-select:none!important;-webkit-user-select:none!important}
@@ -152,7 +152,7 @@ html.dragging,html.dragging *{cursor:grabbing!important;user-select:none!importa
 /* voice notes: their own kind of note, with a large glass player at the top */
 #gn .vcard{position:relative;margin:0 0 12px;padding:16px 18px 12px;border-radius:var(--r);background:var(--btn);border:.85px solid var(--edge);box-shadow:0 4px 18px rgba(15,23,42,.1)}
 #gn .vcard .vrow{display:flex;align-items:center;gap:16px}
-#gn#gn .vcard button.vbig{width:56px;height:56px;flex:none;border-radius:50%;background:var(--hi);border:.85px solid var(--edge);box-shadow:inset 0 1px 1px var(--shine),0 4px 14px rgba(15,23,42,.14)}
+#gn#gn .vcard button.vbig{width:56px;height:56px;flex:none;border-radius:50%;background:var(--hi);border:.85px solid var(--edge);box-shadow:inset 0 0 1.5px var(--shine),0 4px 14px rgba(15,23,42,.14)}
 #gn#gn .vcard button.vbig .ti{font-size:24px;width:24px;height:24px}
 #gn#gn .vcard.playing button.vbig{background:var(--ink)}
 #gn#gn .vcard.playing button.vbig .ti{color:var(--solid)!important}

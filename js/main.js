@@ -155,7 +155,7 @@ let bg={type:'default'},wall='';
 try{wall=localStorage.getItem(WALL)||''}catch(e){}
 const mixHex=(a,b,k)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.substr(i,2),16)*k+parseInt(b.substr(i,2),16)*(1-k)).toString(16).padStart(2,'0')).join('');
 const softStop=c=>dark?mixHex(c,'#1a1c22',.5):mixHex(c,'#ffffff',.8),gPrev=a=>a.map(softStop);
-const presetDot=p=>dark?(p.dark?mixHex(p.dark[1],p.dark[0],.85):'#27344a'):p.dot;
+const presetDot=p=>dark?(p.dark?mixHex(p.dark[1]||p.dark[0],p.dark[0],.85):'#27344a'):p.dot;
 let lastBgType='';
 function paintBg(){
 const G=$('gn').style;
@@ -281,8 +281,8 @@ const P=$('set'),B=$('sb');if(o)$('setin').scrollTop=0;B.classList.toggle('on',o
 const from=setAnim?getComputedStyle(P).clipPath:null,fromS=setAnim?getComputedStyle(P).scale:null,fromT=setAnim?getComputedStyle(P).transform:null;
 if(setAnim){setAnim.onfinish=null;setAnim.cancel();setAnim=null}
 const IN=$('setin');IN.getAnimations().forEach(a=>a.cancel());
-P.style.display='block';P.style.pointerEvents=o?'':'none';
-const done=()=>{setAnim=null;P.style.clipPath='';if(!setOpen){P.style.display='none';document.documentElement.classList.remove('setpage')}};
+P.style.display='block';P.style.pointerEvents=o?'':'none';P.classList.add('lenshold');
+const done=()=>{setAnim=null;P.style.clipPath='';P.classList.remove('lenshold');if(!setOpen){P.style.display='none';document.documentElement.classList.remove('setpage')}};
 /* phones: settings is its own page that slides in from the right (transform only, so nothing behind it repaints) */
 if(PAGE.matches){
 if(o)document.documentElement.classList.add('setpage');

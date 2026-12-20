@@ -53,14 +53,14 @@
 .ct{display:flex;align-items:center;gap:8px;min-width:0}
 .card .ct .nm{flex:1;min-width:0}
 .seg{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;height:34px;padding:3px;box-sizing:border-box;border-radius:999px;border:.85px solid var(--edge);background:var(--btn)}
-.seg .kn{position:absolute;top:3px;bottom:3px;left:3px;width:calc((100% - 6px) / 2);border-radius:999px;background:var(--hi);box-shadow:inset 0 1px 1px var(--shine),0 1px 5px rgba(15,23,42,.16);will-change:transform;transition:transform .35s cubic-bezier(.35,1.4,.5,1)}
+.seg .kn{position:absolute;top:3px;bottom:3px;left:3px;width:calc((100% - 6px) / 2);border-radius:999px;background:var(--hi);box-shadow:inset 0 0 1.5px var(--shine),0 1px 5px rgba(15,23,42,.16);will-change:transform;transition:transform .35s cubic-bezier(.35,1.4,.5,1)}
 .seg[data-v=b] .kn{transform:translateX(100%)}
 #gn .seg button.opt{position:relative;display:flex;align-items:center;justify-content:center;gap:4px;padding:0;background:transparent;border:0;box-shadow:none;font-size:12.5px;white-space:nowrap;-webkit-tap-highlight-color:transparent}
 #gn .seg button.opt:hover{transform:none;background:transparent}
 #gn #stabs{margin:12px 0 0}
 @media (pointer:coarse){#gn .seg{height:42px}}
 #gn .task .star.on,#gn .task .star.on i{opacity:1;color:#d99a13}
-#gn .tok{position:fixed;left:0;top:0;z-index:60;pointer-events:none;display:grid;place-items:center;overflow:hidden;box-sizing:border-box;border:1.275px solid var(--edge);background:linear-gradient(140deg,rgba(255,255,255,.5),rgba(255,255,255,0) 58%),color-mix(in srgb,var(--c) 92%,transparent);backdrop-filter:blur(10px) saturate(170%);-webkit-backdrop-filter:blur(10px) saturate(170%);box-shadow:inset 0 1px 1px var(--shine),0 12px 28px rgba(15,23,42,.28);will-change:transform,width,height}
+#gn .tok{position:fixed;left:0;top:0;z-index:60;pointer-events:none;display:grid;place-items:center;overflow:hidden;box-sizing:border-box;border:1.275px solid var(--edge);background:linear-gradient(140deg,rgba(255,255,255,.5),rgba(255,255,255,0) 58%),color-mix(in srgb,var(--c) 92%,transparent);backdrop-filter:blur(10px) saturate(170%);-webkit-backdrop-filter:blur(10px) saturate(170%);box-shadow:inset 0 0 1.5px var(--shine),0 12px 28px rgba(15,23,42,.28);will-change:transform,width,height}
 #gn .tok .tl{grid-area:1/1;max-width:100%;box-sizing:border-box;padding:0 14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13.5px;color:var(--ink)}
 #gn .tok .tp{grid-area:1/1;font-size:24px;line-height:1;color:#fff;opacity:0;text-shadow:0 1px 3px rgba(15,23,42,.35)}
 #gn #cal button.drop{background:var(--hi);border-color:var(--dc,#8794a8);box-shadow:0 0 0 2px var(--dc,#8794a8),0 8px 20px rgba(15,23,42,.18);transform:scale(1.12)}
@@ -100,10 +100,13 @@
 #gn .cg.hid .dot,#gn .cg.hid input[type=text]{opacity:.5}
 /* the stacked ghost used when dragging notes and folders */
 #gn .ngh{position:fixed;left:0;top:0;z-index:60;pointer-events:none;will-change:transform}
-#gn .ngc{position:relative;display:flex;align-items:center;gap:8px;box-sizing:border-box;min-width:130px;max-width:230px;height:44px;padding:0 14px;border-radius:14px;border:.85px solid var(--edge);background:var(--lf,var(--hi));backdrop-filter:blur(var(--blur)) saturate(var(--sat));-webkit-backdrop-filter:blur(var(--blur)) saturate(var(--sat));box-shadow:inset 0 1px 1px var(--shine),0 14px 30px rgba(15,23,42,.26);color:var(--ink);font-size:13px;white-space:nowrap}
+#gn .ngc{position:relative;display:flex;align-items:center;gap:8px;box-sizing:border-box;min-width:130px;max-width:230px;height:44px;padding:0 14px;border-radius:14px;border:.85px solid var(--edge);background:var(--lf,var(--hi));backdrop-filter:blur(var(--blur)) saturate(var(--sat));-webkit-backdrop-filter:blur(var(--blur)) saturate(var(--sat));box-shadow:inset 0 0 1.5px var(--shine),0 14px 30px rgba(15,23,42,.26);color:var(--ink);font-size:13px;white-space:nowrap}
 #gn .ngc .ti{font-size:20px;line-height:1;flex:none}
 #gn .ngc .nl{min-width:0;overflow:hidden;text-overflow:ellipsis}
 #gn .ngh.back .ngc>*{opacity:0}
+/* the cards behind only peek out a few pixels, so they skip the live blur (one blurred card per frame instead of three) */
+#gn .ngh.back .ngc{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(246,248,252,.9)}
+#gn.dark .ngh.back .ngc{background:rgba(52,57,69,.92)}
 #gn .ngn{position:absolute;top:-9px;right:-9px;min-width:22px;height:22px;padding:0 6px;box-sizing:border-box;border-radius:11px;background:#7d9fe0;color:#fff;font-size:11.5px;font-weight:600;line-height:22px;text-align:center;box-shadow:0 2px 8px rgba(40,70,140,.4)}
 
 #gn .stkg{position:absolute;left:0;top:0;z-index:29;pointer-events:none;border-radius:var(--rm);background:color-mix(in srgb,var(--lfi,var(--lf)) 55%,transparent);border:.85px solid var(--edge);box-shadow:0 6px 14px rgba(15,23,42,.16);will-change:transform}
@@ -222,7 +225,7 @@
 #bgs{flex-wrap:nowrap;gap:4px}
 #bgs>*{flex:none}
 #gn .gedit{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-top:10px;padding:10px 12px;border-radius:var(--r);background:var(--btn);border:.85px solid var(--edge)}
-#gn .gedit .gs{position:relative;width:24px;height:24px;border-radius:50%;border:1.275px solid var(--edge);cursor:pointer;flex:none;box-shadow:inset 0 1px 1px var(--shine)}
+#gn .gedit .gs{position:relative;width:24px;height:24px;border-radius:50%;border:1.275px solid var(--edge);cursor:pointer;flex:none;box-shadow:inset 0 0 1.5px var(--shine)}
 #gn .gedit .gs input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 #gn .gedit .gp{display:flex;gap:4px;margin-left:auto}
 #gn .gedit .gp button.dot{width:20px;height:20px}
@@ -550,7 +553,8 @@ html.nosb #gn #setin{padding-right:var(--sp,16px)}
 #gn:has(>.gate.leaving)>:not(.gate):not(svg){transition:filter .3s cubic-bezier(.45,0,.4,1)}
 #gn:has(>.gate:not(.leaving))>:not(.gate):not(svg){filter:blur(max(6px,calc(var(--blur,14px)*.35)))}
 /* while a panel or dialog is being scrolled, glass keeps its blur but drops the edge refraction (it comes back as soon as scrolling stops) */
-#gn.lensoff [style*="url(#lens"]{backdrop-filter:blur(var(--bl,var(--blur))) saturate(var(--sat))!important;-webkit-backdrop-filter:blur(var(--bl,var(--blur))) saturate(var(--sat))!important}
+/* the same while anything is dragged or settings is springing open/closed: moving glass makes the browser redo the refraction every frame */
+#gn.lensoff [style*="url(#lens"],html.dragging #gn [style*="url(#lens"],#gn [style*="url(#lens"].lenshold{backdrop-filter:blur(var(--bl,var(--blur))) saturate(var(--sat))!important;-webkit-backdrop-filter:blur(var(--bl,var(--blur))) saturate(var(--sat))!important}
 /* a hidden logo keeps its place and can be clicked anywhere in its box to bring it back */
 #logo svg{pointer-events:bounding-box}
 #logo svg.off g.lt{opacity:0}
