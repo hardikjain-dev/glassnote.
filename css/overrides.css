@@ -467,6 +467,11 @@ html.nosb #gn #setin{padding-right:var(--sp,16px)}
 #gn .selbar button{width:28px;height:28px}
 #gn .selbar .cnt{margin-left:6px}
 #gn .selbar select{margin-right:6px}
+/* Move to: a glass pill that opens a glassnote dropdown; the chevron turns while it is open */
+#gn#gn .selbar button.mvto{width:auto;height:26px;padding:0 8px 0 11px;margin-right:6px;gap:3px;font-size:12px;border-radius:999px;display:inline-flex;align-items:center;white-space:nowrap}
+#gn#gn .selbar button.mvto .ti{font-size:13px;transition:transform .26s cubic-bezier(.25,.8,.35,1)}
+#gn#gn .selbar button.mvto.open .ti{transform:rotate(180deg)}
+#gn .mvmenu{max-height:min(320px,60vh);overflow-y:auto}
 /* settings controls share heights: size buttons match Reset (30px), both switches are 28px, backup buttons 30px, the upload button sits with the 22px swatches */
 #gn #zm,#gn #zp{width:30px;height:30px;font-size:15px}
 #gn #vw .opt{height:28px}
