@@ -412,21 +412,14 @@ html.nosb #gn #setin{padding-right:var(--sp,16px)}
 /* cursor glow: --x/--y don't inherit (so moving the mouse never restyles a panel's contents), and only
    the glow layer asks for them explicitly */
 #gn .g::after{--x:inherit;--y:inherit}
-#logo svg{cursor:pointer}
+#logo svg{cursor:default}
 #gn .bgrp button.lbl{width:auto;height:28px;padding:0 11px;display:inline-flex;align-items:center;gap:5px;font-size:12.5px;white-space:nowrap}
 /* What's new and Keyboard shortcuts sit at the top of settings, under Search */
 #gn #setin>.wnrow{margin:0 0 12px}
 /* the header's Search button is for phones; computers have Ctrl+K and the Search button in settings */
-/* search lives in the header: a search pill on computers, an icon on phones (it used to sit at the top of settings) */
+/* search lives in the header as an icon (it used to sit at the top of settings) */
 #gn #palb{display:none!important}
-#gn #srb .srl,#gn #srb .kb{display:none}
-@media (min-width:601px){
-#gn #srb{width:auto;min-width:0;border-radius:999px;padding:0 8px 0 12px;gap:8px;justify-content:flex-start;margin-right:4px;background:var(--btn)!important;border:.85px solid var(--edge)!important;box-shadow:0 1px 4px rgba(15,23,42,.06)!important;font-size:16px}
-#gn #srb:hover{background:var(--hi)!important}
-#gn #srb .srl{display:inline;width:110px;text-align:left;font-size:13px;color:var(--soft)!important}
-#gn #srb .kb{display:inline-flex;gap:3px}
-#gn #srb .kb kbd{color:var(--soft)!important}
-}
+
 /* the closed add bubble draws its "+" as an image the size of a typed "+" (Inter: .48em wide, .07em strokes) instead of the glyph, which sits low in its line box */
 #gn input.add:not(.open):placeholder-shown::placeholder{color:transparent}
 #gn input.add:not(.open):placeholder-shown{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M24 0v48M0 24h48' stroke='%235b6472' stroke-width='7'/%3E%3C/svg%3E");background-size:.48em .48em;background-position:center;background-repeat:no-repeat}
