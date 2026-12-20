@@ -3,7 +3,7 @@
 // with the cached copy used when offline. Fonts, icons and the Firebase SDK
 // (versioned URLs that never change): served from cache. Sign-in and sync requests
 // (Firebase, Google APIs) are never touched.
-const CACHE = 'glassnote-v5';
+const CACHE = 'glassnote-v6';
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest',
   'css/base.css', 'css/theme.css', 'css/components.css', 'css/overrides.css', 'css/mobile.css',

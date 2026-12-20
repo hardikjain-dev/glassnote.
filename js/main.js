@@ -631,7 +631,7 @@ location.reload()
 }
 
 /* this device's own settings (size, scroll bars, app icon, filters, note toolbar, reminder state): a reset clears them too */
-const PREFS=[ZKEY,'glassnote-mode','glassnote-logo','glassnote-nosb','glassnote-icon','glassnote-filter','glassnote-fmt','glassnote-rung','glassnote-snooze'];
+const PREFS=[ZKEY,'glassnote-kind','glassnote-mode','glassnote-logo','glassnote-nosb','glassnote-icon','glassnote-filter','glassnote-fmt','glassnote-rung','glassnote-snooze'];
 function wipeDevice(keys){wiping=true;keys.forEach(store.del);Promise.race([mediaWipe(),new Promise(r=>setTimeout(r,800))]).finally(()=>location.reload())}
 function confirmGate(kind){
 const del=kind==='delete',signed=!!user;
@@ -1222,7 +1222,7 @@ document.documentElement.classList.add('dragging');
 const n=els.length,isF=w._it.t==='f',label=w.querySelector('.nm').textContent,layers=Math.min(n,3);
 for(let i=layers-1;i>=0;i--){
 const h=el0('div','ngh'+(i?' back':'')),c=el0('div','ngc');
-c.append(icon(isF?'folder':'file-text'),el0('span','nl',label));h.append(c);
+c.append(icon(isF?'folder':w.classList.contains('vtile')?'microphone':'file-text'),el0('span','nl',label));h.append(c);
 if(!i&&n>1){const b=el0('span','ngn',n);h.append(b);if(!still())b.animate([{transform:'scale(.3)',opacity:0},{transform:'scale(1.25)',opacity:1,offset:.6},{transform:'scale(1)',opacity:1}],{duration:320,delay:60,easing:'ease-out',fill:'backwards'})}
 h.style.transform=tf(st.x,st.y,0,1);$('gn').append(h);
 st.L[i]={e:h,x:st.x,y:st.y,ox:i*7,oy:i*7,k:[.55,.36,.26][i],rot:[0,3.5,-3][i],s:1};

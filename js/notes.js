@@ -49,7 +49,8 @@ if(x.nodeType===3){to.append(x.textContent);return}
 if(x.nodeType!==1||/^(SCRIPT|STYLE|TEMPLATE|IFRAME|OBJECT|TITLE)$/i.test(x.tagName))return;
 let tag=x.tagName.toUpperCase();
 /* pictures and voice notes keep only their reference (see media.js) */
-if(tag==='IMG'){if(MID.test(x.getAttribute('data-m')||'')){const e=document.createElement('img');e.setAttribute('data-m',x.getAttribute('data-m'));to.append(e)}return}
+if(tag==='IMG'){if(MID.test(x.getAttribute('data-m')||'')){const e=document.createElement('img');e.setAttribute('data-m',x.getAttribute('data-m'));
+const sz=Math.round(+x.getAttribute('data-s'));if(sz>=12&&sz<100)e.setAttribute('data-s',String(sz));const al=x.getAttribute('data-a');if(al==='c'||al==='r')e.setAttribute('data-a',al);to.append(e)}return}
 if(tag==='DIV'&&x.classList.contains('vn')){const m=x.getAttribute('data-m')||'';if(MID.test(m)){const e=document.createElement('div');e.className='vn';e.setAttribute('data-m',m);
 const d=parseFloat(x.getAttribute('data-d'));if(d>0)e.setAttribute('data-d',String(Math.round(d*10)/10));
 const w=x.getAttribute('data-w')||'';if(/^[0-9a-z]{1,64}$/.test(w))e.setAttribute('data-w',w);to.append(e)}return}if(/^H[1-6]$/.test(tag))tag='H2';
@@ -97,7 +98,7 @@ const at=k=>{const w=document.createTreeWalker(ed,NodeFilter.SHOW_TEXT);let c=0,
 const setSel=x=>{if(!x)return;const [a,ao]=at(x[0]),[f,fo]=at(x[1]);getSelection().setBaseAndExtent(a,ao,f,fo)};
 U.last=snap();
 const pushU=()=>{U.u.push(U.last);let tot=0;for(let i=U.u.length-1;i>=0;i--){tot+=(U.u[i]&&U.u[i].h?U.u[i].h.length:0);if(tot>3e6){U.u.splice(0,i+1);break}}if(U.u.length>200)U.u.shift();U.r.length=0};
-const load=x=>{if(recNow&&ed.contains(recNow.v))recNow.finish(false);vnStop();ed.innerHTML=x.h;mediaShow(ed);setSel(x.s);U.grp=null;n.body=mediaStore(ed);n.m=Date.now();empty();U.last=snap();grow();syncTools()};
+const load=x=>{if(ed._imgClose)ed._imgClose();if(recNow&&ed.contains(recNow.v))recNow.finish(false);vnStop();ed.innerHTML=x.h;mediaShow(ed);setSel(x.s);U.grp=null;n.body=mediaStore(ed);n.m=Date.now();empty();U.last=snap();grow();syncTools()};
 const undo=()=>{const c=snap();let x;while((x=U.u.pop())&&x.h===c.h);if(!x)return;U.r.push(c);load(x)};
 const redo=()=>{const c=snap();let x;while((x=U.r.pop())&&x.h===c.h);if(!x)return;U.u.push(c);load(x)};
 const kind=t=>/^insert(Text|CompositionText)$/.test(t)?'ins':/^delete(Content|Word|Soft|Hard)(Backward|Forward)$/.test(t)?'del':null;
@@ -261,8 +262,7 @@ const imgs=[...(e.dataTransfer&&e.dataTransfer.files||[])].filter(f=>/^image\//.
 let r=null;if(document.caretRangeFromPoint)r=document.caretRangeFromPoint(e.clientX,e.clientY);else if(document.caretPositionFromPoint){const p=document.caretPositionFromPoint(e.clientX,e.clientY);if(p){r=document.createRange();r.setStart(p.offsetNode,p.offset)}}
 keep=r&&ed.contains(r.startContainer)?r:null;addImages(imgs)};
 ed.ondragover=e=>{if(e.dataTransfer&&[...e.dataTransfer.types].includes('Files'))e.preventDefault()};
-/* clicking a picture selects it, so Backspace or Delete removes it */
-ed.addEventListener('click',e=>{const img=e.target.closest('img');if(!img||!ed.contains(img))return;const r=document.createRange();r.selectNode(img);const q=getSelection();q.removeAllRanges();q.addRange(r)});
+imgEdit(ed);
 empty();
 return [tools,ed]
 }

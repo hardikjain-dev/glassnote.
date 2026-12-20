@@ -26,18 +26,23 @@ const kids=id=>folders.filter(f=>parentOf(f)===id);
 const pathOf=f=>{const out=[];for(let x=f,n=0;x&&n<40;n++){out.unshift(x.name||'Untitled');x=folders.find(o=>o.id===parentOf(x))}return out.join(' / ')};
 function items(){
 const folder=folders.find(f=>f.id===cur),G=el('div',null,grid?'tiles':null);
-(starView?folders.filter(f=>f.s):kids(cur)).forEach(f=>{const nn=notes.filter(n=>n.f===f.id).length,nf=kids(f.id).length,t=nf?nf+nn:nn,s=t+(nf?(t===1?' item':' items'):(t===1?' note':' notes'));const w=item('folder',f.name||'Untitled',s,s,()=>go(f.id),null,f);w._it={t:'f',id:f.id};if(selItems.has('f'+f.id))w.classList.add('picked');G.append(w)});
-notes.filter(n=>starView?n.s:n.f===cur).forEach(n=>{const w=item('file-text',n.title||'Untitled',preview(n)||'Empty note',day(n.m),()=>openNote(n.id),n,n);w._it={t:'n',id:n.id};if(selItems.has('n'+n.id))w.classList.add('picked');G.append(w)});
-if(!G.children.length){const m=el('div',starView?'Nothing starred yet. Use the star on any note or folder.':'This folder is empty. Add a note to start.',null,'font-size:13px;color:var(--soft);grid-column:1/-1;width:100%');G.append(m);if(!still())m.animate([{opacity:0,transform:'translateY(-4px)'},{opacity:1,transform:'none'}],{duration:260,delay:60,easing:'cubic-bezier(.25,.8,.35,1)',fill:'backwards'})}
+const flat=kindView!=='all';
+(flat?[]:starView?folders.filter(f=>f.s):kids(cur)).forEach(f=>{const nn=notes.filter(n=>n.f===f.id).length,nf=kids(f.id).length,t=nf?nf+nn:nn,s=t+(nf?(t===1?' item':' items'):(t===1?' note':' notes'));const w=item('folder',f.name||'Untitled',s,s,()=>go(f.id),null,f);w._it={t:'f',id:f.id};if(selItems.has('f'+f.id))w.classList.add('picked');G.append(w)});
+notes.filter(n=>flat?(kindView==='v')===isVoice(n)&&(!starView||n.s):starView?n.s:n.f===cur).forEach(n=>{const w=item(isVoice(n)?'microphone':'file-text',n.title||(isVoice(n)?'Voice note':'Untitled'),noteSub(n),day(n.m),()=>openNote(n.id),n,n);if(isVoice(n))w.classList.add('vtile');w._it={t:'n',id:n.id};if(selItems.has('n'+n.id))w.classList.add('picked');G.append(w)});
+if(!G.children.length){const m=el('div',kindView==='v'?(starView?'No starred voice notes.':'No voice notes yet. Use the microphone to record one.'):kindView==='n'?(starView?'No starred notes.':'No written notes yet.'):starView?'Nothing starred yet. Use the star on any note or folder.':'This folder is empty. Add a note to start.',null,'font-size:13px;color:var(--soft);grid-column:1/-1;width:100%');G.append(m);if(!still())m.animate([{opacity:0,transform:'translateY(-4px)'},{opacity:1,transform:'none'}],{duration:260,delay:60,easing:'cubic-bezier(.25,.8,.35,1)',fill:'backwards'})}
 return G
 }
+/* the line under a note's name in My files */
+const noteSub=n=>{const p=preview(n);if(!isVoice(n))return p||'Empty note';const d=n.a&&n.a.d?vnTime(n.a.d):'Not recorded yet';return p?d+' \u00b7 '+p:d};
+let kindView='all';try{const k=localStorage.getItem('glassnote-kind');if(k==='n'||k==='v')kindView=k}catch(_){}
+function kindSwap(k){kindView=k;try{k==='all'?localStorage.removeItem('glassnote-kind'):localStorage.setItem('glassnote-kind',k)}catch(_){}selItems.clear();nBarOn=false;bodySwap(files);if(!still())[...$('body').querySelectorAll('.card,.row')].slice(0,14).forEach((x,i)=>x.animate([{opacity:0,transform:'translateY(10px) scale(.97)'},{opacity:1,transform:'none'}],{duration:340,delay:i*30,easing:spring,fill:'backwards'}))}
 function files(){
 const T=$('tabs'),B=$('body'),firstT=new Map();[...T.children].forEach(x=>{if(x.dataset.k&&x.offsetWidth)firstT.set(x.dataset.k,x.getBoundingClientRect().left)});T.textContent='';B.textContent='';
 const labels={};
 const home=el('div',null,'tab'+(active===null?' on':'')),h=btn(null,()=>go(null));h.dataset.drop='';h.append(icon('home'),' My files');home.append(h);home.dataset.k='home';T.append(home);
 open.forEach(id=>{
 const n=notes.find(x=>x.id===id),w=el('div',null,'tab'+(active===id?' on':''));w.dataset.k=String(id);
-const t=btn(null,()=>openNote(id)),name=el('span',n.title||'Untitled');t.append(icon('file-text'),' ',name);labels[id]=name;
+const t=btn(null,()=>openNote(id)),name=el('span',n.title||(isVoice(n)?'Voice note':'Untitled'));t.append(icon(isVoice(n)?'microphone':'file-text'),' ',name);labels[id]=name;
 const x=btn('×',()=>fadeOut(w,()=>{const was=active===id;open=open.filter(o=>o!==id);if(was)active=null;if(was){bodySwap(files);anim($('body'),'up')}else files()}),'x');x.setAttribute('aria-label','Close tab');
 w.append(t,x);T.append(w)});
 /* My files always takes you to the top level; the tab strip's + always opens a new note */
@@ -59,7 +64,7 @@ const fa=el('span',null,'bgrp');fa.setAttribute('role','group');fa.setAttribute(
 bar.append(bk,name,fa)
 }
 const cg=el('span',null,'bgrp');cg.setAttribute('role','group');cg.setAttribute('aria-label','Create');
-{const nn=ibtn('file-plus','New note',newNote,'ghost'),nf=ibtn('folder-plus','New folder',()=>{const f={id:uid++,name:'New folder',p:cur};folders.push(f);go(f.id)},'ghost');cg.append(nn,nf)}
+{const nn=ibtn('file-plus','New note',newNote,'ghost'),nv=ibtn('microphone','New voice note',newVoice,'ghost'),nf=ibtn('folder-plus','New folder',()=>{const f={id:uid++,name:'New folder',p:cur};folders.push(f);go(f.id)},'ghost');cg.append(nn,nv,nf)}
 bar.append(cg);
 let G=items();
 const setView=g=>{
@@ -76,17 +81,23 @@ const h1=B.offsetHeight;if(h0&&h1&&Math.abs(h0-h1)>1){const a=slide(B,h0,h1,300)
 };
 const gb=ibtn('layout-grid','Grid view',()=>setView(true),grid?'ghost on':'ghost'),lb=ibtn('list','List view',()=>setView(false),grid?'ghost':'ghost on');
 const sv=ibtn('star','Show only starred',()=>starSwap(),'ghost star'+(starView?' on':''));sv.firstChild.replaceWith(starSvg(starView));
-bar.append(el('span',null,null,'flex:1'),sv,gb,lb);
+/* which kind of note to show: everything, written notes only, or voice notes only (the last two list every folder at once) */
+const ks=el('div',null,'seg kseg');ks.setAttribute('role','radiogroup');ks.setAttribute('aria-label','Show');ks.dataset.v={all:'a',n:'b',v:'c'}[kindView];ks.append(el('span',null,'kn'));
+[['all','a','files','All notes and folders'],['n','b','file-text','Written notes'],['v','c','microphone','Voice notes']].forEach(([k,v,ic,lab])=>{const o=btn(null,()=>{if(kindView===k)return;haptic('toggle');ks.dataset.v=v;ks.querySelectorAll('.opt').forEach(x=>x.setAttribute('aria-checked',String(x===o)));setTimeout(()=>kindSwap(k),still()?0:140)},'opt');o.setAttribute('role','radio');o.dataset.v=v;o.setAttribute('aria-checked',String(kindView===k));o.title=lab;o.setAttribute('aria-label',lab);o.append(icon(ic));if(PAGE.matches)o.append(' '+{all:'All',n:'Notes',v:'Voice'}[k]);ks.append(o)});
+/* phones: the switch gets its own full-width row under the buttons, with words */
+if(PAGE.matches){ks.classList.add('kfull');bar.append(el('span',null,null,'flex:1'),sv,gb,lb,ks)}else bar.append(el('span',null,null,'flex:1'),ks,sv,gb,lb);
 nsb=buildNSel();B.append(bar,nsb,G);
 return}
 const n=notes.find(x=>x.id===active);
-const title=el('input',null,null,'flex:1;min-width:0;width:100%;height:38px;padding:0 16px;font-size:16px');title.type='text';title.value=n.title;title.placeholder='Untitled note';title.setAttribute('aria-label','Note title');
+const voice=isVoice(n);
+const title=el('input',null,null,'flex:1;min-width:0;width:100%;height:38px;padding:0 16px;font-size:16px');title.type='text';title.value=n.title;title.placeholder=voice?'Untitled voice note':'Untitled note';title.setAttribute('aria-label','Note title');
 title.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();text.focus()}};
-title.oninput=()=>{n.title=title.value;n.m=Date.now();labels[n.id].textContent=n.title||'Untitled';pill()};
+title.oninput=()=>{n.title=title.value;n.m=Date.now();labels[n.id].textContent=n.title||(voice?'Voice note':'Untitled');pill()};
 const [tools,text]=editorFor(n);
 const tw=el('div',null,'tw');tw.append(tools);
 const th=el('div',null,'ntitle'),hide=ibtn('chevron-up','Hide or show formatting',()=>fmt(!fmtHide,true),'ghost fmtbtn');th.append(title,hide);
 /* phones: picture and voice note sit beside the title, so they're one tap away even with formatting folded */
+if(voice&&tools._media){tools._media[1].remove();tools._media.pop()}
 if(PAGE.matches&&tools._media){const sp=tools._media[0].previousSibling;if(sp&&sp.classList.contains('sep'))sp.remove();tools._media.forEach(b=>{b.classList.add('nmedia');th.insertBefore(b,hide)})}
 /* the formatting row folds away; the choice is remembered for every note */
 const fmt=(v,go)=>{
@@ -101,7 +112,7 @@ const a=tw.animate([{height:(v?h:0)+'px',opacity:v?1:0},{height:(v?0:h)+'px',opa
 a.onfinish=()=>{done();a.cancel()}
 };
 fmt(fmtHide,false);
-{const box=el0('div','richbox');box.append(text);B.append(th,tw,box)}if(text._grow)text._grow()
+{const box=el0('div','richbox');box.append(text);if(voice){text.classList.add('vtext');B.append(th,voiceCard(n,()=>{save();prevMemo.delete(n)}),tw,box)}else B.append(th,tw,box)}if(text._grow)text._grow()
 }
 
 /* drag an open tab sideways to reorder it ("My files" always stays first) */
