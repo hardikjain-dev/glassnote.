@@ -113,3 +113,11 @@ q();return q
 }
 const setShade=shade($('setin'));
 $('sb').addEventListener('click',()=>setTimeout(()=>{$('setin').scrollTop=0;setShade()},0));
+/* ---- an open note's text fades out where it runs past the top or bottom of the window, like settings does ---- */
+{let raf=0,on=null;
+const upd=()=>{raf=0;const ed=document.querySelector('#body .rich');if(on&&on!==ed){on.classList.remove('vshade');on=null}if(!ed)return;
+const z=typeof Z==='number'&&Z>0?Z:1,r=ed.getBoundingClientRect(),u=r.top<0?Math.min(1,-r.top/60):0,d=r.bottom>innerHeight?Math.min(1,(r.bottom-innerHeight)/60):0;
+if(!u&&!d){if(on){on.classList.remove('vshade');on=null}return}
+on=ed;ed.classList.add('vshade');ed.style.setProperty('--vt',(Math.max(0,-r.top)/z).toFixed(1)+'px');ed.style.setProperty('--vb',((innerHeight-r.top)/z).toFixed(1)+'px');ed.style.setProperty('--vu',u.toFixed(3));ed.style.setProperty('--vd',d.toFixed(3))};
+const q=()=>{if(!raf)raf=requestAnimationFrame(upd)};
+addEventListener('scroll',q,{passive:true});addEventListener('resize',q);new ResizeObserver(q).observe($('body'));document.addEventListener('input',q,true);q()}

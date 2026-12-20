@@ -351,7 +351,7 @@ order.push(k)
 });
 tasks=tasks.filter(k=>!order.includes(k)).concat(order);
 if(!simple)order.forEach(k=>{const rp=repOf(k);if(rp&&rp.c!==k.c&&k.p==null){const was=rp.c;rp.c=k.c;tasks.forEach(t=>{if(t!==k&&t.rid===rp.id&&t.rd>k.rd&&!t.done&&t.c===was&&t.p==null)t.c=k.c})}});
-fixSubs();draw();save();
+fixSubs();draw();keepHover();save();
 /* the subtasks unfold back out from under their parent */
 if(par&&!still()){const ks=subsOf(par);[...$('list').children].filter(r=>ks.includes(r._k)).forEach((r,i)=>{const h=r.offsetHeight;r.style.overflow='hidden';const a=r.animate([{height:'0px',minHeight:'0px',opacity:0,transform:'translateY(-8px) scale(.97)'},{height:h+'px',minHeight:h+'px',opacity:1,transform:'none'}],{duration:280,delay:i*35,easing:'cubic-bezier(.25,.8,.35,1)',fill:'backwards'});a.onfinish=a.oncancel=()=>{r.style.overflow=''}})}
 }

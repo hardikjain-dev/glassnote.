@@ -15,10 +15,10 @@ obj.s=!obj.s;sb.classList.toggle('on',obj.s);w.classList.toggle('st',obj.s);cons
 if(!still())ic.animate([{transform:'scale(.55) rotate(-30deg)'},{transform:'scale(1.3) rotate(10deg)',offset:.55},{transform:'none'}],{duration:360,easing:'ease-out'});
 save();if(starView&&!obj.s)setTimeout(()=>flip2(files),300)},'ghost act star nstar'+(obj.s?' on':''));
 sb.firstChild.replaceWith(starSvg(!!obj.s));
-ac.append(pb,sb);
+ac.append(pb);
 if(note)ac.append(ibtn('trash','Delete note',()=>ask('Delete "'+(note.title||'Untitled')+'"?','This note will be deleted. You can still undo it right afterwards.','Delete',()=>fadeOut(w,()=>remove(note))),'act'));
 else ac.append(ibtn('trash','Delete folder (its notes and folders move up one level)',()=>ask('Delete "'+(obj.name||'Untitled')+'"?','The notes and folders inside it move up one level.','Delete',()=>fadeOut(w,()=>{deleteFolder(obj);flip2(files)})),'act'));
-w.append(ac)}
+if(grid)w.append(ac,sb);else{ac.append(sb);w.append(ac)}}
 return w
 }
 const parentOf=f=>f.p==null?null:f.p;

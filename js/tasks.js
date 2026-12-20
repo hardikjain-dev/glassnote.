@@ -110,6 +110,8 @@ const close=save=>{if(closed)return;closed=true;const v=inp.value.trim();if(save
 inp.onkeydown=ev=>{if(ev.key==='Enter')close(true);if(ev.key==='Escape')close(false)};
 inp.onblur=()=>close(true);
 body.replaceChild(inp,text);inp.focus({preventScroll:true});
+/* the name pill sits as far from the row's right edge as from its top and bottom */
+{const row=body.closest('.task');if(row)row.style.setProperty('--rp',Math.max(0,(row.clientHeight-inp.offsetHeight)/2).toFixed(1)+'px')}
 const pos=at===null?inp.value.length:at;inp.setSelectionRange(pos,pos)
 }
 const byId=i=>i==null?null:tasks.find(t=>t.i===i);
@@ -164,14 +166,14 @@ save()},'ghost act star'+(k.s?' on':''));
 st.firstChild.replaceWith(starSvg(k.s));
 const rb=ibtn('repeat',rp?'Repeats: '+repLabel(rp):'Repeat',()=>repeatMenu(rb,k),'ghost act rpt'+(rp?' on':''));
 const bb=ibtn(k.rm!=null?'bell-ringing':'bell',k.rm!=null?'Reminder: '+rmLabel(k):'Remind me',()=>remindMenu(bb,k),'ghost act rmd'+(k.rm!=null?' on':''));const kb=ibtn(k.e?'checkbox':'calendar-event',k.e?'Turn into a task':'Turn into an event',()=>{haptic('toggle');setKind([k],!k.e);flipped($('list'),KEYL,draw);save()},'ghost act kind');
-ta.append(kb,bb,rb,st)}
+ta.append(kb,bb,rb,del,st)}
 if(selTasks.has(k))r.classList.add('picked');
 if(cutSet.has(k))r.classList.add('cut');
 /* phones: a visible way in to the task's actions (a tap on the row does the same) */
 const mo=ibtn('dots-vertical','Actions for '+k.t,()=>toggleSel(r),'ghost more');
-ta.append(del);r.append(ta,mo);
+r.append(ta,mo);
 /* the buttons float over the end of the text; the text fades out under them only while they show */
-const aw=()=>{const q=ta.getBoundingClientRect();if(q.width)s.style.setProperty('--aw',Math.max(0,s.getBoundingClientRect().right-q.left+6).toFixed(1)+'px')};r.addEventListener('pointerenter',aw);r.addEventListener('focusin',aw);return r
+const aw=()=>{const q=ta.getBoundingClientRect();if(q.width)s.style.setProperty('--aw',Math.max(0,s.getBoundingClientRect().right-q.left+12).toFixed(1)+'px')};r.addEventListener('pointerenter',aw);r.addEventListener('focusin',aw);return r
 }
 let listDay=null;
 function list(){
@@ -282,3 +284,8 @@ glideOn();let fin=false;a.onfinish=a.oncancel=()=>{if(fin)return;fin=true;try{th
 }
 /* the category editor folds away after a press anywhere outside it (menus and dialogs it opened don't count) */
 document.addEventListener('pointerdown',e=>{if(!editing||sorting)return;const t=e.target;if(!t.closest||t.closest('#ed,#edc,.cmenu,.cfm,.gate,#set,#sb'))return;$('edc').click()},true);
+/* a redrawn list loses :hover until the pointer moves again, so the row under a dropped task keeps its hover look meanwhile */
+let lastPt=null;document.addEventListener('pointermove',e=>{lastPt=[e.clientX,e.clientY]},{passive:true,capture:true});
+function keepHover(){if(!lastPt)return;const t=document.elementFromPoint(lastPt[0],lastPt[1]),r=t&&t.closest?t.closest('#list .task'):null;if(!r||r.matches(':hover'))return;
+r.classList.add('hov');const off=()=>{r.classList.remove('hov');document.removeEventListener('pointermove',chk,true)},chk=e=>{if(r.matches(':hover')||!r.isConnected)off()};r.addEventListener('pointerleave',off,{once:true});document.addEventListener('pointermove',chk,true);
+const q=r.querySelector('.tacts'),s=r.querySelector('.tbody');if(q&&s){const a=q.getBoundingClientRect();if(a.width)s.style.setProperty('--aw',Math.max(0,s.getBoundingClientRect().right-a.left+12).toFixed(1)+'px')}}
