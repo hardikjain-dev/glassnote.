@@ -10,7 +10,7 @@ dark:{label:'Dark',img:'icon-dark-192.png',apple:'icon-dark-180.png',manifest:'m
 /* choices that pick a look for you: [id, label] */
 const ICON_AUTO=[['auto','Device'],['theme','Theme']];
 const IKEY='glassnote-icon',DEVDARK=matchMedia('(prefers-color-scheme: dark)');
-let iconPick='auto';try{const v=localStorage.getItem(IKEY);if(v&&(APP_ICONS[v]||ICON_AUTO.some(a=>a[0]===v)))iconPick=v}catch(e){}
+let iconPick='auto';try{const v=localStorage.getItem(IKEY);if(v&&(APP_ICONS[v]||ICON_AUTO.some(a=>a[0]===v)))iconPick=v;else if(v)localStorage.removeItem(IKEY)}catch(e){}
 function iconNow(){
 if(APP_ICONS[iconPick])return iconPick;
 const d=iconPick==='theme'?$('gn').classList.contains('dark'):DEVDARK.matches;
@@ -25,7 +25,7 @@ const ic=document.querySelector('link[rel="icon"]');if(ic)ic.type='image/png';
 if(k!==iconShown){iconShown=k;document.dispatchEvent(new CustomEvent('gn-appicon',{detail:{choice:iconPick,icon:k}}))}
 paintIcons()
 }
-function setIcon(v){
+function pickAppIcon(v){
 if(v===iconPick)return;iconPick=v;haptic('select');
 try{v==='auto'?localStorage.removeItem(IKEY):localStorage.setItem(IKEY,v)}catch(e){}
 applyIcon();
@@ -37,7 +37,7 @@ const H=$('icons');if(!H)return;
 if(!H.childElementCount){
 const tile=(v,label,imgs)=>{const b=el('button',null,'itile');b.type='button';b.dataset.v=v;b.setAttribute('role','radio');
 const p=el('span',null,'ip'+(imgs.length>1?' split':''));imgs.forEach(s=>{const i=el('img');i.src=s;i.alt='';i.draggable=false;p.append(i)});
-b.append(p,el('span',label,'il'));b.onclick=()=>setIcon(v);H.append(b)};
+b.append(p,el('span',label,'il'));b.onclick=()=>pickAppIcon(v);H.append(b)};
 ICON_AUTO.forEach(([v,l])=>tile(v,l,[APP_ICONS.light.img,APP_ICONS.dark.img]));
 Object.entries(APP_ICONS).forEach(([v,o])=>tile(v,o.label,[o.img]))
 }
