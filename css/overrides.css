@@ -501,7 +501,7 @@ html.nosb #gn #setin{padding-right:var(--sp,16px)}
 /* at rest only a lit star shows (it sits last, at the row's end); the hidden buttons don't catch clicks */
 #gn .task:not(:hover):not(:focus-within):not(.hov)>.tacts>.act:not(.star.on){pointer-events:none}
 @media (pointer:coarse) and (min-width:601px){#gn .task.son{padding-right:46px}}
-#gn .edon [data-k=msg-none] button{display:none}
+#gn .edon [data-k=msg-none] button,#gn .edon [data-k=msg-none] input.add{display:none}
 /* tiles: the star sits in the bottom corner beside the item count, so the name gets the whole top line; color and delete float over its end on hover */
 #gn .card>.star{position:absolute;top:auto;bottom:9.5px;left:6px;right:auto;z-index:1}
 #gn .card.picked>.star:not(.on){visibility:hidden}
@@ -537,3 +537,8 @@ html.nosb #gn #setin{padding-right:var(--sp,16px)}
 #gn #sbar .bar2{gap:3px}
 #gn #sbar .bar2>#sx{margin-right:5px}
 #gn.dark .cmenu button.dot:not(.none){filter:brightness(1.55)}
+/* while a category folds away, the rows sliding up under the cursor don't light up (the rebuilt row does, once) */
+#gn #ed.busy *{pointer-events:none}
+/* with no categories, the message carries the usual add bubble (category size) */
+#gn [data-k=msg-none]>input.add{width:26px;height:26px;font-size:13px;flex:none}
+#gn [data-k=msg-none]>input.add.open{padding:0 12px}

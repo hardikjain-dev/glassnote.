@@ -210,7 +210,7 @@ i.dataset.c=c.id;
 head.append(el('span',c.name||'Untitled','cat','font-size:13px;font-weight:500;color:'+c.color),i,kindToggle(i));L.append(head);
 today.filter(k=>k.c===c.id&&!isSub(k)).forEach(k=>{L.append(taskRow(k,c));subsOf(k).filter(passF).forEach(q=>L.append(taskRow(q,c,true)))})
 });
-if(!simple&&!cats.length){const m=el('div','Add a category to begin.',null,'font-size:13px;color:var(--soft);padding:10px 6px');m.dataset.k='msg-none';const go=btn('Add a category',()=>{if(!editing)$('edc').click();setTimeout(()=>{const a=$('ed').querySelector('input.add');if(a){a.focus({preventScroll:true});if(a.onclick)a.click()}},60)},'pill');go.style.marginLeft='10px';m.append(go);L.append(m)}
+if(!simple&&!cats.length){const m=el('div',null,null,'font-size:13px;color:var(--soft);padding:6px 6px;display:flex;align-items:center;gap:8px');m.append(el('span','Add a category to begin.'));m.dataset.k='msg-none';const go=bubble('add a category...','Add category',v=>{cats.push({id:uid++,name:v,color:nextSwatch()});draw();save()});m.append(go);L.append(m)}
 else if(!simple&&cats.every(c=>c.h)){const m=el('div','All categories are hidden. Show them again from the category editor.',null,'font-size:13px;color:var(--soft);padding:10px 6px');m.dataset.k='msg-hid';L.append(m)}
 if(tfOn()&&!L.querySelector('.task')&&tasks.some(k=>k.d===sel)){const m=el('div','Nothing on this day matches the filter.',null,'font-size:13px;color:var(--soft);padding:6px 6px 0');m.dataset.k='msg-flt';L.append(m)}
 selSync();
@@ -247,7 +247,7 @@ const again=E.querySelector('.cg[data-cid="'+c.id+'"] .grip');if(again)again.foc
 };
 r.append(grip)}
 r.append(dot,name,ibtn(c.h?'eye-closed':'eye',c.h?'Show category':'Hide category (its tasks are kept)',()=>{c.h=!c.h;toggleHide(c)},'ghost'));
-{const last=cats.length===1,gone=()=>vanish(g,()=>{cats=cats.filter(o=>o!==c);if(last){tasks=tasks.filter(k=>k.c!==c.id);reps=reps.filter(r=>r.c!==c.id)}else{tasks.forEach(k=>{if(k.c===c.id)k.c=cats[0].id});reps.forEach(r=>{if(r.c===c.id)r.c=cats[0].id})}grow(E,editor);draw();save()});
+{const last=cats.length===1,gone=()=>{E.classList.add('busy');vanish(g,()=>{E.classList.remove('busy');cats=cats.filter(o=>o!==c);if(last){tasks=tasks.filter(k=>k.c!==c.id);reps=reps.filter(r=>r.c!==c.id)}else{tasks.forEach(k=>{if(k.c===c.id)k.c=cats[0].id});reps.forEach(r=>{if(r.c===c.id)r.c=cats[0].id})}grow(E,editor);draw();save()})};
 r.append(ibtn('trash',last?'Delete category':'Delete category (tasks move to another)',()=>{const n=tasks.filter(k=>k.c===c.id).length;if(last&&(n||reps.some(r=>r.c===c.id)))ask('Delete "'+(c.name||'Untitled')+'"?','This is your last category, so its '+(n===1?'task':n?n+' tasks':'repeating tasks')+' will be deleted too. You can still undo it right afterwards.','Delete',gone);else gone()}))}
 g.append(r);E.append(g);
 if(picking===c.id){
