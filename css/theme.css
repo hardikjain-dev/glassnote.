@@ -67,7 +67,6 @@
 #gn #cal button .today{color:var(--red)!important;font-weight:700}
 .mk{position:relative;display:block;width:20px;height:20px;border-radius:var(--rs);background:rgba(148,163,184,.28);font-size:11px;line-height:20px}
 .mk.dn{background:var(--cg,var(--c))}
-.mk:empty:not(.dn){background:transparent}
 .mk.dn::after,.ck::after{content:'';position:absolute;top:50%;left:50%;width:16px;height:16px;background:#fff;clip-path:polygon(14% 51%,27% 38%,42% 53%,73% 23%,86% 36%,42% 79%);transform:translate(-50%,-50%)}
 #gn input.ck{appearance:none;-webkit-appearance:none;box-sizing:border-box;width:15px;height:15px;margin:0 1px;padding:0;flex:none;border:1.275px solid var(--c);border-radius:5px;background:var(--btn);cursor:pointer;position:relative;transition:background .2s,border-color .15s,transform .15s}
 #gn input.ck:hover{transform:scale(1.15)}
