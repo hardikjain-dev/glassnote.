@@ -102,7 +102,7 @@
 @media (hover:none){#gn .act{opacity:1}}
 #gn .cat{color:color-mix(in oklab,var(--cc),#000 40%)}
 #gn.dark .cat{color:var(--cc);filter:brightness(1.55)}
-#gn.dark .fc>button.main .ti,#gn.dark #body .bar>button[aria-label='Icon color'] .ti{filter:brightness(1.55)}
+#gn.dark .fc>button.main .ti,#gn.dark .ngc.fc .ti,#gn.dark #body .bar>button[aria-label='Icon color'] .ti{filter:brightness(1.55)}
 .chead{display:flex;align-items:center;gap:6px;margin:0;padding:12px 0 5px;min-height:41px}
 #gn button.dot{width:18px;height:18px;padding:0;flex:none;border-radius:50%;corner-shape:round;border:1.7px solid var(--edge);margin:0 3px}
 #gn button.dot:hover{transform:scale(1.2)}

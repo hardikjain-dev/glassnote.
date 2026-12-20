@@ -121,7 +121,7 @@
 #gn button.nstar.on:not(:hover):not(:focus-visible){background:transparent!important;border-color:transparent!important;box-shadow:none!important}
 #gn .card.st small{padding-left:22px}
 #gn .row .act.star.on{opacity:1}
-#gn#gn .fc>button.main .ti{color:var(--fc)!important}
+#gn#gn .fc>button.main .ti,#gn#gn .ngc.fc .ti{color:var(--fc)!important}
 /* menus (color, reminder, repeat, filter, time) are glass panels like Move unfinished tasks: they follow the glass setting */
 #gn .cmenu{position:fixed;z-index:70;display:grid;grid-template-columns:repeat(7,auto);gap:4px;align-items:center;justify-items:center;border-radius:calc(var(--r) * var(--sq,1));corner-shape:var(--cs,round);text-shadow:0 0 6px var(--halo),0 0 3px var(--halo)}
 #gn .g.cmenu{padding:8px}
@@ -595,3 +595,5 @@ html.nosb #gn #setin{padding-right:var(--sp,16px)}
 /* glass popups lift off the page: a soft contact shadow plus a wide, gentle one (blur, tint and color untouched) */
 #gn #set,#gn #mv,#gn .g.cmenu,#gn .gate .g,#gn .wn>.g{box-shadow:0 0 0 1px rgba(90,120,175,var(--ol)),0 2px 6px rgba(15,23,42,.1),0 12px 32px rgba(15,23,42,.17),0 28px 64px rgba(15,23,42,.1)}
 #gn.dark #set,#gn.dark #mv,#gn.dark .g.cmenu,#gn.dark .gate .g,#gn.dark .wn>.g{box-shadow:0 0 0 1px rgba(90,120,175,var(--ol)),0 2px 6px rgba(0,0,0,.28),0 12px 32px rgba(0,0,0,.36),0 28px 64px rgba(0,0,0,.24)}
+
+#gn .card{cursor:pointer}
