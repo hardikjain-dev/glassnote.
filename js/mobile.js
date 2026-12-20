@@ -31,7 +31,9 @@ $('setx').onclick=()=>{haptic('close');settings(false)};
 const box=$('calBox'),W=$('calwrap'),X=$('calx');
 let calOpen=false,autoOpen=false;
 const wk=()=>PAGE.matches&&!calOpen;
-const paintCal=()=>{box.classList.toggle('wk',wk());X.setAttribute('aria-expanded',String(!wk()));X.title=X.ariaLabel=wk()?'Show the whole month':'Show one week'};
+const paintCal=()=>{box.classList.toggle('wk',wk());X.setAttribute('aria-expanded',String(!wk()));X.title=X.ariaLabel=wk()?'Show the whole month':'Show one week';
+/* the arrows say what they do: a week at a time in the strip, a month at a time in the full calendar */
+const u=wk()?'week':'month';[['prev','Previous '],['next','Next ']].forEach(([id,w])=>{const b=$(id);b.setAttribute('aria-label',w+u);b.title=w+u})};
 window.calWeek=C=>{
 const bs=[...C.querySelectorAll('button')],i=bs.findIndex(b=>b.dataset.d===sel),row=i<0?-1:Math.floor(i/7);
 bs.forEach((b,n)=>b.classList.toggle('ow',row>=0&&Math.floor(n/7)!==row));
@@ -188,5 +190,15 @@ if(!still())t.animate([{opacity:0,transform:'translate(-50%,16px) scale(.96)'},{
 const hide=()=>{clearTimeout(tT);if(tEl!==t)return;tEl=null;if(still()){t.remove();return}t.animate([{opacity:1},{opacity:0,transform:'translate(-50%,10px)'}],{duration:180,easing:'ease-in',fill:'forwards'}).onfinish=()=>t.remove()};
 tT=setTimeout(hide,4500)
 }
+/* ---- a one-time hint on phones, the first time there's a task to act on ---- */
+{const HK='glassnote-hint-tasks';let seen=true;try{seen=!!localStorage.getItem(HK)}catch(e){}
+if(!seen){const iv=setInterval(()=>{
+if(!PAGE.matches||$('gate')||$('gn').querySelector('.mtoast')||$('vT').style.display==='none'||!$('list').querySelector('.task'))return;
+clearInterval(iv);try{localStorage.setItem(HK,'1')}catch(e){}
+const t=el('div',null,'mtoast hint g');t.setAttribute('role','status');
+const go=()=>{if(!t.isConnected)return;if(still()){t.remove();return}t.animate([{opacity:1},{opacity:0,transform:'translate(-50%,10px)'}],{duration:180,easing:'ease-in',fill:'forwards'}).onfinish=()=>t.remove()};
+t.append(el('span','Tip: tap a task or its \u22ee button for actions. Hold to select, swipe left to delete.'),btn('Got it',()=>{haptic('tap');go()},'ghost'));
+$('gn').append(t);if(!still())t.animate([{opacity:0,transform:'translate(-50%,16px) scale(.96)'},{opacity:1,transform:'translate(-50%,0)'}],{duration:260,easing:'cubic-bezier(.3,1.3,.5,1)'});
+setTimeout(go,14000)},1500)}}
 {const b=$('sdel');if(b){const f=b.onclick;b.onclick=function(){const n=selTasks.size;f.call(this);if(n&&lastPT!=='mouse')setTimeout(()=>toast(n>1?n+' tasks deleted':'Task deleted'),260)}}}
 })();

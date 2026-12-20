@@ -3,7 +3,7 @@
 // with the cached copy used when offline. Fonts, icons and the Firebase SDK
 // (versioned URLs that never change): served from cache. Sign-in and sync requests
 // (Firebase, Google APIs) are never touched.
-const CACHE = 'glassnote-v3';
+const CACHE = 'glassnote-v4';
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest',
   'css/base.css', 'css/theme.css', 'css/components.css', 'css/overrides.css', 'css/mobile.css',
@@ -36,6 +36,8 @@ self.addEventListener('fetch', e => {
   const firebaseSdk = url.hostname === 'www.gstatic.com' && url.pathname.startsWith('/firebasejs/');
   if (!same && !firebaseSdk && !CDN.includes(url.hostname)) return;
   if (same && url.pathname.startsWith('/.well-known/')) return;
+  // Firebase sign-in pages, served through this site (vercel.json rewrites): never cached
+  if (same && url.pathname.startsWith('/__/')) return;
 
   if (same) {
     e.respondWith(caches.open(CACHE).then(c => fresh(req, c).catch(() =>

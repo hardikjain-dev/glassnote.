@@ -409,3 +409,9 @@ html.nosb #gn #setin{padding-right:var(--sp,16px)}
    the glow layer asks for them explicitly */
 #gn .g::after{--x:inherit;--y:inherit}
 #logo svg{cursor:pointer}
+#gn .bgrp button.lbl{width:auto;height:28px;padding:0 11px;display:inline-flex;align-items:center;gap:5px;font-size:12.5px;white-space:nowrap}
+/* What's new and Keyboard shortcuts sit at the top of settings, under Search */
+#gn #setin>.wnrow{margin:0 0 12px}
+/* the header's Search button is for phones; computers have Ctrl+K and the Search button in settings */
+#gn #srb{display:none}
+@media (max-width:600px){#gn #srb{display:inline-flex}}
