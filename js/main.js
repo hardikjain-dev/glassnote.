@@ -436,13 +436,20 @@ actions.forEach(([label,fn,cls])=>inner.append(btn(label,fn,cls)));
 inner.append(msg);card.prepend(inner);
 if(fresh)$('gn').append(wrap);
 lock(true);gateLogo();sizer.observe(inner);
-/* the first choice gets focus, unless a field takes it right after (the email screens do) */
-{const f=inner.querySelector('button,input');if(f&&!inner.contains(document.activeElement))f.focus({preventScroll:true})}
+/* the card itself takes focus (no highlight on any button), so Tab starts at its first choice; the email screens then focus their first field */
+if(!inner.contains(document.activeElement)){card.tabIndex=-1;card.style.outline='none';card.focus({preventScroll:true})}
 if(old){
 old.className='gatein ghosted';old.inert=true;card.append(old);
 if(still())old.remove();else{
-old.animate([{opacity:1},{opacity:0}],{duration:160,fill:'forwards'}).onfinish=()=>old.remove();
-[...inner.children].slice(1).forEach((c,n)=>c.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:260,delay:60+n*25,easing:'ease-out',fill:'backwards'}))}
+/* like switching starred files: the old buttons and fields lift away one after another,
+   then the new ones drop into place in a quick cascade */
+const parts=box=>[...box.children].slice(1).flatMap(c=>c.tagName==='FORM'?[...c.children]:[c]).filter(c=>c.offsetHeight&&c.id!=='gatemsg');
+const out=parts(old).slice(0,10);
+out.forEach((c,i)=>c.animate([{opacity:1,transform:'none'},{opacity:0,transform:'scale(.96) translateY(-6px)'}],{duration:150,delay:i*14,easing:'ease-in',fill:'forwards'}));
+setTimeout(()=>old.remove(),170+out.length*14);
+const wait=Math.min(140,60+out.length*10);
+/* the email screens add their form right after this, so gather the pieces once they're in */
+queueMicrotask(()=>{parts(inner).forEach((c,n)=>c.animate([{opacity:0,transform:'translateY(14px) scale(.96)'},{opacity:1,transform:'none'}],{duration:380,delay:wait+Math.min(n,8)*38,easing:'cubic-bezier(.3,1.25,.45,1)',fill:'backwards'}))})}
 }else if(!still()){
 wrap.animate([{opacity:0},{opacity:1}],{duration:260,easing:'ease-out',pseudoElement:'::before'});
 card.animate([{transform:'scale(.9) translateY(10px)',opacity:0},{transform:'none',opacity:1}],{duration:340,easing:'cubic-bezier(.3,1.25,.45,1)'})
@@ -469,7 +476,7 @@ function field(form,type,label,auto){const w=el('label',null,'fl'),i=el('input')
 function gateForm(){const form=el('form');form.noValidate=true;$('gatein').insertBefore(form,$('gatemsg'));return form}
 function submit(form,label,cls){const b=el('button',label,cls||'on');b.type='submit';form.append(b);return b}
 function emailGate(create,typed){
-openGate(create?'Create your account':'',[]);
+openGate(create?'Create your account':'Sign in with email',[]);
 const form=gateForm();
 const email=field(form,'email','Email','email'),pass=field(form,'password',create?'Password (8+ characters)':'Password',create?'new-password':'current-password');
 const again=create?field(form,'password','Repeat password','new-password'):null;
