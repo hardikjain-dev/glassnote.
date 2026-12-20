@@ -834,7 +834,8 @@ return true
 function tick(){if(autoMove&&!typing()&&rollOver()){hist.absorb();draw();save()}}
 {const SBK='glassnote-nosb',paintSb=on=>{document.documentElement.classList.toggle('nosb',on);$('sbsw').setAttribute('aria-checked',on)};let sbOn=false;try{sbOn=localStorage.getItem(SBK)==='1'}catch(e){}paintSb(sbOn);
 $('sbsw').onclick=()=>{sbOn=!sbOn;haptic('toggle');paintSb(sbOn);try{sbOn?localStorage.setItem(SBK,'1'):localStorage.removeItem(SBK)}catch(e){}}}
-$('wnbtn').onclick=()=>showChangelog();paintWn();
+$('flb').onclick=()=>filterMenu($('flb'));paintF();
+$('wnbtn').onclick=()=>showChangelog();paintWn();$('kbbtn').onclick=()=>showKeys();
 $('mvsw').onclick=()=>{autoMove=!autoMove;paintMove();if(autoMove&&rollOver()){hist.absorb();draw()}save()};
 paintMove();
 setInterval(()=>{if(!document.hidden)tick()},30000);
@@ -1425,7 +1426,7 @@ ask('Import this backup?','This replaces everything in glassnote on this device 
 
 /* ---------- small global keys: theme swap, Escape everywhere ---------- */
 document.addEventListener('keydown',e=>{
-if((e.ctrlKey||e.metaKey)&&e.shiftKey&&!e.altKey&&e.code==='KeyL'&&!e.repeat){
+if((e.ctrlKey||e.metaKey)&&e.shiftKey&&!e.altKey&&e.code==='KeyL'&&!e.repeat&&!e.defaultPrevented){
 e.preventDefault();const b=$('sw').querySelector('.opt[data-v="'+(dark?'light':'dark')+'"]');if(b)b.click()}
 });
 /* Escape closes the topmost popup; afterwards the button that opened it shouldn't light up with a focus ring */

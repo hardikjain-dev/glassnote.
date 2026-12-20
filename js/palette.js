@@ -35,8 +35,8 @@ return [
 {l:'Edit categories',ic:'category',k:'categories rename reorder manage',run:()=>open()},
 {l:'Add a category',ic:'category-plus',k:'categories new create',run:()=>open(()=>{const i=$('ed').querySelector('input.add');if(i){i.scrollIntoView({block:'center'});i.focus()}})},
 ...cats.flatMap(c=>[
-{l:'Change color of '+c.name,ic:'palette',k:'category colour',run:()=>open(()=>{picking=c.id;popFresh=c.id;editor()})},
-{l:(c.h?'Show ':'Hide ')+c.name,ic:c.h?'eye':'eye-off',k:'category tasks visibility',run:()=>{goTasks();c.h=!c.h;toggleHide(c)}}])]};
+{l:'Change color of '+c.name,ic:'palette',col:c.color,k:'category colour',run:()=>open(()=>{picking=c.id;popFresh=c.id;editor()})},
+{l:(c.h?'Show ':'Hide ')+c.name,ic:c.h?'eye':'eye-off',col:c.color,k:'category tasks visibility',run:()=>{goTasks();c.h=!c.h;toggleHide(c)}}])]};
 const acctCmds=()=>{
 const out=[];
 if(user){out.push({l:'Sign out',ic:'logout',k:'account log out',run:()=>{settings(false);leave()}});
@@ -57,6 +57,7 @@ const cmdList=()=>[
 {l:'Use system theme',ic:'device-desktop',k:'theme auto',run:()=>{const b=$('sw').querySelector('.opt[data-v="system"]');if(b)b.click()}},
 {l:simple?'Switch to categorized view':'Switch to simple view',ic:'layout-list',k:'tasks mode',run:()=>setMode(!simple)},
 {l:'Open settings',ic:'settings',k:'preferences options',run:()=>settings(true)},
+{l:'Keyboard shortcuts',ic:'keyboard',k:'keys hotkeys shortcuts help list',run:()=>setTimeout(showKeys,230)},
 {l:"What's new",ic:'sparkles',k:'whats new changelog updates version release notes history',run:()=>setTimeout(showChangelog,230)},
 {l:'Undo',ic:'arrow-back-up',k:'ctrl z',sc:['Ctrl','Z'],run:()=>histGo(-1)},
 {l:'Redo',ic:'arrow-forward-up',k:'ctrl y',sc:['Ctrl','Y'],run:()=>histGo(1)},
@@ -85,7 +86,7 @@ let rows=[],act=0;bx.onmouseleave=()=>rows.forEach(r=>r.el.classList.remove('on'
 const setAct=(i,scroll)=>{if(!rows.length)return;act=(i+rows.length)%rows.length;rows.forEach((r,j)=>r.el.classList.toggle('on',j===act));if(scroll)rows[act].el.scrollIntoView({block:'nearest'})};
 const addRow=(parent,o)=>{
 const b=btn(null,()=>pick(o),'res'),t=el0('span','rt'),a=el0('b'),c=el0('small');
-if(o.dot){const d=el0('span','rd');d.style.background=o.dot;b.append(d)}else b.append(icon(o.ic));
+if(o.dot){const d=el0('span','rd');d.style.background=o.dot;b.append(d)}else{const i=icon(o.ic);if(o.col){i.style.setProperty('color',o.col,'important');i.classList.add('tint')}b.append(i)}
 a.append(o.title);c.append(o.sub||'');t.append(a);if(o.sub)t.append(c);b.append(t);
 if(o.sc)b.append(kbd(...o.sc));else if(o.kind)b.append(el('span',o.kind,'rk'));
 b.onmousemove=()=>{const i=rows.findIndex(r=>r.el===b);if(i>=0&&(i!==act||!b.classList.contains('on')))setAct(i)};
@@ -102,12 +103,12 @@ nn=notes.map(n=>{const pl=plainOf(n),ti=n.title||'',s1=scoreOf(ti+' '+pl,ws);ret
 tt=tasks.map(t=>{const s1=scoreOf(t.t||'',ws);return s1<0?null:{t,s:s1-(t.done?2:0)}}).filter(Boolean).sort((a,b)=>b.s-a.s).slice(0,8);
 ff=folders.map(f=>({f,s:scoreOf(f.name||'',ws)})).filter(x=>x.s>=0).sort((a,b)=>b.s-a.s).slice(0,4)
 }else nn=[...notes].sort((a,b)=>(b.m||0)-(a.m||0)).slice(0,4).map(n=>({n,pl:plainOf(n)}));
-if(cShow.length){head(ws.length?'Commands':'Quick commands');cShow.forEach(c=>addRow(rs,{ic:c.ic,title:hlFrag(c.l,ws),sc:c.sc,run:c.run}))}
+if(cShow.length){head(ws.length?'Commands':'Quick commands');cShow.forEach(c=>addRow(rs,{ic:c.ic,col:c.col,title:hlFrag(c.l,ws),sc:c.sc,run:c.run}))}
 if(nn.length){head(ws.length?'Notes':'Recent notes');nn.forEach(({n,pl})=>{let sn='';if(ws.length){const lo=pl.toLowerCase();let i=-1;for(const w of ws){i=lo.indexOf(w);if(i>=0)break}sn=i<0?'':(i>30?'…':'')+pl.slice(Math.max(0,i-30),i+70)+(pl.length>i+70?'…':'')}else sn=pl.slice(0,80);
 const fo=folders.find(x=>x.id===n.f);
-addRow(rs,{ic:'file-text',title:hlFrag(n.title||'Untitled',ws),sub:sn?hlFrag(sn,ws):(fo?fo.name:'My files'),kind:fo?fo.name:'Note',run:()=>showNote(n,ws)})})}
-if(ff.length){head('Folders');ff.forEach(({f})=>addRow(rs,{ic:'folder',title:hlFrag(f.name||'Untitled',ws),sub:pathOf(f),kind:'Folder',run:()=>{if($('tT').classList.contains('on'))tab(false);go(f.id)}}))}
-if(tt.length){head('Tasks');tt.forEach(({t})=>{const c=cats.find(x=>x.id===t.c);addRow(rs,{dot:c&&c.color,ic:t.e?'calendar-event':'checkbox',title:hlFrag(t.t||'',ws),sub:[c&&!simple?c.name:'',dayLabel(t.d),t.e?evLabel(t):'',t.done&&!t.e?'done':''].filter(Boolean).join(' · '),kind:t.e?'Event':'Task',run:()=>showTask(t)})})}
+addRow(rs,{ic:'file-text',col:n.col,title:hlFrag(n.title||'Untitled',ws),sub:sn?hlFrag(sn,ws):(fo?fo.name:'My files'),kind:fo?fo.name:'Note',run:()=>showNote(n,ws)})})}
+if(ff.length){head('Folders');ff.forEach(({f})=>addRow(rs,{ic:'folder',col:f.col,title:hlFrag(f.name||'Untitled',ws),sub:pathOf(f),kind:'Folder',run:()=>{if($('tT').classList.contains('on'))tab(false);go(f.id)}}))}
+if(tt.length){head('Tasks');tt.forEach(({t})=>{const c=cats.find(x=>x.id===t.c);addRow(rs,{col:c&&c.color,ic:t.e?'calendar-event':'checkbox',title:hlFrag(t.t||'',ws),sub:[c&&!simple?c.name:'',dayLabel(t.d),t.e?evLabel(t):'',t.done&&!t.e?'done':''].filter(Boolean).join(' · '),kind:t.e?'Event':'Task',run:()=>showTask(t)})})}
 if(!rows.length)rs.append(el('div','No matches for “'+q+'”.','none'));
 setAct(0)
 }

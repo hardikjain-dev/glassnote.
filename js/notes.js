@@ -17,8 +17,10 @@ if(Math.abs(to-S.scrollLeft)>1)S.scrollTo({left:to,behavior:smooth&&!still()?'sm
 /* the pill moves with transform (composited, so it stays smooth at 120Hz) instead of left */
 function pillAt(x,w){const P=$('pill');P.style.transform='translateX('+x.toFixed(1)+'px)';P.style.width=w+'px'}
 function pill(){const a=$('tabs').querySelector('.tab.on');if(a&&a.offsetWidth)pillAt(a.offsetLeft,a.offsetWidth)}
-function openNote(id){const fresh=!open.includes(id);if(fresh)open.push(id);active=id;files();anim($('body'),'up');if(fresh){const t=$('tabs').querySelector('.tab.on');if(t)anim(t,'up')}}
-function go(f){cur=f;starView=false;active=null;selItems.clear();nBarOn=false;files();anim($('body'),'up')}
+/* switching what the notes panel shows: it grows or shrinks to the new content instead of jumping */
+function bodySwap(fn){const B=$('body'),h0=B.offsetHeight;fn();const h1=B.offsetHeight;B.getAnimations().forEach(a=>{if(a._sw)a.cancel()});const a=slide(B,h0,h1,280);if(a){a._sw=1;a.onfinish=()=>B.style.overflow=''}}
+function openNote(id){const fresh=!open.includes(id);if(fresh)open.push(id);active=id;bodySwap(files);anim($('body'),'up');if(fresh){const t=$('tabs').querySelector('.tab.on');if(t)anim(t,'up')}}
+function go(f){cur=f;starView=false;active=null;selItems.clear();nBarOn=false;bodySwap(files);anim($('body'),'up')}
 function newNote(){const n={id:uid++,title:'',body:'',rich:true,f:cur,m:Date.now()};notes.push(n);openNote(n.id);const pl=$('tabs').querySelector('[data-k=plus]');if(pl){pl.dataset.want='1';ensureTab(true);delete pl.dataset.want}}
 function clearUndo(){clearTimeout(undoTimer);if(undoAnim){undoAnim.onfinish=null;undoAnim.cancel();undoAnim=null}const U=$('undo');U.textContent='';U.style.overflow=''}
 function fadeUndo(){
@@ -30,7 +32,7 @@ undoAnim=U.animate([{opacity:1,height:U.offsetHeight+'px',marginTop:'10px'},{opa
 undoAnim.onfinish=clearUndo
 }
 function remove(n){
-const was=active===n.id;notes=notes.filter(x=>x!==n);open=open.filter(o=>o!==n.id);if(was)active=null;if(was)files();else flip2(files);
+const was=active===n.id;notes=notes.filter(x=>x!==n);open=open.filter(o=>o!==n.id);if(was)active=null;if(was)bodySwap(files);else flip2(files);
 clearUndo();
 const U=$('undo');
 U.append(el('span','Deleted "'+(n.title||'Untitled')+'"'),ibtn('arrow-back-up','Undo',()=>{if(!folders.some(f=>f.id===n.f))n.f=null;notes.push(n);flip2(files);fadeOut(U,clearUndo)},'ghost'));
@@ -136,14 +138,18 @@ const b=ibtn(d[0],d[1],()=>{if(!ed.contains(getSelection().anchorNode))ed.focus(
 b.onmousedown=e=>e.preventDefault();
 if(d[3])states.push([b,d[3]]);
 if(/^align-/.test(d[0]))b.classList.add('al');
+if(/^list/.test(d[0]))b.classList.add('ls');
 tools.append(b)});
-const bub=el('span',null,'albub');tools.prepend(bub);let bubAt=null;
-const moveBub=()=>{const a=tools.querySelector('.al.on');
-if(!a||!a.offsetWidth){if(bubAt){bub.animate([{opacity:1},{opacity:0}],{duration:140,fill:'forwards'});bubAt=null}return}
+/* one sliding bubble per group of either-or buttons (alignment, list type). It is the active button's
+   own background: round like the button, under its icon, and the button itself draws none. */
+const mkBub=cls=>{const bub=el('span',null,'albub');tools.prepend(bub);let at=null;
+return()=>{const a=tools.querySelector('.'+cls+'.on');
+if(!a||!a.offsetWidth){if(at){bub.getAnimations().forEach(x=>x.cancel());bub.animate([{opacity:1,scale:'1'},{opacity:0,scale:'.6'}],{duration:160,easing:'ease-in',fill:'forwards'});at=null}return}
 const x=a.offsetLeft,y=a.offsetTop;bub.style.width=a.offsetWidth+'px';bub.style.height=a.offsetHeight+'px';
-bub.style.opacity=1;const from=bubAt;bubAt=[x,y];
-if(!from||still()){bub.style.transition='none';bub.style.transform='translate('+x+'px,'+y+'px)';if(!from&&!still()){bub.animate([{opacity:0,scale:'.6'},{opacity:1,scale:'1'}],{duration:200,easing:'cubic-bezier(.3,1.3,.5,1)'})}void bub.offsetWidth;bub.style.transition='';return}
-bub.style.transform='translate('+x+'px,'+y+'px)'};
+const from=at;at=[x,y];
+if(!from||still()){bub.getAnimations().forEach(q=>q.cancel());bub.style.opacity=1;bub.style.transition='none';bub.style.transform='translate('+x+'px,'+y+'px)';if(!from&&!still()){bub.animate([{opacity:0,scale:'.6'},{opacity:1,scale:'1'}],{duration:220,easing:'cubic-bezier(.3,1.3,.5,1)'})}void bub.offsetWidth;bub.style.transition='';return}
+bub.style.opacity=1;bub.style.transform='translate('+x+'px,'+y+'px)'}};
+const bubs=[mkBub('al'),mkBub('ls')],moveBub=()=>bubs.forEach(f=>f());
 syncTools=()=>{if(!ed.isConnected)return;const inside=ed.contains(getSelection().anchorNode);states.forEach(([b,on])=>{const v=inside&&on();b.classList.toggle('on',v);b.setAttribute('aria-pressed',v)});moveBub()};
 ed.oninput=e=>{if(e.inputType==='insertParagraph'){const li=here('li');if(li)li.removeAttribute('data-done')}changed()};
 let plain=false;

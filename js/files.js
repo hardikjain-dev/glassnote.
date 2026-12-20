@@ -38,7 +38,7 @@ const home=el('div',null,'tab'+(active===null?' on':'')),h=btn(null,()=>go(cur))
 open.forEach(id=>{
 const n=notes.find(x=>x.id===id),w=el('div',null,'tab'+(active===id?' on':''));w.dataset.k=String(id);
 const t=btn(null,()=>openNote(id)),name=el('span',n.title||'Untitled');t.append(icon('file-text'),' ',name);labels[id]=name;
-const x=btn('×',()=>fadeOut(w,()=>{const was=active===id;open=open.filter(o=>o!==id);if(was)active=null;files();if(was)anim($('body'),'up')}),'x');x.setAttribute('aria-label','Close tab');
+const x=btn('×',()=>fadeOut(w,()=>{const was=active===id;open=open.filter(o=>o!==id);if(was)active=null;if(was){bodySwap(files);anim($('body'),'up')}else files()}),'x');x.setAttribute('aria-label','Close tab');
 w.append(t,x);T.append(w)});
 const pb=ibtn('plus','New note',newNote,'ghost');pb.dataset.k='plus';T.append(pb);
 pill();requestAnimationFrame(()=>ensureTab(true));
