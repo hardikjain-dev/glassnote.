@@ -102,14 +102,21 @@ if(document.caretPositionFromPoint){const c=document.caretPositionFromPoint(e.cl
 if(document.caretRangeFromPoint){const r=document.caretRangeFromPoint(e.clientX,e.clientY);if(r&&r.startContainer===node.firstChild)return r.startOffset}
 return null
 }
+/* after a rename the row's buttons slide back out over the text, the same way they do on hover, instead of popping in */
+function buttonsBack(r){
+if(!r||still()||!r.matches(':hover,.hov,:has(:focus-visible)'))return;
+const ta=r.querySelector('.tacts'),s=r.querySelector('.tbody');if(!ta||!s)return;
+const q=ta.getBoundingClientRect(),aw=Math.max(0,s.getBoundingClientRect().right-q.left+12);s.style.setProperty('--aw',aw.toFixed(1)+'px');
+s.animate([{'--fd':'0px','--fk':'0px'},{'--fd':aw.toFixed(1)+'px','--fk':'20px'}],{duration:240,easing:'cubic-bezier(.25,.8,.35,1)'});
+const bs=[...ta.children].reverse();bs.forEach((b,i)=>b.animate([{opacity:0,transform:'translateX(10px)'},{opacity:getComputedStyle(b).opacity,transform:'none'}],{duration:240,delay:i*28,easing:'cubic-bezier(.25,.8,.35,1)',fill:'backwards'}))}
 function rename(k,body,e){
 if(body.querySelector('input'))return;
 const text=body.firstChild,at=caretAt(text,e),inp=el('input',null,'ren');inp.type='text';inp.value=k.t;inp.setAttribute('aria-label','Rename task');
 let closed=false;
-const close=save=>{if(closed)return;closed=true;const v=inp.value.trim();if(save&&v){const old=k.t;k.t=v;text.textContent=v;const rp=repOf(k);if(rp&&v!==old){rp.t=v;tasks.forEach(t=>{if(t!==k&&t.rid===rp.id&&t.rd>k.rd&&!t.done&&t.t===old)t.t=v})}}if(inp.parentNode===body&&body.isConnected){try{body.replaceChild(text,inp)}catch(err){}}};
+const close=save=>{if(closed)return;closed=true;const v=inp.value.trim();if(save&&v){const old=k.t;k.t=v;text.textContent=v;const rp=repOf(k);if(rp&&v!==old){rp.t=v;tasks.forEach(t=>{if(t!==k&&t.rid===rp.id&&t.rd>k.rd&&!t.done&&t.t===old)t.t=v})}}if(inp.parentNode===body&&body.isConnected){try{body.replaceChild(text,inp)}catch(err){}{const row=body.closest('.task');if(row)row.classList.remove('ren')}buttonsBack(body.closest('.task'))}};
 inp.onkeydown=ev=>{if(ev.key==='Enter')close(true);if(ev.key==='Escape')close(false)};
 inp.onblur=()=>close(true);
-body.replaceChild(inp,text);inp.focus({preventScroll:true});
+{const row=body.closest('.task');if(row)row.classList.add('ren')}body.replaceChild(inp,text);inp.focus({preventScroll:true});
 /* the name pill sits as far from the row's right edge as from its top and bottom */
 {const row=body.closest('.task');if(row)row.style.setProperty('--rp',Math.max(0,(row.clientHeight-inp.offsetHeight)/2).toFixed(1)+'px')}
 const pos=at===null?inp.value.length:at;inp.setSelectionRange(pos,pos)
@@ -159,7 +166,7 @@ x.animate([{transform:'scale(.3) rotateY(90deg)',opacity:0},{transform:'scale(1.
 requestAnimationFrame(()=>{const dw=x.offsetWidth-w0;if(Math.abs(dw)>1)s.animate([{transform:'translateX('+(-dw)+'px)'},{transform:'none'}],{duration:360,easing:'cubic-bezier(.3,1.15,.45,1)'})})}}
 {
 const st=ibtn('star',k.s?'Remove star':'Star task',()=>{
-haptic('toggle');k.s=!k.s;st.classList.toggle('on',k.s);const ic=st.firstChild;ic.setAttribute('fill',k.s?'currentColor':'none');st.title=k.s?'Remove star':'Star task';st.setAttribute('aria-label',st.title);
+haptic('toggle');k.s=!k.s;st.classList.toggle('on',k.s);r.classList.toggle('son',k.s);const ic=st.firstChild;ic.setAttribute('fill',k.s?'currentColor':'none');st.title=k.s?'Remove star':'Star task';st.setAttribute('aria-label',st.title);
 if(!still())ic.animate([{transform:'scale(.55) rotate(-30deg)'},{transform:'scale(1.3) rotate(10deg)',offset:.55},{transform:'none'}],{duration:360,easing:'ease-out'});
 if(simple&&stab==='starred'&&!k.s)setTimeout(()=>vanish(r,draw),200);
 save()},'ghost act star'+(k.s?' on':''));
@@ -167,7 +174,7 @@ st.firstChild.replaceWith(starSvg(k.s));
 const rb=ibtn('repeat',rp?'Repeats: '+repLabel(rp):'Repeat',()=>repeatMenu(rb,k),'ghost act rpt'+(rp?' on':''));
 const bb=ibtn(k.rm!=null?'bell-ringing':'bell',k.rm!=null?'Reminder: '+rmLabel(k):'Remind me',()=>remindMenu(bb,k),'ghost act rmd'+(k.rm!=null?' on':''));const kb=ibtn(k.e?'checkbox':'calendar-event',k.e?'Turn into a task':'Turn into an event',()=>{haptic('toggle');setKind([k],!k.e);flipped($('list'),KEYL,draw);save()},'ghost act kind');
 ta.append(kb,bb,rb,del,st)}
-if(selTasks.has(k))r.classList.add('picked');
+if(selTasks.has(k))r.classList.add('picked');if(k.s)r.classList.add('son');
 if(cutSet.has(k))r.classList.add('cut');
 /* phones: a visible way in to the task's actions (a tap on the row does the same) */
 const mo=ibtn('dots-vertical','Actions for '+k.t,()=>toggleSel(r),'ghost more');
@@ -255,7 +262,7 @@ add.style.marginTop='8px';E.append(add);
 const ni=[...E.querySelectorAll('.cg input[type=text]')].pop();if(ni){const er=E.getBoundingClientRect(),nr=ni.getBoundingClientRect();if(nr.width){add.style.marginLeft=(nr.left-er.left-E.clientLeft).toFixed(1)+'px';add.style.maxWidth=nr.width.toFixed(1)+'px'}}
 }
 $('edc').onclick=()=>{
-const E=$('ed');E.getAnimations().forEach(a=>a.cancel());editing=!editing;$('edc').classList.toggle('on',editing);picking=null;
+const E=$('ed');E.getAnimations().forEach(a=>a.cancel());editing=!editing;$('edc').classList.toggle('on',editing);{const g=$('list').closest('.g');if(g)g.classList.toggle('edon',editing)}picking=null;
 if(editing){E.style.display='flow-root';editor();const a=slide(E,0,E.offsetHeight,240);if(a)a.onfinish=()=>E.style.overflow=''}
 else{const a=slide(E,E.offsetHeight,0,200);const end=()=>{E.style.display='none';E.style.overflow=''};if(a)a.onfinish=end;else end()}
 };
