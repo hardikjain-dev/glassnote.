@@ -39,7 +39,7 @@ if(!reps.length)return;
 const have=new Set(tasks.filter(k=>k.rid!=null).map(k=>k.rid+'|'+k.rd)),add=reps.filter(rp=>!have.has(rp.id+'|'+d)&&!rp.skip.includes(d)&&occurs(rp,d));
 if(!add.length)return;
 const clean=hist.snap&&hist.keyOf(hist.take())===hist.key;
-add.forEach(rp=>{const k={t:rp.t,c:cats.some(c=>c.id===rp.c)?rp.c:cats[0].id,d,done:false,rid:rp.id,rd:d};EVF.forEach(f=>{if(rp[f]!=null)k[f]=rp[f]});
+add.forEach(rp=>{const k={t:rp.t,c:cats.some(c=>c.id===rp.c)?rp.c:cat0().id,d,done:false,rid:rp.id,rd:d};EVF.forEach(f=>{if(rp[f]!=null)k[f]=rp[f]});
 let at=-1;tasks.forEach((x,i)=>{if(x.rid===rp.id&&x.p==null)at=i});
 if(at<0)tasks.push(k);else tasks.splice(at+1,0,k)});
 if(clean){hist.absorb();save()}
@@ -82,7 +82,7 @@ nxt.set(d,done?mk.style.getPropertyValue('--c'):false);
 if(!done&&typeof prevC==='string'){mk.style.setProperty('--c',prevC);if(!still())mk.animate([{background:prevC,transform:'scale(1.18)'},{background:left?'rgba(148,163,184,.28)':'transparent',transform:'scale(1)'}],{duration:420,easing:'cubic-bezier(.3,1.4,.5,1)'})}
 b.append(mk,el('span',date.getDate(),d===iso(now)?'today':''));
 /* the event dot: one category's color, or a swirl of all of them; a change cross-fades from the old look */
-{const rv=haveR?repDue(d,haveR,true):null,list0=rv?evs.concat(rv):evs,cols=[...new Set(list0.map(ev=>(cats.find(c=>c.id===ev.c)||cats[0]).color))];
+{const rv=haveR?repDue(d,haveR,true):null,list0=rv?evs.concat(rv):evs,cols=[...new Set(list0.map(ev=>(cats.find(c=>c.id===ev.c)||cat0()).color))];
 const bg=!cols.length?'':cols.length>1?'conic-gradient(from 210deg,'+cols.concat(cols[0]).join(',')+')':cols[0],was=evPrev.get(d);evNext.set(d,bg);
 if(bg){const dt=el0('span','evd');dt.style.setProperty('--c',cols[0]);dt.style.background=bg;b.append(dt);b.setAttribute('aria-label',b.getAttribute('aria-label')+', has events');
 if(!still()&&was!==undefined&&was!==bg){if(was){const o=el0('span','evd');o.style.background=was;b.append(o);o.animate([{opacity:1},{opacity:0}],{duration:420,easing:'ease-out',fill:'forwards'}).onfinish=()=>o.remove();dt.animate([{opacity:0},{opacity:1}],{duration:420,easing:'ease-out'})}
@@ -151,7 +151,7 @@ vanish(r,()=>{goneRep([k,...kids]);tasks=tasks.filter(t=>t!==k&&!kids.includes(t
 vanish(r,()=>{dropAhead(rq,k.rd,true);tasks=tasks.filter(t=>t!==k&&!kids.includes(t));endSeries(rq,k.rd);selTasks.delete(k);draw();save()})}]);return}
 [...r.parentNode.children].filter(q=>q._k&&kids.includes(q._k)).forEach(q=>vanish(q,()=>{}));
 vanish(r,()=>{goneRep([k,...kids]);tasks=tasks.filter(t=>t!==k&&!kids.includes(t));selTasks.delete(k);draw();save()})},'act');
-r.append(x,s);
+r.append(x,s);const ta=el0('span','tacts');
 if(k._kind!=null){const w0=k._kind;delete k._kind;if(!still()){
 x.animate([{transform:'scale(.3) rotateY(90deg)',opacity:0},{transform:'scale(1.08)',opacity:1,offset:.6},{transform:'none',opacity:1}],{duration:380,easing:'cubic-bezier(.3,1.2,.5,1)'});
 requestAnimationFrame(()=>{const dw=x.offsetWidth-w0;if(Math.abs(dw)>1)s.animate([{transform:'translateX('+(-dw)+'px)'},{transform:'none'}],{duration:360,easing:'cubic-bezier(.3,1.15,.45,1)'})})}}
@@ -164,12 +164,14 @@ save()},'ghost act star'+(k.s?' on':''));
 st.firstChild.replaceWith(starSvg(k.s));
 const rb=ibtn('repeat',rp?'Repeats: '+repLabel(rp):'Repeat',()=>repeatMenu(rb,k),'ghost act rpt'+(rp?' on':''));
 const bb=ibtn(k.rm!=null?'bell-ringing':'bell',k.rm!=null?'Reminder: '+rmLabel(k):'Remind me',()=>remindMenu(bb,k),'ghost act rmd'+(k.rm!=null?' on':''));const kb=ibtn(k.e?'checkbox':'calendar-event',k.e?'Turn into a task':'Turn into an event',()=>{haptic('toggle');setKind([k],!k.e);flipped($('list'),KEYL,draw);save()},'ghost act kind');
-r.append(kb,bb,rb,st)}
+ta.append(kb,bb,rb,st)}
 if(selTasks.has(k))r.classList.add('picked');
 if(cutSet.has(k))r.classList.add('cut');
 /* phones: a visible way in to the task's actions (a tap on the row does the same) */
 const mo=ibtn('dots-vertical','Actions for '+k.t,()=>toggleSel(r),'ghost more');
-r.append(del,mo);return r
+ta.append(del);r.append(ta,mo);
+/* the buttons float over the end of the text; the text fades out under them only while they show */
+const aw=()=>{const q=ta.getBoundingClientRect();if(q.width)s.style.setProperty('--aw',Math.max(0,s.getBoundingClientRect().right-q.left+6).toFixed(1)+'px')};r.addEventListener('pointerenter',aw);r.addEventListener('focusin',aw);return r
 }
 let listDay=null;
 function list(){
@@ -182,9 +184,9 @@ const leaving=sameDay&&!still()&&!sorting&&L.parentElement?(()=>{const pr=L.pare
 const today=tasks.filter(k=>k.d===sel&&passF(k));
 if(simple){
 const head=el('div',null,'chead');
-const i=bubble('add a task...','Add task or event',v=>{const nk=newItem(v,cats[0].id,stab==='starred'?{s:true}:null);flipped(L,KEYL,draw);const made=[...L.querySelectorAll('.task')].find(x=>x._k===nk);if(made)anim(made,'up');const b=L.querySelector('input.add');if(b)b.focus({preventScroll:true})},true);
+const i=bubble('add a task...','Add task or event',v=>{const nk=newItem(v,cat0().id,stab==='starred'?{s:true}:null);flipped(L,KEYL,draw);const made=[...L.querySelectorAll('.task')].find(x=>x._k===nk);if(made)anim(made,'up');const b=L.querySelector('input.add');if(b)b.focus({preventScroll:true})},true);
 head.append(i,kindToggle(i));L.append(head);
-const cof=k=>cats.find(c=>c.id===k.c)||cats[0];
+const cof=k=>cats.find(c=>c.id===k.c)||cat0();
 const shown=stab==='starred'?today.filter(k=>k.s):today.filter(k=>!isSub(k));
 shown.forEach(k=>{L.append(taskRow(k,cof(k)));if(stab!=='starred')subsOf(k).filter(passF).forEach(q=>L.append(taskRow(q,cof(k),true)))});
 if(stab==='starred'&&!shown.length){const m=el('div','Nothing starred on this day yet.',null,'font-size:13px;color:var(--soft);padding:4px 6px');m.dataset.k='msg-star';L.append(m)}
@@ -196,7 +198,8 @@ i.dataset.c=c.id;
 head.append(el('span',c.name||'Untitled','cat','font-size:13px;font-weight:500;color:'+c.color),i,kindToggle(i));L.append(head);
 today.filter(k=>k.c===c.id&&!isSub(k)).forEach(k=>{L.append(taskRow(k,c));subsOf(k).filter(passF).forEach(q=>L.append(taskRow(q,c,true)))})
 });
-if(!simple&&cats.every(c=>c.h)){const m=el('div','All categories are hidden. Show them again from the category editor.',null,'font-size:13px;color:var(--soft);padding:10px 6px');m.dataset.k='msg-hid';L.append(m)}
+if(!simple&&!cats.length){const m=el('div','Add a category to begin.',null,'font-size:13px;color:var(--soft);padding:10px 6px');m.dataset.k='msg-none';const go=btn('Add a category',()=>{if(!editing)$('edc').click();setTimeout(()=>{const a=$('ed').querySelector('input.add');if(a){a.focus({preventScroll:true});if(a.onclick)a.click()}},60)},'pill');go.style.marginLeft='10px';m.append(go);L.append(m)}
+else if(!simple&&cats.every(c=>c.h)){const m=el('div','All categories are hidden. Show them again from the category editor.',null,'font-size:13px;color:var(--soft);padding:10px 6px');m.dataset.k='msg-hid';L.append(m)}
 if(tfOn()&&!L.querySelector('.task')&&tasks.some(k=>k.d===sel)){const m=el('div','Nothing on this day matches the filter.',null,'font-size:13px;color:var(--soft);padding:6px 6px 0');m.dataset.k='msg-flt';L.append(m)}
 selSync();
 const h1=L.offsetHeight;
@@ -207,6 +210,8 @@ leaving.forEach(o=>{if(nk.has(o.k))return;const g=o.c.cloneNode(true);g.setAttri
 if(sameDay&&oldK.size&&!still()){let i=0;[...L.children].forEach(c=>{const k=KEYL(c)||c.dataset.k;if(k&&!oldK.has(k))c.animate([{opacity:0,transform:'translateY(-4px) scale(.98)'},{opacity:1,transform:'none'}],{duration:260,delay:Math.min(i++*22,140),easing:'cubic-bezier(.25,.8,.35,1)',fill:'backwards'})})}
 }
 let popFresh=null;
+/* every task needs a category: one is made when there are none left */
+function cat0(){if(!cats.length)cats.push({id:uid++,name:'Tasks',color:swatches[nextColor++%swatches.length]});return cats[0]}
 function closePick(){
 const E=$('ed'),pop=E.querySelector('.pop'),go=()=>{picking=null;grow(E,editor)};
 if(!pop||still()){go();return}
@@ -230,7 +235,8 @@ const again=E.querySelector('.cg[data-cid="'+c.id+'"] .grip');if(again)again.foc
 };
 r.append(grip)}
 r.append(dot,name,ibtn(c.h?'eye-closed':'eye',c.h?'Show category':'Hide category (its tasks are kept)',()=>{c.h=!c.h;toggleHide(c)},'ghost'));
-if(cats.length>1)r.append(ibtn('trash','Delete category (tasks move to another)',()=>vanish(g,()=>{cats=cats.filter(o=>o!==c);tasks.forEach(k=>{if(k.c===c.id)k.c=cats[0].id});reps.forEach(r=>{if(r.c===c.id)r.c=cats[0].id});editor();draw()})));
+{const last=cats.length===1,gone=()=>vanish(g,()=>{cats=cats.filter(o=>o!==c);if(last){tasks=tasks.filter(k=>k.c!==c.id);reps=reps.filter(r=>r.c!==c.id)}else{tasks.forEach(k=>{if(k.c===c.id)k.c=cats[0].id});reps.forEach(r=>{if(r.c===c.id)r.c=cats[0].id})}grow(E,editor);draw();save()});
+r.append(ibtn('trash',last?'Delete category':'Delete category (tasks move to another)',()=>{const n=tasks.filter(k=>k.c===c.id).length;if(last&&(n||reps.some(r=>r.c===c.id)))ask('Delete "'+(c.name||'Untitled')+'"?','This is your last category, so its '+(n===1?'task':n?n+' tasks':'repeating tasks')+' will be deleted too. You can still undo it right afterwards.','Delete',gone);else gone()}))}
 g.append(r);E.append(g);
 if(picking===c.id){
 const pop=el('div',null,'pop');
@@ -240,8 +246,11 @@ inp.oninput=()=>{c.color=inp.value;dot.style.setProperty('background',c.color,'i
 spec.append(inp);pop.append(spec);g.append(pop);
 if(popFresh===c.id){popFresh=null;if(!still()){pop.animate([{opacity:0,transform:'scale(.94) translateY(-6px)'},{opacity:1,transform:'none'}],{duration:240,easing:'cubic-bezier(.3,1.4,.5,1)'});[...pop.children].forEach((k,i)=>k.animate([{transform:'scale(.3)',opacity:0},{transform:'none',opacity:1}],{duration:260,delay:30+i*16,easing:'cubic-bezier(.3,1.5,.5,1)',fill:'backwards'}))}}}
 });
+E.classList.toggle('none',!cats.length);
 const add=bubble('add a category...','Add category',v=>{cats.push({id:uid++,name:v,color:swatches[nextColor++%swatches.length]});grow(E,editor);list();E.querySelector('input.add').focus()});
-add.style.marginTop='8px';E.append(add)
+add.style.marginTop='8px';E.append(add);
+/* the add bubble lines up under the last category's name pill */
+const ni=[...E.querySelectorAll('.cg input[type=text]')].pop();if(ni){const er=E.getBoundingClientRect(),nr=ni.getBoundingClientRect();if(nr.width){add.style.marginLeft=(nr.left-er.left-E.clientLeft).toFixed(1)+'px';add.style.maxWidth=nr.width.toFixed(1)+'px'}}
 }
 $('edc').onclick=()=>{
 const E=$('ed');E.getAnimations().forEach(a=>a.cancel());editing=!editing;$('edc').classList.toggle('on',editing);picking=null;
@@ -271,3 +280,5 @@ const c=getComputedStyle(e);
 const a=e.animate([{height:e.offsetHeight+'px',minHeight:c.minHeight,marginTop:c.marginTop,marginBottom:c.marginBottom,paddingTop:c.paddingTop,paddingBottom:c.paddingBottom,opacity:1},{height:'0px',minHeight:'0px',marginTop:'0px',marginBottom:'0px',paddingTop:'0px',paddingBottom:'0px',opacity:0}],{duration:210,easing:'ease',fill:'forwards'});
 glideOn();let fin=false;a.onfinish=a.oncancel=()=>{if(fin)return;fin=true;try{then()}finally{glideOff()}}
 }
+/* the category editor folds away after a press anywhere outside it (menus and dialogs it opened don't count) */
+document.addEventListener('pointerdown',e=>{if(!editing||sorting)return;const t=e.target;if(!t.closest||t.closest('#ed,#edc,.cmenu,.cfm,.gate,#set,#sb'))return;$('edc').click()},true);

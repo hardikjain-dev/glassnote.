@@ -100,7 +100,7 @@ document.addEventListener('pointerdown',m._o,true);document.addEventListener('ke
 const mOpt=(m,ic,label,on,fn)=>{const b=btn(null,fn,'ghost ropt'+(on?' on':''));b.setAttribute('role','menuitemradio');b.setAttribute('aria-checked',!!on);b.append(icon(ic),el('span',label));if(on)b.append(icon('check'));m.append(b);return b};
 function timeMenu(a,k){
 const had=cmenu&&cmenu._a===a;closeMenu();if(had)return;
-const m=el0('div','cmenu rmenu');m._a=a;m.setAttribute('role','menu');
+const m=el0('div','g cmenu rmenu');m._a=a;m.setAttribute('role','menu');
 const done=()=>{haptic(8);flipped($('list'),KEYL,draw);save()};
 m.append(el0('div','rhead','Event time'));
 mOpt(m,'sun','All day',!k.tm,()=>{closeMenu();setTime(k,null,null);quietPast(k);done()});
@@ -126,7 +126,7 @@ function remindMenu(a,k0){
 const had=cmenu&&cmenu._a===a;closeMenu();if(had)return;
 const ks=Array.isArray(k0)?k0:[k0],same=ks.every(x=>x.rm===ks[0].rm),k=Object.assign(Object.create(ks[0]),{rm:same?ks[0].rm:undefined});
 const timed=ks.every(x=>x.e&&x.tm),list0=timed?RM_TIMED:RM_DAY;
-const m=el0('div','cmenu rmenu');m._a=a;m.setAttribute('role','menu');
+const m=el0('div','g cmenu rmenu');m._a=a;m.setAttribute('role','menu');
 const pick=v=>{closeMenu();ks.forEach(t=>{evSync(t,o=>{if(v==null)delete o.rm;else o.rm=v});if(v!=null){t._ring=true;quietPast(t)}});if(v!=null)askNotify();haptic(8);flipped($('list'),KEYL,draw);save()};
 m.append(el0('div','rhead','Remind me'));
 mOpt(m,'bell-off','No reminder',k.rm==null&&same,()=>pick(null));
@@ -239,7 +239,7 @@ return true}
 function paintF(){const b=$('flb');if(!b)return;b.classList.toggle('on',tfOn());b.title=tfOn()?'Filter tasks (on)':'Filter tasks';b.setAttribute('aria-label',b.title)}
 function filterMenu(a){
 const had=cmenu&&cmenu._a===a;closeMenu();if(had)return;
-const m=el0('div','cmenu rmenu fmenu');m._a=a;m.setAttribute('role','menu');
+const m=el0('div','g cmenu rmenu fmenu');m._a=a;m.setAttribute('role','menu');
 const store=()=>{try{localStorage.setItem('glassnote-filter',JSON.stringify({ty:[...TF.ty],st:[...TF.st],fl:[...TF.fl]}))}catch(e){}};
 const apply=()=>{store();paintF();clr.disabled=!tfOn();flipped($('list'),KEYL,draw)};
 const opt=(g,v,ic,label,col)=>{const on=TF[g].has(v),b=btn(null,()=>{const now=!TF[g].has(v);if(now)TF[g].add(v);else TF[g].delete(v);b.classList.toggle('on',now);b.setAttribute('aria-checked',now);

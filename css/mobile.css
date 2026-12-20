@@ -3,7 +3,7 @@
 /* touch screens: no keyboard shortcut chips, and a press shows while your finger is down instead of a hover that sticks */
 @media (hover:none),(pointer:coarse){
 #gn .kb,#gn kbd{display:none!important}
-#gn button:active:not(:disabled){scale:.9;transition:scale .07s cubic-bezier(.3,1.5,.5,1)}
+#gn button:active:not(:disabled){scale:.94;transition:scale .08s ease-out}
 #gn .row>button.main:active,#gn .card>button.main:active{scale:.97}
 #gn #cal button:active{background:var(--hov)}
 #gn .task:active:not(.swiping){background:var(--btn)}
@@ -27,7 +27,7 @@ html.setpage,html.setpage body{overflow:hidden;overscroll-behavior:none}
 #gn .task.arm::after{opacity:1;scale:1.2}
 
 /* send button next to the box you type a task in */
-#gn button.sendb{flex:none;width:30px!important;height:30px!important;margin-left:6px;font-size:16px!important;opacity:.45;background:var(--btn);transition:opacity .15s,background .2s,scale .32s cubic-bezier(.3,1.5,.5,1)}
+#gn button.sendb{flex:none;width:30px!important;height:30px!important;margin-left:6px;font-size:16px!important;opacity:.45;background:var(--btn);transition:opacity .15s,background .2s,scale .22s cubic-bezier(.25,1.2,.5,1)}
 #gn button.sendb.on{opacity:1;background:#7d9fe0;border-color:#7d9fe0}
 #gn button.sendb.on i{color:#fff!important}
 #gn .tbody button.sendb{width:28px!important;height:28px!important}

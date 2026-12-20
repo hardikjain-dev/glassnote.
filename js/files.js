@@ -84,12 +84,6 @@ const title=el('input',null,null,'flex:1;min-width:0;width:100%;height:38px;padd
 title.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();text.focus()}};
 title.oninput=()=>{n.title=title.value;n.m=Date.now();labels[n.id].textContent=n.title||'Untitled';pill()};
 const [tools,text]=editorFor(n);
-const bar=el('div',null,'nbar');
-const pick=el('select');pick.setAttribute('aria-label','Move to folder');
-[{id:'',name:'All files'},...folders.map(f=>({id:f.id,name:pathOf(f)})).sort((a,b)=>a.name.localeCompare(b.name))].forEach(f=>{const o=el('option',f.name||'Untitled');o.value=f.id;pick.append(o)});
-pick.value=n.f===null?'':n.f;pick.onchange=()=>{n.f=pick.value?Number(pick.value):null;cur=n.f};
-const npal=ibtn('palette','Icon color',()=>colorMenu(npal,n,()=>{npal.style.color=n.col||''}),'ghost');if(n.col)npal.style.color=n.col;
-bar.append(el('span','Folder:'),pick,npal,ibtn('trash','Delete note',()=>ask('Delete "'+(n.title||'Untitled')+'"?','This note will be deleted. You can still undo it right afterwards.','Delete',()=>fadeOut($('body'),()=>remove(n)))));
 const tw=el('div',null,'tw');tw.append(tools);
 const th=el('div',null,'ntitle'),hide=ibtn('chevron-up','Hide or show formatting',()=>fmt(!fmtHide,true),'ghost fmtbtn');th.append(title,hide);
 /* the formatting row folds away; the choice is remembered for every note */
@@ -105,7 +99,7 @@ const a=tw.animate([{height:(v?h:0)+'px',opacity:v?1:0},{height:(v?0:h)+'px',opa
 a.onfinish=()=>{done();a.cancel()}
 };
 fmt(fmtHide,false);
-B.append(th,tw,text,bar);if(text._grow)text._grow()
+B.append(th,tw,text);if(text._grow)text._grow()
 }
 
 /* drag an open tab sideways to reorder it ("My files" always stays first) */
