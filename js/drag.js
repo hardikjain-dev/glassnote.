@@ -132,17 +132,19 @@ const g=el0('div','tok'),pl=icon('plus');pl.classList.add('tp');
 g.style.setProperty('--cbg',color);g.append(el0('span','tc'),el0('span','tl',label),pl);
 g.style.width=r.width+'px';g.style.height=r.height+'px';g.style.borderRadius=rad;return g
 };
-/* row -> bubble: the edge on the pointer's side turns into the bubble right away, while the edge on the
-   task panel's side holds on a moment and then snaps after it, so the row stretches out of the panel */
+/* row -> bubble: a gooey stretch. The edge on the pointer's side leaves first and the edge on the task
+   panel's side stays tethered a moment, overshoots a little as it lets go, then settles; the corner
+   radius follows the stretch (never snaps) so the row pulls out of the panel like taffy */
 const morphAxis=(lo,hi,c,half,p,lead,trail)=>{const a=p<lo?lead:p>hi?trail:lead,b=p<lo?trail:p>hi?lead:lead;
 return [lo+(c-half-lo)*a,hi+(c+half-hi)*b]};
-const morph=()=>{const m=st.mo,t=performance.now()-m.t0,o=k=>1-Math.pow(1-Math.max(0,Math.min(1,k)),3);
-const lead=o(t/240),trail=o((t-50)/380),h=m.S/2;
+const morph=()=>{const m=st.mo,t=performance.now()-m.t0,cl=k=>Math.max(0,Math.min(1,k)),o=k=>1-Math.pow(1-cl(k),3),
+bk=k=>{k=cl(k);const c=1.35;return 1+(c+1)*Math.pow(k-1,3)+c*Math.pow(k-1,2)};
+const lead=o(t/260),trail=bk((t-70)/380),h=m.S/2;
 const [x0,x1]=morphAxis(m.r.left,m.r.right,st.cx,h,m.px,lead,trail),[y0,y1]=morphAxis(m.r.top,m.r.bottom,st.cy,h,m.py,lead,trail);
-const w=x1-x0,hh=y1-y0,g=st.g;
-g.style.width=w+'px';g.style.height=hh+'px';g.style.borderRadius=(m.rad+(Math.min(w,hh)/2-m.rad)*lead)+'px';
+const w=Math.max(m.S*.8,x1-x0),hh=Math.max(m.S*.8,y1-y0),g=st.g,pr=(lead+Math.min(1,trail))/2;
+g.style.width=w+'px';g.style.height=hh+'px';g.style.borderRadius=(m.rad+(h-m.rad)*pr)+'px';
 g.style.transform=place0((x0+x1)/2,(y0+y1)/2);
-if(t>=430){g.style.width=g.style.height=m.S+'px';g.style.borderRadius='50%';st.mo=null}};
+if(t>=470){g.style.width=g.style.height=m.S+'px';g.style.borderRadius='50%';st.mo=null}};
 const loop=()=>{
 if(!st.g)return;
 {const a=fk(.34);st.cx+=(st.x-st.cx)*a;st.cy+=(st.y-st.cy)*a}

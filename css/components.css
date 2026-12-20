@@ -4,11 +4,11 @@
 #gn.still *{transition:none!important}
 /* press bounce, the same one the calendar days use, on every standalone button (uses "scale" so it stacks with the hover lift).
    Pressing dips to 94% in .08s, letting go eases back in .22s with a hint of spring. Tabs and switches keep their own. */
-#gn button{transition:transform .15s,background .15s,opacity .15s,scale .22s cubic-bezier(.25,1.2,.5,1)}
-#gn button.ghost{transition:background .2s,border-color .2s,box-shadow .2s,transform .15s,opacity .15s,scale .22s cubic-bezier(.25,1.2,.5,1)}
+#gn button{transition:transform .15s,background .15s,opacity .15s,scale .2s cubic-bezier(.25,1.2,.5,1)}
+#gn button.ghost{transition:background .2s,border-color .2s,box-shadow .2s,transform .15s,opacity .15s,scale .2s cubic-bezier(.25,1.2,.5,1)}
 #gn #tT,#gn #tN{transition:background .2s,border-color .2s,box-shadow .2s,transform .15s,opacity .15s,scale .3s cubic-bezier(.3,2.2,.5,1)}
-#gn button:active{scale:.94;transition-duration:.15s,.15s,.15s,.08s}
-#gn button.ghost:active{scale:.94;transition-duration:.2s,.2s,.2s,.15s,.15s,.08s}
+#gn button:active{scale:.93;transition-duration:.15s,.15s,.15s,.072s}
+#gn button.ghost:active{scale:.93;transition-duration:.2s,.2s,.2s,.15s,.15s,.072s}
 #gn .row>button.main:active,#gn .card>button.main:active{scale:.97}
 /* no outline around text fields while typing */
 #gn input[type=text]:focus,#gn input[type=text]:focus-visible,#gn textarea:focus,#gn select:focus,#gn .rich:focus{outline:0}

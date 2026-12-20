@@ -63,7 +63,7 @@ const cg=el('span',null,'bgrp cplus');cg.setAttribute('role','group');cg.setAttr
 {const cx=el('span',null,'cx'),pl=ibtn('plus','Create',()=>{if(!COARSE.matches&&!cg.classList.contains('open'))return;cset(!cg.classList.contains('open'))},'ghost cpb');
 const nf=ibtn('folder-plus','New folder',()=>{const f={id:uid++,name:'New folder',p:cur};folders.push(f);go(f.id)},'ghost'),nn=ibtn('file-plus','New note',newNote,'ghost'),nv=ibtn('microphone-plus','New voice note',newVoice,'ghost');
 cx.append(nf,nn,nv);cg.append(pl,cx);
-let out=null;const cset=o=>{cg.classList.toggle('open',o);cx.style.width=o?cx.scrollWidth+'px':'';pl.setAttribute('aria-expanded',String(o));cx.querySelectorAll('button').forEach(b=>b.tabIndex=o?0:-1);if(out){document.removeEventListener('pointerdown',out);out=null}if(o&&COARSE.matches){out=e=>{if(!cg.contains(e.target))cset(false)};document.addEventListener('pointerdown',out)}};
+let out=null;const cset=o=>{cg.classList.toggle('open',o);cx.style.width=o?(cx.lastElementChild.offsetLeft+cx.lastElementChild.offsetWidth)+'px':'';pl.setAttribute('aria-expanded',String(o));cx.querySelectorAll('button').forEach(b=>b.tabIndex=o?0:-1);if(out){document.removeEventListener('pointerdown',out);out=null}if(o&&COARSE.matches){out=e=>{if(!cg.contains(e.target))cset(false)};document.addEventListener('pointerdown',out)}};
 pl.setAttribute('aria-expanded','false');cx.querySelectorAll('button').forEach(b=>b.tabIndex=-1);
 cx.style.setProperty('--n','3');
 if(!COARSE.matches){cg.onmouseenter=()=>cset(true);cg.onmouseleave=()=>{if(!cg.contains(document.activeElement)||!document.activeElement.matches(':focus-visible'))cset(false)}}
@@ -193,5 +193,5 @@ if(touch){document.addEventListener('touchmove',block,{passive:false});s.timer=s
 })();
 function tab(t){$('vT').style.display=t?'flex':'none';$('vN').style.display=t?'none':'block';$('tT').classList.toggle('on',t);$('tN').classList.toggle('on',!t);panelsIn([...$(t?'vT':'vN').children]);if(!t)pill()}
 /* panels that show up surface out of a soft blur, like the logo's opening, only quicker */
-function panelsIn(cs){if(still())return;cs.forEach((c,i)=>{c.getAnimations().forEach(a=>{if(a._pin)a.cancel()});const a=c.animate([{opacity:0,filter:'blur(6px)',transform:'translateY(8px) scale(.985)'},{opacity:getComputedStyle(c).opacity,filter:'blur(0px)',transform:'none'}],{duration:380,delay:i*45,easing:'cubic-bezier(.16,1,.3,1)',fill:'backwards'});a._pin=1})}
+function panelsIn(cs){if(still())return;cs.forEach((c,i)=>{c.getAnimations().forEach(a=>{if(a._pin)a.cancel()});const a=c.animate([{opacity:0,filter:'blur(6px)',transform:'translateY(8px) scale(.985)'},{opacity:getComputedStyle(c).opacity,filter:'blur(0px)',transform:'none'}],{duration:437,delay:70+i*52,easing:'cubic-bezier(.16,1,.3,1)',fill:'backwards'});a._pin=1})}
 $('tT').onclick=()=>{if(!$('tT').classList.contains('on'))haptic('thwip');tab(true)};$('tN').onclick=()=>{if(!$('tN').classList.contains('on'))haptic('thwip');tab(false)};

@@ -153,7 +153,8 @@ let bg={type:'default'},wall='';
 try{wall=localStorage.getItem(WALL)||''}catch(e){}
 const mixHex=(a,b,k)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.substr(i,2),16)*k+parseInt(b.substr(i,2),16)*(1-k)).toString(16).padStart(2,'0')).join('');
 const softStop=c=>dark?mixHex(c,'#1a1c22',.5):mixHex(c,'#ffffff',.8),gPrev=a=>a.map(softStop);
-const presetDot=p=>dark?(p.dark?mixHex(p.dark[1]||p.dark[0],p.dark[0],.85):'#27344a'):p.dot;
+const presetDot=p=>{const c=dark?p.dark:p.light;if(!c)return dark?'linear-gradient(135deg,#5a6e92,#33415c)':'linear-gradient(135deg,#eef4fc,#bcd2ee)';if(c.length<2)return dark?'linear-gradient(135deg,#59606c,#363a44)':'linear-gradient(135deg,#f6f7f9,#d3d7dd)';
+const L=x=>mixHex('#ffffff',x,dark?.34:.28),k=c.map(L);return 'radial-gradient(circle at 20% 22%,'+k[1]+' 0,transparent 62%),radial-gradient(circle at 84% 80%,'+k[3]+' 0,transparent 62%),radial-gradient(circle at 70% 12%,'+k[2]+' 0,transparent 55%),'+L(c[0])};
 let lastBgType='';
 function paintBg(){
 const G=$('gn').style;
