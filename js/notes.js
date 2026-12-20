@@ -2,7 +2,7 @@ let folders=[{id:1,name:'School'},{id:2,name:'Work'},{id:4,name:'Personal'}];
 let notes=[{id:3,title:'Welcome',body:'Open a folder or make a new note.',f:null,m:Date.now()}];
 let open=[],active=null,cur=null,grid=true,undoTimer=0,undoAnim=null,starView=false,fmtHide=false;
 try{fmtHide=localStorage.getItem('glassnote-fmt')==='1'}catch(_){}
-const day=t=>new Date(t).toLocaleDateString('en-US',{month:'short',day:'numeric'});
+const DAYF=new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric'}),day=t=>DAYF.format(new Date(t));
 function ensureTab(smooth){
 const S=$('strip'),a=$('tabs').querySelector('.tab.on')||$('tabs').querySelector('.tab'),pl=$('tabs').querySelector('[data-k=plus]');
 if(!S||!a||!S.clientWidth)return;
@@ -57,7 +57,10 @@ if(/^(center|right|justify)$/.test(ta)&&/^(DIV|P|H2|LI|UL|OL)$/.test(tag))e.styl
 walk(x,e);to.append(e)});
 walk(doc.body,out);return out.innerHTML
 }
-const preview=n=>new DOMParser().parseFromString(clean(rich(n)).replace(/<(br|\/div|\/p|\/li|\/h2|div|ul|ol)\b[^>]*>/gi,' $&'),'text/html').body.textContent.replace(/\s+/g,' ').trim();
+/* a note's plain-text preview is worked out once per version of its text */
+const prevMemo=new WeakMap();
+const preview=n=>{const m=prevMemo.get(n);if(m&&m[0]===n.body&&m[1]===n.rich)return m[2];const v=preview0(n);prevMemo.set(n,[n.body,n.rich,v]);return v};
+const preview0=n=>new DOMParser().parseFromString(clean(rich(n)).replace(/<(br|\/div|\/p|\/li|\/h2|div|ul|ol)\b[^>]*>/gi,' $&'),'text/html').body.textContent.replace(/\s+/g,' ').trim();
 let syncTools=()=>{};
 let stq=0,stT=0;document.addEventListener('selectionchange',()=>{if(stq)return;const wait=Math.max(0,stT+90-performance.now());stq=setTimeout(()=>requestAnimationFrame(()=>{stq=0;stT=performance.now();syncTools()}),wait)});
 function editorFor(n){
