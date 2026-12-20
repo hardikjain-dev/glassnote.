@@ -79,6 +79,9 @@ const NS='http://www.w3.org/2000/svg';
    Each letter is glass (the #lg filter). The light is one gradient laid across the whole word, so it
    moves through the letters as a single band. See logoForm (opening), sweep and logoPlay (hover, click or tap). */
 let logoIntro=false,logoAt=0;
+const LOGOKEY='glassnote-logo';
+let logoHidden=false;try{logoHidden=localStorage.getItem(LOGOKEY)==='off'}catch(e){}
+
 function logo(intro){
 const L=$('logo');L.textContent='';
 const s=document.createElementNS(NS,'svg');s.setAttribute('height','62');s.setAttribute('aria-hidden','true');L.append(s);
@@ -93,6 +96,7 @@ logoBind(s);
 if(typeof gateLogo==='function')gateLogo();
 /* the opening plays on every load. The logo is redrawn a few times while the page starts (theme, fonts, saved settings),
    so a redraw during the opening picks it up where it was instead of cutting it off */
+if(logoHidden){s.classList.add('off');return}
 if(still())return;
 if(intro&&!logoIntro){logoIntro=true;logoAt=performance.now();logoForm(s,0)}
 else if(logoAt&&performance.now()-logoAt<1600)logoForm(s,performance.now()-logoAt)
@@ -122,7 +126,7 @@ requestAnimationFrame(step)}
    and because neighbours overlap in time, at any moment the lift across the word is a bell curve that moves along */
 const BELL=(()=>{const k=[];for(let i=0;i<=12;i++){const t=i/12,z=(t-.5)/.17;k.push({offset:t,v:Math.exp(-z*z/2)})}return k})();
 function logoPlay(svg,x){
-if(still()||!svg||svg._busy)return;svg._busy=1;
+if(still()||!svg||svg._busy||svg.classList.contains('off'))return;svg._busy=1;
 const gs=[...svg.querySelectorAll('g.lt')],R=svg.getBoundingClientRect(),W=(svg.viewBox.baseVal&&svg.viewBox.baseVal.width)||R.width;
 const mx=x==null?0:(x-R.left)*W/R.width,D=330,step=W/gs.length,LAG=34;let end=0;
 gs.forEach(g=>{const b=g.getBBox(),d=Math.abs(b.x+b.width/2-mx)/step*LAG,gl=g.querySelector('text.gl');end=Math.max(end,d);
@@ -132,13 +136,22 @@ if(gl){gl._f=gl._f||gl.style.fill;gl.style.fill='url(#glint)';gl.animate(BELL.ma
 setTimeout(()=>{svg._busy=0;gs.forEach(g=>{const gl=g.querySelector('text.gl');if(gl&&gl._f!=null)gl.style.fill=gl._f})},end+D+20)}
 function logoBind(svg){
 svg.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')logoPlay(svg,e.clientX)});
-/* a click replays the same ripple from where you clicked */
-svg.addEventListener('click',e=>{if(e.pointerType&&e.pointerType!=='mouse')return;logoPlay(svg,e.clientX)});
-/* touch never hovers: a tap plays it from under the finger */
-svg.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;haptic('thwip');logoPlay(svg,e.clientX)})}
+/* a click or tap fades the word away, and another brings it back with the opening (remembered on this device) */
+svg.addEventListener('click',()=>{if(e2(svg))return;haptic('thwip');logoToggle()})}
+const e2=svg=>!!(svg.closest&&svg.closest('.gate'));
+function logoToggle(){
+const svg=$('logo').querySelector('svg');if(!svg)return;
+logoHidden=!logoHidden;try{if(logoHidden)localStorage.setItem(LOGOKEY,'off');else localStorage.removeItem(LOGOKEY)}catch(e){}
+const gs=[...svg.querySelectorAll('g.lt')];gs.forEach(g=>g.getAnimations().forEach(a=>a.cancel()));svg._busy=0;
+if(!logoHidden){svg.classList.remove('off');logoForm(svg,0);return}
+if(still()){svg.classList.add('off');return}
+/* the opening played backwards: letters sink into frosted blur, from the last one to the first */
+svg._busy=1;const n=gs.length,D=420,G=30;
+gs.forEach((g,i)=>g.animate([{opacity:1,filter:'blur(0px)',transform:'none'},{opacity:0,filter:'blur(8px)',transform:'translateY(10px) scale(.96)'}],{duration:D,delay:(n-1-i)*G,easing:'cubic-bezier(.5,0,.75,0)',fill:'forwards'}));
+setTimeout(()=>{if(!logoHidden){return}svg.classList.add('off');gs.forEach(g=>g.getAnimations().forEach(a=>a.cancel()));svg._busy=0},D+(n-1)*G+20)}
 function gateLogo(){
 const old=document.querySelector('#gate svg');if(!old)return;
-const copy=$('logo').firstChild.cloneNode(true);delete copy.dataset.busy;
+const copy=$('logo').firstChild.cloneNode(true);delete copy.dataset.busy;copy.classList.remove('off');
 const g2=copy.querySelector('linearGradient');if(g2){g2.id='lgsw2';copy.querySelectorAll('text.gl').forEach(t=>t.style.fill='url(#lgsw2)')}
 logoBind(copy);
 old.replaceWith(copy)

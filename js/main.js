@@ -247,7 +247,7 @@ if(!kept)$('bgmsg').textContent="Showing it now, but there isn't room to save it
 };
 img.src=url
 };
-let theme='system',autoMove=false,simple=false,stab='all';
+let theme='system',autoMove=true,simple=false,stab='all';
 const selTasks=new Set(),selItems=new Set(),cutSet=new Set();let barOn=false,nBarOn=false,nsb=null;
 const mq=matchMedia('(prefers-color-scheme: dark)');
 function showTheme(){
@@ -629,7 +629,7 @@ location.reload()
 }
 
 /* this device's own settings (size, scroll bars, app icon, filters, note toolbar, reminder state): a reset clears them too */
-const PREFS=[ZKEY,'glassnote-nosb','glassnote-icon','glassnote-filter','glassnote-fmt','glassnote-rung','glassnote-snooze'];
+const PREFS=[ZKEY,'glassnote-logo','glassnote-nosb','glassnote-icon','glassnote-filter','glassnote-fmt','glassnote-rung','glassnote-snooze'];
 function wipeDevice(keys){wiping=true;keys.forEach(store.del);Promise.race([mediaWipe(),new Promise(r=>setTimeout(r,800))]).finally(()=>location.reload())}
 function confirmGate(kind){
 const del=kind==='delete',signed=!!user;
@@ -1355,11 +1355,12 @@ c.animate([{transform:'none',opacity:1},{transform:'scale(.92)',opacity:0}],{dur
 }
 save()
 }
-/* one step at a time: a press while a step is still playing waits for it to finish */
-const HIST_FADE=140,HIST_FOLD=200,HIST_MS=HIST_FADE+HIST_FOLD+40;
-let histQ=[],histT=0;
-function histPress(d){if(histQ.length<20)histQ.push(d);if(!histT)histRun()}
-function histRun(){const d=histQ.shift();if(d==null){histT=0;return}histGo(d);histT=setTimeout(histRun,still()?0:HIST_MS)}
+/* every press acts at once: a step still playing jumps to its end, and the next one starts from there */
+const HIST_FADE=140,HIST_FOLD=200;
+function histPress(d){histFlush();histGo(d)}
+function histFlush(){
+[...$('list').children].forEach(c=>{if(c._ghost)c.remove();else c.getAnimations().forEach(a=>{try{a.finish()}catch(e){}})});
+$('body').querySelectorAll('.card,.row').forEach(c=>{if(c._ghost)c.remove();else c.getAnimations().forEach(a=>{try{a.finish()}catch(e){}})})}
 /* undo and redo play the change backwards: rows that come back unfold, rows that go fold away, moved rows glide, ticks untick */
 function histPlay(L,olds,first,doneWas){
 const now=new Map();[...L.children].forEach(c=>{const k=KEYL(c);if(k)now.set(k,c)});
@@ -1389,7 +1390,7 @@ if(flips.length){L.offsetWidth;flips.forEach(([r,x,k])=>{x.checked=!!k.done;r.cl
 document.addEventListener('keydown',e=>{
 if(!(e.ctrlKey||e.metaKey)||e.altKey||$('gate'))return;
 const k=e.key.toLowerCase();
-if((k==='z'||k==='y')&&(!inField()||emptyAdd())){e.preventDefault();if(!e.repeat)histPress(k==='y'||e.shiftKey?1:-1)}
+if((k==='z'||k==='y')&&(!inField()||emptyAdd())){e.preventDefault();histPress(k==='y'||e.shiftKey?1:-1)}
 });
 
 /* ---------- copy, cut and paste tasks ---------- */
