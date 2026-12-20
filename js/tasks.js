@@ -240,7 +240,7 @@ inp.oninput=()=>{c.color=inp.value;dot.style.setProperty('background',c.color,'i
 spec.append(inp);pop.append(spec);g.append(pop);
 if(popFresh===c.id){popFresh=null;if(!still()){pop.animate([{opacity:0,transform:'scale(.94) translateY(-6px)'},{opacity:1,transform:'none'}],{duration:240,easing:'cubic-bezier(.3,1.4,.5,1)'});[...pop.children].forEach((k,i)=>k.animate([{transform:'scale(.3)',opacity:0},{transform:'none',opacity:1}],{duration:260,delay:30+i*16,easing:'cubic-bezier(.3,1.5,.5,1)',fill:'backwards'}))}}}
 });
-const add=bubble('add a category...','Add category',v=>{cats.push({id:uid++,name:v,color:swatches[nextColor++%swatches.length]});grow(E,editor);list();E.querySelector('input.add').focus()},true);
+const add=bubble('add a category...','Add category',v=>{cats.push({id:uid++,name:v,color:swatches[nextColor++%swatches.length]});grow(E,editor);list();E.querySelector('input.add').focus()});
 add.style.marginTop='8px';E.append(add)
 }
 $('edc').onclick=()=>{

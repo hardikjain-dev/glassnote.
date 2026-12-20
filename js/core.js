@@ -95,16 +95,14 @@ if(intro&&!logoIntro&&!still()){logoIntro=true;logoForm(s)}
 }
 logo();
 if(document.fonts)document.fonts.load("900 46px 'Playfair Display'").then(()=>logo(true),()=>logo(true));
-/* the word forms: each letter condenses out of a soft blur, falls into place on a spring, and the
-   full stop lands last with a drop; then a slow band of light crosses the finished word */
+/* the word forms: each letter surfaces out of frosted blur and settles with a slow, even glide (no
+   bounce), one after another, then a long band of light passes through the finished glass */
 function logoForm(svg){
 if(still()||!svg)return;
-const gs=[...svg.querySelectorAll('g.lt')],n=gs.length;svg._busy=1;
+const gs=[...svg.querySelectorAll('g.lt')],n=gs.length,D=1150,G=60;svg._busy=1;
 gs.forEach((g,i)=>{g.style.transform='';
-if(i===n-1)g.animate([{opacity:0,transform:'translateY(-34px) scale(.6)'},{opacity:1,transform:'translateY(0) scale(1.25,.7)',offset:.55},{transform:'translateY(-7px) scale(.92,1.1)',offset:.75},{transform:'translateY(0) scale(1.05,.95)',offset:.9},{opacity:1,transform:'none'}],{duration:900,delay:260+i*75,easing:'cubic-bezier(.45,0,.4,1)',fill:'backwards'});
-else g.animate([{opacity:0,filter:'blur(7px)',transform:'translateY(-16px) rotate('+(i%2?6:-6)+'deg) scale(1.3)'},{opacity:1,filter:'blur(0px)',offset:.5},{transform:'translateY(2px) rotate(0deg) scale(.97,1.04)',offset:.72},{opacity:1,filter:'blur(0px)',transform:'none'}],{duration:980,delay:120+i*75,easing:'cubic-bezier(.2,.75,.25,1)',fill:'backwards'})});
-const end=260+(n-1)*75+900;
-setTimeout(()=>{svg._busy=0;sweep(svg,1,1300)},end-250)}
+g.animate([{opacity:0,filter:'blur(8px)',transform:'translateY(10px) scale(.96)'},{opacity:1,filter:'blur(0px)',transform:'none'}],{duration:D,delay:100+i*G,easing:'cubic-bezier(.16,1,.3,1)',fill:'backwards'})});
+setTimeout(()=>{svg._busy=0;sweep(svg,1,1700)},100+(n-1)*G+D*.55)}
 /* a band of light glides across the word (dir 1: left to right) */
 function sweep(svg,dir,ms){
 const gr=svg.querySelector('linearGradient');if(!gr||svg._sw||still())return;svg._sw=1;
@@ -114,27 +112,22 @@ const step=now=>{const k=Math.min(1,(now-t0)/D),p=ease(k),off=dir>0?-80+p*(W+160
 gr.setAttribute('gradientTransform','translate('+off.toFixed(1)+' 0)');
 if(k<1&&svg.isConnected)requestAnimationFrame(step);else{svg._sw=0;if(!svg._hov)svg.querySelectorAll('text.gl').forEach(t=>t.style.opacity='')}};
 requestAnimationFrame(step)}
-/* hovering: the word becomes a liquid surface under the cursor. Letters near it rise, swell and lean
-   toward it on springs, the light follows the cursor through the glass, and everything settles with a
-   soft wobble when you leave. Touch: a finger-width swell travels across the word. */
+/* hovering: a soft light rides along with the cursor through the glass, and the letters under it lift
+   a couple of pixels, gliding (never bouncing) back when you leave. */
 function logoLive(svg){
 if(svg._live)return svg._live;
 const gs=[...svg.querySelectorAll('g.lt')],gr=svg.querySelector('linearGradient'),gl=[...svg.querySelectorAll('text.gl')];
-const st=gs.map(()=>({y:0,vy:0,s:0,vs:0,r:0,vr:0})),L={mx:null,raf:0,cx:[],lightX:null,lv:0};
+const st=gs.map(()=>0),L={mx:null,raf:0,cx:[],lightX:null,lv:0};
 const measure=()=>{const R=svg.getBoundingClientRect(),W=(svg.viewBox.baseVal&&svg.viewBox.baseVal.width)||R.width,k=W/R.width;L.k=k;L.left=R.left;L.cx=gs.map(g=>{const b=g.getBBox();return b.x+b.width/2})};
 let last=0;
 const frame=now=>{L.raf=0;const dt=Math.min(32,last?now-last:16)/16.667;last=now;let moving=false;
-const mx=L.mx;
-gs.forEach((g,i)=>{const o=st[i];let ty=0,ts=0,tr=0;
-if(mx!=null){const d=(L.cx[i]-mx)/34,f=Math.exp(-d*d);ty=-7*f;ts=.09*f;tr=Math.max(-1,Math.min(1,d))*-5*f}
-/* springs: a little bouncy, settle in about half a second */
-const K=.16*dt,C=Math.pow(.74,dt);
-o.vy=(o.vy+(ty-o.y)*K)*C;o.y+=o.vy*dt;o.vs=(o.vs+(ts-o.s)*K)*C;o.s+=o.vs*dt;o.vr=(o.vr+(tr-o.r)*K)*C;o.r+=o.vr*dt;
-if(Math.abs(o.vy)+Math.abs(ty-o.y)>.02||Math.abs(o.vs)+Math.abs(ts-o.s)>.0005||Math.abs(o.vr)+Math.abs(tr-o.r)>.02)moving=true;
-g.style.transform=(Math.abs(o.y)<.01&&Math.abs(o.s)<.0005&&Math.abs(o.r)<.01)?'':'translateY('+o.y.toFixed(2)+'px) rotate('+o.r.toFixed(2)+'deg) scale('+(1+o.s*.6).toFixed(4)+','+(1+o.s).toFixed(4)+')'});
-/* the light: rides with the cursor, fades in and out */
-const want=mx!=null&&!svg._sw?1:0;L.lv+=(want-L.lv)*Math.min(1,.15*dt);if(Math.abs(want-L.lv)>.01)moving=true;
-if(!svg._sw){if(mx!=null)L.lightX=L.lightX==null?mx:L.lightX+(mx-L.lightX)*Math.min(1,.22*dt);if(L.lightX!=null){gr.setAttribute('gradientTransform','translate('+(L.lightX+45).toFixed(1)+' 0)');if(mx!=null&&Math.abs(mx-L.lightX)>.3)moving=true}
+const mx=L.mx,ease=Math.min(1,.14*dt);
+gs.forEach((g,i)=>{let ty=0;
+if(mx!=null){const d=(L.cx[i]-mx)/40;ty=-2.5*Math.exp(-d*d)}
+st[i]+=(ty-st[i])*ease;if(Math.abs(ty-st[i])>.01)moving=true;
+g.style.transform=Math.abs(st[i])<.01?'':'translateY('+st[i].toFixed(2)+'px)'});
+const want=mx!=null&&!svg._sw?1:0;L.lv+=(want-L.lv)*Math.min(1,.1*dt);if(Math.abs(want-L.lv)>.01)moving=true;
+if(!svg._sw){if(mx!=null)L.lightX=L.lightX==null?mx:L.lightX+(mx-L.lightX)*Math.min(1,.12*dt);if(L.lightX!=null){gr.setAttribute('gradientTransform','translate('+(L.lightX+45).toFixed(1)+' 0)');if(mx!=null&&Math.abs(mx-L.lightX)>.3)moving=true}
 const op=(L.lv*(dark?.6:1)).toFixed(3);gl.forEach(t=>t.style.opacity=op)}
 if(moving&&svg.isConnected)L.raf=requestAnimationFrame(frame);else last=0};
 L.kick=()=>{if(!L.raf){last=0;L.raf=requestAnimationFrame(frame)}};
@@ -146,9 +139,8 @@ svg.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||!svg._hov)ret
 svg.addEventListener('pointerleave',e=>{if(!svg._live||e.pointerType!=='mouse')return;svg._hov=0;svg._live.mx=null;svg._live.kick()});
 /* a click plays the whole forming animation again */
 svg.addEventListener('click',()=>{if(svg._busy||still())return;svg._hov=0;if(svg._live){svg._live.mx=null}haptic('thwip');svg.querySelectorAll('g.lt').forEach(g=>g.style.transform='');logoForm(svg)});
-/* touch never hovers: a swell runs across the word under a tap */
-svg.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'||still()||svg._busy||svg._run)return;haptic('thwip');const L=logoLive(svg);L.measure();svg._run=1;const R=svg.getBoundingClientRect(),t0=performance.now(),D=900;
-const go=now=>{const k=Math.min(1,(now-t0)/D);L.at(R.left-20+(R.width+40)*(k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2));if(k<1)requestAnimationFrame(go);else{svg._run=0;L.mx=null;L.kick()}};requestAnimationFrame(go)})}
+/* touch never hovers: a tap sends the band of light across the word */
+svg.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'||still()||svg._busy||svg._sw)return;haptic('thwip');sweep(svg,1,1100)})}
 function gateLogo(){
 const old=document.querySelector('#gate svg');if(!old)return;
 const copy=$('logo').firstChild.cloneNode(true);delete copy.dataset.busy;
