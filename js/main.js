@@ -467,7 +467,8 @@ email.value=typed||'';
 if(!create){const f=small('Forgot password?',()=>{say('');forgotGate(email.value)});f.classList.add('forgot');form.append(f)}
 const go=submit(form,create?'Create account':'Sign in');
 const links=el('div',null,'links');
-links.append(small(create?'I already have an account':'Create an account',()=>{say('');emailGate(!create,email.value)}),small('Back',()=>{say('');signInGate()}));
+links.append(small(create?'I already have an account':'Create an account',()=>{say('');emailGate(!create,email.value)}));
+links.append(small('Back',()=>{say('');signInGate()}));
 form.append(links);
 form.onsubmit=async e=>{
 e.preventDefault();
