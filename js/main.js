@@ -56,7 +56,7 @@ lensRegion(L,w,h);
 e.style.backdropFilter='url(#'+L.id+') blur(var(--bl,var(--blur))) saturate(var(--sat))'
 }
 /* the filter region reaches past the panel by the blur's reach, so the blur never runs into an empty edge */
-function lensRegion(L,w,h){const b=Math.max(parseFloat($('gn').style.getPropertyValue('--blur'))||14,18),M=Math.ceil(b*2.6)+10,f=L.f;f.setAttribute('x',-M);f.setAttribute('y',-M);f.setAttribute('width',w+2*M);f.setAttribute('height',h+2*M)}
+function lensRegion(L,w,h){const b=(parseFloat($('gn').style.getPropertyValue('--blur'))||14)*1.15,M=Math.ceil(b*2.6)+10,f=L.f;f.setAttribute('x',-M);f.setAttribute('y',-M);f.setAttribute('width',w+2*M);f.setAttribute('height',h+2*M)}
 function lensOn(e){if(!canWarp||!lensRef||!lensSvg||lenses.has(e))return;lenses.set(e,{id:'lens'+(++lensId)});lensWatch.observe(e);buildLens(e)}
 /* the refraction is the costliest part of the glass, and the browser redraws it on every frame while something inside a panel scrolls,
    so it pauses during a panel's scroll (not the page's own, which moves the panels anyway) */
@@ -113,7 +113,7 @@ for(const k in v)G.setProperty('--'+k,'rgba(255,255,255,'+mix(...v[k]).toFixed(3
 G.setProperty('--lfi','rgba(255,255,255,'+Math.max(dark?.03:.06,mix(...v.lf)-mix(...v.p1)*.9).toFixed(3)+')');
 const blur=lerp(BL).toFixed(1)+'px',ref=mix(.2,.3,1);
 G.setProperty('--blur',blur);
-G.setProperty('--fblur',Math.max(parseFloat(blur),18)+'px');
+G.setProperty('--fblur',(parseFloat(blur)*1.15).toFixed(1)+'px');
 G.setProperty('--sat',mix(180,180,100).toFixed(0)+'%');
 G.setProperty('--bw',mix(1.275,1.275,2.04).toFixed(2)+'px');
 G.setProperty('--ref',ref.toFixed(2));
