@@ -58,6 +58,10 @@ e.style.backdropFilter='url(#'+L.id+') blur(var(--bl,var(--blur))) saturate(var(
 /* the filter region reaches past the panel by the blur's reach, so the blur never runs into an empty edge */
 function lensRegion(L,w,h){const b=parseFloat($('gn').style.getPropertyValue('--blur'))||14,M=Math.ceil(b*2.6)+10,f=L.f;f.setAttribute('x',-M);f.setAttribute('y',-M);f.setAttribute('width',w+2*M);f.setAttribute('height',h+2*M)}
 function lensOn(e){if(!canWarp||!lensRef||!lensSvg||lenses.has(e))return;lenses.set(e,{id:'lens'+(++lensId)});lensWatch.observe(e);buildLens(e)}
+/* the refraction is the costliest part of the glass, and the browser redraws it on every frame while something inside a panel scrolls,
+   so it pauses during a panel's scroll (not the page's own, which moves the panels anyway) */
+{let t=0;addEventListener('scroll',e=>{const x=e.target;if(x===document||x===document.documentElement||x===document.body||!lenses.size)return;
+$('gn').classList.add('lensoff');clearTimeout(t);t=setTimeout(()=>$('gn').classList.remove('lensoff'),180)},{capture:true,passive:true})}
 function lensOff(e){const L=lenses.get(e);if(!L)return;lensWatch.unobserve(e);clearTimeout(L.t);if(L.f)L.f.remove();lenses.delete(e);e.style.backdropFilter=''}
 let zAnim=false;
 (()=>{try{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),im=x.createImageData(128,128),d=im.data;for(let i=0;i<d.length;i+=4){const v=Math.random()*255|0;d[i]=d[i+1]=d[i+2]=v;d[i+3]=3}x.putImageData(im,0,0);document.getElementById('gn').style.setProperty('--grain','url('+c.toDataURL()+')')}catch(e){}})();
