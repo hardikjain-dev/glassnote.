@@ -117,8 +117,8 @@ if(back.dataset.out)return;back.dataset.out='1';cfmClose=null;palOpen=false;
 document.removeEventListener('keydown',key,true);
 if(prev&&prev.isConnected&&!then&&prev!==document.body)try{prev.focus({preventScroll:true})}catch(e){}
 if(still()){lensOff(bx);back.remove();if(then)setTimeout(then,0);return}
-back.animate([{opacity:1},{opacity:0}],{duration:200,easing:'ease-in',fill:'forwards',pseudoElement:'::before'});
-bx.animate([{transform:'none',opacity:1},{transform:'scale(.95) translateY(-6px)',opacity:0}],{duration:180,easing:'ease-in',fill:'forwards'}).onfinish=()=>{lensOff(bx);back.remove()};
+back.classList.add('leaving');back._out=performance.now();back.animate([{opacity:1},{opacity:0}],{duration:300,easing:'cubic-bezier(.45,0,.4,1)',fill:'forwards',pseudoElement:'::before'});
+bx.animate([{transform:'none',opacity:1},{transform:'scale(.95) translateY(-6px)',opacity:0}],{duration:180,easing:'ease-in',fill:'forwards'}).onfinish=()=>{lensOff(bx);blurGone(back)};
 if(then)setTimeout(then,60)
 };
 const pick=o=>close(o.run);

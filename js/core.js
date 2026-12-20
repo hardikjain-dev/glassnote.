@@ -54,6 +54,8 @@ const can='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wid
 const ibtn=(n,label,fn,cls)=>{const b=btn(null,fn,'ib '+(cls||''));if(n==='trash'){b.classList.add('trash','ghost');if(!ibtn.can){const h=document.createElement('template');h.innerHTML=can;ibtn.can=h.content.firstChild}b.append(ibtn.can.cloneNode(true))}else b.append(icon(n));b.title=label;b.setAttribute('aria-label',label);return b};
 const animQ=new Map();const anim=(e,a)=>{if(!animQ.size)queueMicrotask(()=>{const q=[...animQ];animQ.clear();q.forEach(([x])=>x.style.animation='none');if(q.length)q[0][0].offsetWidth;q.forEach(([x,y])=>x.style.animation=y+' .3s ease')});animQ.set(e,a)};
 let _ft=-1,_dt=16.667;const fk=k=>{const t=document.timeline.currentTime;if(t!==_ft){_dt=_ft<0?16.667:Math.min(33,Math.max(4,t-_ft));_ft=t}return 1-Math.pow(1-k,_dt/16.667)};
+/* a closing popup stays until the page behind it has fully un-blurred (the .leaving transition), so the blur never snaps off */
+function blurGone(back){setTimeout(()=>back.remove(),Math.max(0,320-(performance.now()-(back._out||0))))}
 const RMQ=matchMedia('(prefers-reduced-motion:reduce)'),still=()=>RMQ.matches;
 /* on touch screens a panel marked data-snap skips the height glide: growing a glass panel frame by frame re-blurs it every frame,
    which is what made the notes view stutter on phones. Its content still springs in. */
