@@ -5,7 +5,7 @@ function item(ic,name,sub,date,fn,note,obj){
 const w=el('div',null,grid?'card':'row'),b=btn(null,fn,'main');
 if(obj&&obj.col){w.classList.add('fc');w.style.setProperty('--fc',obj.col)}
 if(grid){const t=el('span',null,'ct');t.append(icon(ic),el('span',name,'nm'));b.append(t,el('small',sub))}else{b.append(icon(ic),el('span',name,'nm'),el('span',date,'meta'))}
-w.append(b);if(grid)fxOn(w);
+w.append(b);if(grid){fxOn(w);/* a click anywhere on a tile opens it, except on its own buttons */w.addEventListener('click',e=>{if(e.target.closest('button,.acts2,a,input'))return;b.click()})}
 if(obj&&obj.s)w.classList.add('st');
 if(obj){
 const ac=el('span',null,'acts2');
@@ -35,7 +35,10 @@ return G
 /* the line under a note's name in My files */
 const noteSub=n=>{const p=preview(n);if(!isVoice(n))return p||'Empty note';const d=n.a&&n.a.d?vnTime(n.a.d):'Not recorded yet';return p?d+' \u00b7 '+p:d};
 let kindView='all';try{const k=localStorage.getItem('glassnote-kind');if(k==='n'||k==='v')kindView=k}catch(_){}
-function kindSwap(k){kindView=k;try{k==='all'?localStorage.removeItem('glassnote-kind'):localStorage.setItem('glassnote-kind',k)}catch(_){}selItems.clear();nBarOn=false;bodySwap(files);panelsIn([...$('body').querySelectorAll('.card,.row')].slice(0,14),30)}
+/* the notes slide in from the side the pill moved toward and settle with the tabs' jiggle, on top of the blur-in */
+const KORD={all:0,n:1,v:2};
+function kindIn(cs,from,to){panelsIn(cs,30);if(still())return;const d=KORD[to]>=KORD[from]?1:-1;cs.forEach((c,i)=>{c.animate([{translate:(d*34)+'px 0'},{translate:'0 0'}],{duration:480,delay:70+i*30,easing:'cubic-bezier(.3,1.5,.5,1)',fill:'backwards'})})}
+function kindSwap(k){const was=kindView;kindView=k;try{k==='all'?localStorage.removeItem('glassnote-kind'):localStorage.setItem('glassnote-kind',k)}catch(_){}selItems.clear();nBarOn=false;bodySwap(files);kindIn([...$('body').querySelectorAll('.card,.row')].slice(0,14),was,k)}
 function files(){
 const T=$('tabs'),B=$('body'),firstT=new Map();[...T.children].forEach(x=>{if(x.dataset.k&&x.offsetWidth)firstT.set(x.dataset.k,x.getBoundingClientRect().left)});T.textContent='';B.textContent='';
 const labels={};
@@ -114,10 +117,10 @@ const sv=ibtn('star','Show only starred',()=>setStar(),'ghost star'+(starView?' 
 /* the tiles change the moment you press, while the pill is still sliding: only the tiles are swapped, so the pill is never rebuilt */
 const kindPick=k=>{
 if(still()||selItems.size||nBarOn){setTimeout(()=>kindSwap(k),still()?0:140);return}
-kindView=k;try{k==='all'?localStorage.removeItem('glassnote-kind'):localStorage.setItem('glassnote-kind',k)}catch(_){}
+const was=kindView;kindView=k;try{k==='all'?localStorage.removeItem('glassnote-kind'):localStorage.setItem('glassnote-kind',k)}catch(_){}
 const h0=B.offsetHeight,next=items();G.replaceWith(next);G=next;
 const h1=B.offsetHeight;if(h0&&h1&&Math.abs(h0-h1)>1){const a=slide(B,h0,h1,300);if(a)a.onfinish=()=>B.style.overflow=''}
-panelsIn([...G.querySelectorAll('.card,.row')].slice(0,14),30)
+kindIn([...G.querySelectorAll('.card,.row')].slice(0,14),was,k)
 };
 const ks=el('div',null,'seg kseg');ks.setAttribute('role','radiogroup');ks.setAttribute('aria-label','Show');ks.dataset.v={all:'a',n:'b',v:'c'}[kindView];ks.append(el('span',null,'kn'));
 [['all','a','files','All notes and folders'],['n','b','file-text','Written notes'],['v','c','microphone','Voice notes']].forEach(([k,v,ic,lab])=>{const o=btn(null,()=>{if(kindView===k)return;haptic('toggle');ks.dataset.v=v;ks.querySelectorAll('.opt').forEach(x=>x.setAttribute('aria-checked',String(x===o)));kindPick(k)},'opt');o.setAttribute('role','radio');o.dataset.v=v;o.setAttribute('aria-checked',String(kindView===k));o.title=lab;o.setAttribute('aria-label',lab);o.append(icon(ic));if(PAGE.matches)o.append(' '+{all:'All',n:'Notes',v:'Voice'}[k]);ks.append(o)});

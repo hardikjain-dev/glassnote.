@@ -1229,7 +1229,7 @@ document.documentElement.classList.add('dragging');
 const n=els.length,isF=w._it.t==='f',label=w.querySelector('.nm').textContent,layers=Math.min(n,3);
 for(let i=layers-1;i>=0;i--){
 const h=el0('div','ngh'+(i?' back':'')),c=el0('div','ngc');
-c.append(icon(isF?'folder':w.classList.contains('vtile')?'microphone':'file-text'),el0('span','nl',label));h.append(c);
+c.append(icon(isF?'folder':w.classList.contains('vtile')?'microphone':'file-text'),el0('span','nl',label));if(w.classList.contains('fc')){c.classList.add('fc');c.style.setProperty('--fc',w.style.getPropertyValue('--fc'))}h.append(c);
 if(!i&&n>1){const b=el0('span','ngn',n);h.append(b);if(!still())b.animate([{transform:'scale(.3)',opacity:0},{transform:'scale(1.25)',opacity:1,offset:.6},{transform:'scale(1)',opacity:1}],{duration:320,delay:60,easing:'ease-out',fill:'backwards'})}
 h.style.transform=tf(st.x,st.y,0,1);$('gn').append(h);
 st.L[i]={e:h,x:st.x,y:st.y,ox:i*7,oy:i*7,k:[.55,.36,.26][i],rot:[0,3.5,-3][i],s:1};
@@ -1417,7 +1417,9 @@ try{navigator.clipboard.writeText(clip.text).catch(()=>{})}catch(_){}
 }
 /* the category you last clicked in (anywhere in its part of the list) is where pasted tasks go; nothing is shown for it */
 var pasteCat=null;
-document.addEventListener('pointerdown',e=>{const L=$('list'),g=L&&L.closest('.g');if(!g||!g.contains(e.target))return;
+document.addEventListener('pointerdown',e=>{const L=$('list'),g=L&&L.closest('.g');if(!g||!tasksOn())return;
+/* anywhere in the task panel counts, and so does the empty page below it (same columns), but not other panels or popups */
+if(!g.contains(e.target)){const r=g.getBoundingClientRect(),o=e.target.closest&&e.target.closest('.g,.pop,.cmenu,dialog,#set,.gate');if(o||e.clientX<r.left||e.clientX>r.right||e.clientY<r.top)return}
 let c=null;for(const h of L.querySelectorAll('.chead[data-cid]')){const pr=h.previousElementSibling,top=h.getBoundingClientRect().top,edge=pr?(pr.getBoundingClientRect().bottom+top)/2:top;if(edge<=e.clientY)c=Number(h.dataset.cid);else break}
 if(c!=null)pasteCat=c},true);
 function pasteTasks(items,cut){
