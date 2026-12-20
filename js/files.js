@@ -111,8 +111,16 @@ const h1=B.offsetHeight;if(h0&&h1&&Math.abs(h0-h1)>1){const a=slide(B,h0,h1,300)
 };
 const sv=ibtn('star','Show only starred',()=>setStar(),'ghost star'+(starView?' on':''));sv.firstChild.replaceWith(starSvg(starView));
 /* which kind of note to show: everything, written notes only, or voice notes only (the last two list every folder at once) */
+/* the tiles change the moment you press, while the pill is still sliding: only the tiles are swapped, so the pill is never rebuilt */
+const kindPick=k=>{
+if(still()||selItems.size||nBarOn){setTimeout(()=>kindSwap(k),still()?0:140);return}
+kindView=k;try{k==='all'?localStorage.removeItem('glassnote-kind'):localStorage.setItem('glassnote-kind',k)}catch(_){}
+const h0=B.offsetHeight,next=items();G.replaceWith(next);G=next;
+const h1=B.offsetHeight;if(h0&&h1&&Math.abs(h0-h1)>1){const a=slide(B,h0,h1,300);if(a)a.onfinish=()=>B.style.overflow=''}
+panelsIn([...G.querySelectorAll('.card,.row')].slice(0,14),30)
+};
 const ks=el('div',null,'seg kseg');ks.setAttribute('role','radiogroup');ks.setAttribute('aria-label','Show');ks.dataset.v={all:'a',n:'b',v:'c'}[kindView];ks.append(el('span',null,'kn'));
-[['all','a','files','All notes and folders'],['n','b','file-text','Written notes'],['v','c','microphone','Voice notes']].forEach(([k,v,ic,lab])=>{const o=btn(null,()=>{if(kindView===k)return;haptic('toggle');ks.dataset.v=v;ks.querySelectorAll('.opt').forEach(x=>x.setAttribute('aria-checked',String(x===o)));setTimeout(()=>kindSwap(k),still()?0:140)},'opt');o.setAttribute('role','radio');o.dataset.v=v;o.setAttribute('aria-checked',String(kindView===k));o.title=lab;o.setAttribute('aria-label',lab);o.append(icon(ic));if(PAGE.matches)o.append(' '+{all:'All',n:'Notes',v:'Voice'}[k]);ks.append(o)});
+[['all','a','files','All notes and folders'],['n','b','file-text','Written notes'],['v','c','microphone','Voice notes']].forEach(([k,v,ic,lab])=>{const o=btn(null,()=>{if(kindView===k)return;haptic('toggle');ks.dataset.v=v;ks.querySelectorAll('.opt').forEach(x=>x.setAttribute('aria-checked',String(x===o)));kindPick(k)},'opt');o.setAttribute('role','radio');o.dataset.v=v;o.setAttribute('aria-checked',String(kindView===k));o.title=lab;o.setAttribute('aria-label',lab);o.append(icon(ic));if(PAGE.matches)o.append(' '+{all:'All',n:'Notes',v:'Voice'}[k]);ks.append(o)});
 /* phones: the switch gets its own full-width row under the buttons, with words */
 if(PAGE.matches){ks.classList.add('kfull');bar.append(el('span',null,null,'flex:1'),sv,vb,ks)}else{const L=el('span',null,'nside');while(bar.firstChild)L.append(bar.firstChild);const Rr=el('span',null,'nside nr');Rr.append(sv,vb);bar.append(L,ks,Rr)}
 nsb=buildNSel();B.append(bar,nsb,G);
