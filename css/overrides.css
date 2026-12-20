@@ -444,3 +444,6 @@ html.nosb #gn #setin{padding-right:var(--sp,16px)}
 #gn .gate form>button.forgot:hover,#gn .gate .links>button:hover,#gn .gate form>.links>button:hover,#gn .gate form>button.forgot:focus-visible,#gn .gate .links>button:focus-visible{color:var(--ink)!important;text-decoration:underline;text-underline-offset:3px}
 #gn .gate .links{gap:4px 18px;margin-top:2px}
 @media (max-width:420px){#gn .gate .g.gcard{padding:26px 20px 22px}}
+/* day bubbles sit 2px inside their cell, so a lifted (hovered) day never touches the selected one above or below it */
+#gn #cal button{margin:2px;padding:2px 0}
+@media (pointer:coarse){#gn #cal button{padding:4px 0}}
