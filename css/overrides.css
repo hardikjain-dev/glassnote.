@@ -427,7 +427,7 @@ html.nosb #gn #setin{padding-right:var(--sp,16px)}
 #gn input.add:not(.open):placeholder-shown{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M24 0v48M0 24h48' stroke='%235b6472' stroke-width='7'/%3E%3C/svg%3E");background-size:.48em .48em;background-position:center;background-repeat:no-repeat}
 #gn.dark input.add:not(.open):placeholder-shown{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M24 0v48M0 24h48' stroke='%23b6bdca' stroke-width='7'/%3E%3C/svg%3E")}
 /* the category editor's add pill matches the category name pills above it: same height and text, starts where the names start, never wider than a name */
-#gn #ed>input.add{width:30px;height:30px;font-size:13px;margin-left:56px;max-width:calc(100% - 134px)}
+#gn #ed>input.add{width:26px;height:26px;font-size:13px;margin-left:56px;max-width:calc(100% - 134px)}
 @media (pointer:coarse){#gn #ed>input.add{margin-left:72px;max-width:calc(100% - 162px)}}
 #gn #ed>input.add.open{padding:0 12px}
 
@@ -482,9 +482,9 @@ html.nosb #gn #setin{padding-right:var(--sp,16px)}
 #gn .ngh.back .ngc{backdrop-filter:none;-webkit-backdrop-filter:none;background:color-mix(in srgb,var(--lfi,var(--lf,var(--hi))) 80%,transparent)}
 #gn .ngh{contain:layout style}
 /* task rows: the text uses the whole row; the buttons float over its end and the text fades out under them while they show (like tiled notes) */
-#gn .task .tbody{flex:1;min-width:0;--aw:0px;transition:--fd .22s ease,--fk .22s ease,-webkit-mask-image 0s linear .22s,mask-image 0s linear .22s;transition-behavior:allow-discrete}
+#gn .task .tbody{flex:1;min-width:0;--aw:0px;transition:--fd .22s ease,--fk .22s ease}
 /* the fade mask only exists while the buttons show (a mask on every row slows scrolling and redraws); it stays on until the fade has run back */
-#gn .task:is(:hover,.hov,:focus-within) .tbody{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - var(--fd) - var(--fk)),transparent calc(100% - var(--fd)));mask-image:linear-gradient(to right,#000 calc(100% - var(--fd) - var(--fk)),transparent calc(100% - var(--fd)));transition:--fd .22s ease,--fk .22s ease,-webkit-mask-image 0s,mask-image 0s}
+#gn .task.fx .tbody{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - var(--fd) - var(--fk)),transparent calc(100% - var(--fd)));mask-image:linear-gradient(to right,#000 calc(100% - var(--fd) - var(--fk)),transparent calc(100% - var(--fd)));}
 #gn .task>.tacts{position:absolute;right:6px;top:50%;translate:0 -50%;display:flex;align-items:center;gap:3px;z-index:1}
 #gn .task.son{padding-right:36px}
 @media (hover:hover){#gn .task:hover .tbody{--fd:var(--aw);--fk:14px}#gn .task[data-kids]:hover::after{opacity:0}}
@@ -498,7 +498,7 @@ html.nosb #gn #setin{padding-right:var(--sp,16px)}
 @media (pointer:coarse) and (min-width:601px){#gn .task.son{padding-right:46px}}
 #gn .edon [data-k=msg-none] button{display:none}
 /* tiles: the star sits in the bottom corner beside the item count, so the name gets the whole top line; color and delete float over its end on hover */
-#gn .card>.star{position:absolute;top:auto;bottom:6px;left:6px;right:auto;z-index:1}
+#gn .card>.star{position:absolute;top:auto;bottom:9.5px;left:6px;right:auto;z-index:1}
 #gn .card.picked>.star:not(.on){visibility:hidden}
 #gn #body.selmode .card>.star{pointer-events:none}
 #gn .task.ren{padding-right:var(--rp,2px)!important}
@@ -510,10 +510,10 @@ html.nosb #gn #setin{padding-right:var(--sp,16px)}
 #gn .task:has(:focus-visible) .tbody{--fk:20px}
 #gn .card>.star{width:28px;height:28px;font-size:16px}
 /* color and delete join the star on the bottom line, so the name is never covered; the item count fades under them instead */
-#gn .card .acts2{top:auto;bottom:6px;left:34px;right:auto;flex-direction:row-reverse}
+#gn .card .acts2{top:auto;bottom:9.5px;left:34px;right:auto;flex-direction:row-reverse}
 #gn#gn .card .ct{--fd:0px!important;--fk:0px!important;-webkit-mask-image:none;mask-image:none}
-#gn .card small{transition:--fd .22s ease,--fk .22s ease,-webkit-mask-image 0s linear .22s,mask-image 0s linear .22s;transition-behavior:allow-discrete}
-#gn .card:is(:hover,:focus-within) small{-webkit-mask-image:linear-gradient(to right,transparent var(--fd),#000 calc(var(--fd) + var(--fk)));mask-image:linear-gradient(to right,transparent var(--fd),#000 calc(var(--fd) + var(--fk)));transition:--fd .22s ease,--fk .22s ease,-webkit-mask-image 0s,mask-image 0s}
+#gn .card small{transition:--fd .22s ease,--fk .22s ease}
+#gn .card.fx small{-webkit-mask-image:linear-gradient(to right,transparent var(--fd),#000 calc(var(--fd) + var(--fk)));mask-image:linear-gradient(to right,transparent var(--fd),#000 calc(var(--fd) + var(--fk)));}
 #gn .card:hover small,#gn .card:has(:focus-visible) small{--fd:78px;--fk:14px}
 #gn #body.selmode .card:hover small{--fd:0px;--fk:0px}
 /* .hov: the hover look kept on a row redrawn under the pointer */
@@ -531,3 +531,4 @@ html.nosb #gn #setin{padding-right:var(--sp,16px)}
 #gn#gn .richbox>.rich{display:block;background:transparent;border:0;box-shadow:none}
 #gn #sbar .bar2{gap:3px}
 #gn #sbar .bar2>#sx{margin-right:5px}
+#gn.dark .cmenu button.dot:not(.none){filter:brightness(1.55)}

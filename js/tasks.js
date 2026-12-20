@@ -103,6 +103,9 @@ if(document.caretRangeFromPoint){const r=document.caretRangeFromPoint(e.clientX,
 return null
 }
 /* after a rename the row's buttons slide back out over the text, the same way they do on hover, instead of popping in */
+/* the text fade under the buttons only exists while it is needed: it comes on with the hover and goes once the fade has run back out */
+function fxOn(r){let t=0;const on=()=>{clearTimeout(t);r.classList.add('fx')},off=()=>{clearTimeout(t);t=setTimeout(()=>{if(!r.matches(':hover')&&!r.contains(document.activeElement)&&!r.classList.contains('hov'))r.classList.remove('fx')},300)};
+r.addEventListener('pointerenter',on);r.addEventListener('focusin',on);r.addEventListener('pointerleave',off);r.addEventListener('focusout',off)}
 function buttonsBack(r){
 if(!r||still()||!r.matches(':hover,.hov,:has(:focus-visible)'))return;
 const ta=r.querySelector('.tacts'),s=r.querySelector('.tbody');if(!ta||!s)return;
@@ -180,7 +183,7 @@ if(cutSet.has(k))r.classList.add('cut');
 const mo=ibtn('dots-vertical','Actions for '+k.t,()=>toggleSel(r),'ghost more');
 r.append(ta,mo);
 /* the buttons float over the end of the text; the text fades out under them only while they show */
-const aw=()=>{const q=ta.getBoundingClientRect();if(q.width)s.style.setProperty('--aw',Math.max(0,s.getBoundingClientRect().right-q.left+12).toFixed(1)+'px')};r.addEventListener('pointerenter',aw);r.addEventListener('focusin',aw);return r
+const aw=()=>{const q=ta.getBoundingClientRect();if(q.width)s.style.setProperty('--aw',Math.max(0,s.getBoundingClientRect().right-q.left+12).toFixed(1)+'px')};r.addEventListener('pointerenter',aw);r.addEventListener('focusin',aw);fxOn(r);return r
 }
 let listDay=null;
 function list(){
@@ -220,7 +223,7 @@ if(sameDay&&oldK.size&&!still()){let i=0;[...L.children].forEach(c=>{const k=KEY
 }
 let popFresh=null;
 /* every task needs a category: one is made when there are none left */
-function cat0(){if(!cats.length)cats.push({id:uid++,name:'Tasks',color:swatches[nextColor++%swatches.length]});return cats[0]}
+function cat0(){if(!cats.length)cats.push({id:uid++,name:'Tasks',color:nextSwatch()});return cats[0]}
 function closePick(){
 const E=$('ed'),pop=E.querySelector('.pop'),go=()=>{picking=null;grow(E,editor)};
 if(!pop||still()){go();return}
@@ -232,7 +235,7 @@ cats.forEach(c=>{
 const g=el('div',null,'cg'+(c.h?' hid':''),'margin-top:8px');g.dataset.cid=c.id;
 const r=el('div',null,null,'display:flex;gap:8px;align-items:center');
 const dot=btn(null,()=>{if(picking===c.id){closePick();return}picking=c.id;popFresh=c.id;grow(E,editor)},'dot');dot.style.setProperty('background',c.color,'important');dot.setAttribute('aria-label','Category color');
-const name=el('input',null,null,'flex:1;min-width:0;height:30px;padding:0 12px');name.type='text';name.value=c.name;name.setAttribute('aria-label','Category name');name.oninput=()=>{c.name=name.value;list()};
+const name=el('input',null,null,'flex:1;min-width:0;height:26px;padding:0 12px');name.type='text';name.value=c.name;name.setAttribute('aria-label','Category name');name.oninput=()=>{c.name=name.value;list()};
 if(cats.length>1){
 const grip=ibtn('grip-vertical','Reorder category (drag it, or use the up and down arrow keys)',()=>{},'ghost grip');
 grip.onkeydown=e=>{
@@ -256,7 +259,7 @@ spec.append(inp);pop.append(spec);g.append(pop);
 if(popFresh===c.id){popFresh=null;if(!still()){pop.animate([{opacity:0,transform:'scale(.94) translateY(-6px)'},{opacity:1,transform:'none'}],{duration:240,easing:'cubic-bezier(.3,1.4,.5,1)'});[...pop.children].forEach((k,i)=>k.animate([{transform:'scale(.3)',opacity:0},{transform:'none',opacity:1}],{duration:260,delay:30+i*16,easing:'cubic-bezier(.3,1.5,.5,1)',fill:'backwards'}))}}}
 });
 E.classList.toggle('none',!cats.length);
-const add=bubble('add a category...','Add category',v=>{cats.push({id:uid++,name:v,color:swatches[nextColor++%swatches.length]});grow(E,editor);list();E.querySelector('input.add').focus()});
+const add=bubble('add a category...','Add category',v=>{cats.push({id:uid++,name:v,color:nextSwatch()});grow(E,editor);list();E.querySelector('input.add').focus()});
 add.style.marginTop='8px';E.append(add);
 /* the add bubble lines up under the last category's name pill */
 const ni=[...E.querySelectorAll('.cg input[type=text]')].pop();if(ni){const er=E.getBoundingClientRect(),nr=ni.getBoundingClientRect();if(nr.width){add.style.marginLeft=(nr.left-er.left-E.clientLeft).toFixed(1)+'px';add.style.maxWidth=nr.width.toFixed(1)+'px'}}
@@ -293,6 +296,8 @@ glideOn();let fin=false;a.onfinish=a.oncancel=()=>{if(fin)return;fin=true;try{th
 document.addEventListener('pointerdown',e=>{if(!editing||sorting)return;const t=e.target;if(!t.closest||t.closest('#ed,#edc,.cmenu,.cfm,.gate,#set,#sb'))return;$('edc').click()},true);
 /* a redrawn list loses :hover until the pointer moves again, so the row under a dropped task keeps its hover look meanwhile */
 let lastPt=null;document.addEventListener('pointermove',e=>{lastPt=[e.clientX,e.clientY]},{passive:true,capture:true});
-function keepHover(){if(!lastPt)return;const t=document.elementFromPoint(lastPt[0],lastPt[1]),r=t&&t.closest?t.closest('#list .task'):null;if(!r||r.matches(':hover'))return;
-r.classList.add('hov');const off=()=>{r.classList.remove('hov');document.removeEventListener('pointermove',chk,true)},chk=e=>{if(r.matches(':hover')||!r.isConnected)off()};r.addEventListener('pointerleave',off,{once:true});document.addEventListener('pointermove',chk,true);
-const q=r.querySelector('.tacts'),s=r.querySelector('.tbody');if(q&&s){const a=q.getBoundingClientRect();if(a.width)s.style.setProperty('--aw',Math.max(0,s.getBoundingClientRect().right-a.left+12).toFixed(1)+'px')}}
+function keepHover(){if(!lastPt)return;const t=document.elementFromPoint(lastPt[0],lastPt[1]),r=t&&t.closest?t.closest('#list .task'):null;if(!r)return;
+const q=r.querySelector('.tacts'),s=r.querySelector('.tbody');if(q&&s){const a=q.getBoundingClientRect();if(a.width)s.style.setProperty('--aw',Math.max(0,s.getBoundingClientRect().right-a.left+12).toFixed(1)+'px')}
+r.classList.add('hov','fx');
+/* the first movement hands over to the browser's own hover */
+const off=()=>{document.removeEventListener('pointermove',off,true);r.classList.remove('hov');r.dispatchEvent(new Event(r.matches(':hover')?'pointerenter':'pointerleave'))};document.addEventListener('pointermove',off,true)}
