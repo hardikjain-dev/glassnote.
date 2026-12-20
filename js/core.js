@@ -114,15 +114,17 @@ if(k<1&&svg.isConnected)requestAnimationFrame(step);else{svg._sw=0;if(!svg._hov)
 requestAnimationFrame(step)}
 /* hovering, clicking or tapping plays one quick ripple that starts where the pointer touches the word:
    the letter under it rises and brightens first, and the lift travels out to both ends of the word. */
+/* the logo wave: a bell-shaped crest travels out from where the pointer is. Every letter gets the full lift as the crest passes it,
+   and because neighbours overlap in time, at any moment the lift across the word is a bell curve that moves along */
+const BELL=(()=>{const k=[];for(let i=0;i<=12;i++){const t=i/12,z=(t-.5)/.17;k.push({offset:t,v:Math.exp(-z*z/2)})}return k})();
 function logoPlay(svg,x){
 if(still()||!svg||svg._busy)return;svg._busy=1;
 const gs=[...svg.querySelectorAll('g.lt')],R=svg.getBoundingClientRect(),W=(svg.viewBox.baseVal&&svg.viewBox.baseVal.width)||R.width;
-const mx=x==null?0:(x-R.left)*W/R.width,D=380;let end=0;
-const step=W/gs.length;/* a wave: each letter starts about 32ms after its neighbour, and the lift falls off like a bell curve away from where it began, so far letters still move, just much less */
-gs.forEach(g=>{const b=g.getBBox(),n=Math.abs(b.x+b.width/2-mx)/step,d=n*32,a=Math.max(.12,Math.exp(-(n*n)/(2*3.2*3.2))),pk=Math.max(.25,a),gl=g.querySelector('text.gl');end=Math.max(end,d);
-g.animate([{transform:'none'},{transform:'translateY('+(-4.5*a).toFixed(2)+'px)',offset:.4},{transform:'none'}],{duration:D,delay:d,easing:'cubic-bezier(.45,0,.25,1)'});
-/* each letter's own shimmer flashes as the ripple passes it */
-if(gl){gl._f=gl._f||gl.style.fill;gl.style.fill='url(#glint)';gl.animate([{opacity:0},{opacity:pk,offset:.35},{opacity:0}],{duration:D,delay:d,easing:'ease-in-out',fill:'backwards'})}});
+const mx=x==null?0:(x-R.left)*W/R.width,D=330,step=W/gs.length,LAG=34;let end=0;
+gs.forEach(g=>{const b=g.getBBox(),d=Math.abs(b.x+b.width/2-mx)/step*LAG,gl=g.querySelector('text.gl');end=Math.max(end,d);
+g.animate(BELL.map(k=>({offset:k.offset,transform:'translateY('+(-4.5*k.v).toFixed(2)+'px)'})),{duration:D,delay:d,easing:'linear'});
+/* each letter's own shimmer brightens with the crest */
+if(gl){gl._f=gl._f||gl.style.fill;gl.style.fill='url(#glint)';gl.animate(BELL.map(k=>({offset:k.offset,opacity:k.v.toFixed(3)})),{duration:D,delay:d,easing:'linear',fill:'backwards'})}});
 setTimeout(()=>{svg._busy=0;gs.forEach(g=>{const gl=g.querySelector('text.gl');if(gl&&gl._f!=null)gl.style.fill=gl._f})},end+D+20)}
 function logoBind(svg){
 svg.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')logoPlay(svg,e.clientX)});
@@ -137,8 +139,14 @@ const g2=copy.querySelector('linearGradient');if(g2){g2.id='lgsw2';copy.querySel
 logoBind(copy);
 old.replaceWith(copy)
 }
-let cats=[{id:1,name:'School',color:'#4f7cac'},{id:2,name:'Work',color:'#4d8f83'},{id:3,name:'Personal',color:'#9a6d92'}];
-const swatches=['#4f7cac','#4d8f83','#9a6d92','#8fa8cf','#8dbfae','#b7a4d6','#d79bb0','#d9a089','#c9ae72','#9bb58a','#8e9aaf','#b08f8f'];
+let cats=[{id:1,name:'School',color:'#5988c4'},{id:2,name:'Work',color:'#3b9a76'},{id:3,name:'Personal',color:'#a271ad'}];
+/* one palette for categories, notes and folders: twelve hues around the wheel at the same lightness and strength (OKLCH 62%, 0.105), plus slate */
+const swatches=['#5988c4','#3291b9','#03999f','#3b9a76','#6a9452','#9a8532','#ae7a38','#bb6f54','#b56b8f','#a271ad','#857bc1','#7d8696'];
+/* new categories take colors in this order, so neighbours never look alike */
+const pickOrder=[0,3,9,5,2,8,1,7,10,4,6,11],nextSwatch=()=>swatches[pickOrder[nextColor++%pickOrder.length]];
+/* the old palette's colors move to their nearest new ones */
+const OLDPAL={'#4f7cac':'#5988c4','#4d8f83':'#3b9a76','#9a6d92':'#a271ad','#8fa8cf':'#3291b9','#8dbfae':'#03999f','#b7a4d6':'#857bc1','#d79bb0':'#b56b8f','#d9a089':'#bb6f54','#c9ae72':'#9a8532','#9bb58a':'#6a9452','#8e9aaf':'#7d8696','#b08f8f':'#ae7a38'};
+function newPalette(){const m=c=>c&&OLDPAL[String(c).toLowerCase()];cats.forEach(c=>{const n=m(c.color);if(n)c.color=n});[...notes,...folders].forEach(o=>{const n=m(o.col);if(n)o.col=n})}
 const now=new Date();
 let uid=10,nextColor=3,sel=iso(now),view=new Date(now.getFullYear(),now.getMonth(),1),last=0,startY=0,picking=null,editing=false,dark=false;
 let tasks=[{t:'Try checking me off',c:1,d:sel,done:false}];

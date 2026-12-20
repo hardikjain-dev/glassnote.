@@ -5,7 +5,7 @@ function item(ic,name,sub,date,fn,note,obj){
 const w=el('div',null,grid?'card':'row'),b=btn(null,fn,'main');
 if(obj&&obj.col){w.classList.add('fc');w.style.setProperty('--fc',obj.col)}
 if(grid){const t=el('span',null,'ct');t.append(icon(ic),el('span',name,'nm'));b.append(t,el('small',sub))}else{b.append(icon(ic),el('span',name,'nm'),el('span',date,'meta'))}
-w.append(b);
+w.append(b);if(grid)fxOn(w);
 if(obj&&obj.s)w.classList.add('st');
 if(obj){
 const ac=el('span',null,'acts2');

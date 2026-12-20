@@ -355,7 +355,7 @@ if(onSaved)onSaved()
 }
 const FACTORY=snapshot();
 if(saved&&Array.isArray(saved.tasks)&&Array.isArray(saved.cats)&&Array.isArray(saved.notes)&&Array.isArray(saved.folders)){
-({cats,tasks,notes,folders,uid,nextColor,grid}=saved);reps=cleanReps(saved.reps);
+({cats,tasks,notes,folders,uid,nextColor,grid}=saved);reps=cleanReps(saved.reps);newPalette();
 autoMove=saved.autoMove===true;simple=saved.simple===true;
 theme=['light','dark','system'].includes(saved.theme)?saved.theme:saved.dark?'dark':'system';
 /* one time: guests still on the old "light" default move to System */
@@ -682,7 +682,7 @@ $('gatein').insertBefore(form,$('gatemsg'));if(input)input.focus({preventScroll:
 function apply(json){
 let d;try{d=JSON.parse(json)}catch(e){return}
 if(!d||!Array.isArray(d.tasks)||!Array.isArray(d.cats)||!Array.isArray(d.notes)||!Array.isArray(d.folders))return;
-({cats,tasks,notes,folders,uid,nextColor,grid}=d);reps=cleanReps(d.reps);
+({cats,tasks,notes,folders,uid,nextColor,grid}=d);reps=cleanReps(d.reps);newPalette();
 autoMove=d.autoMove===true;simple=d.simple===true;stab='all';rollOver();paintMove();paintMode(true);
 open=open.filter(id=>notes.some(n=>n.id===id));if(!open.includes(active))active=null;
 if(!folders.some(f=>f.id===cur))cur=null;
@@ -1202,11 +1202,11 @@ const its=()=>els.map(x=>x._it);
 const ctr=r=>[r.left+r.width/2,r.top+r.height/2];
 const tf=(x,y,r,k)=>'translate('+x+'px,'+y+'px) translate(-50%,-50%) rotate('+r+'deg) scale('+k+')';
 const frame=()=>{
-/* the front card stays under the pointer and only leans with its speed; the cards behind follow on stiff springs */
-const vx=st.x-st.px;st.px=st.x;st.v+=(Math.max(-4,Math.min(4,vx*.2))-st.v)*fk(.18);
+/* every card rides a spring: the front one is stiff, so it stays close to the pointer but still swings and tilts as it lags,
+   and the cards behind trail a little more */
 st.L.forEach((l,i)=>{
-if(!i){l.x=st.x;l.y=st.y}else{const a=fk(l.k);l.x+=(st.x+l.ox-l.x)*a;l.y+=(st.y+l.oy-l.y)*a}
-const lag=l.x-(st.x+l.ox),rot=l.rot+st.v+Math.max(-6,Math.min(6,-lag*.1));
+{const a=fk(l.k);l.x+=(st.x+l.ox-l.x)*a;l.y+=(st.y+l.oy-l.y)*a}
+const lag=l.x-(st.x+l.ox),rot=l.rot+Math.max(-12,Math.min(12,-lag*.2));
 l.s+=((st.tgt?.88:1)-l.s)*fk(.2);
 l.e.style.transform=tf(l.x,l.y,rot,l.s)
 });
@@ -1222,7 +1222,7 @@ const h=el0('div','ngh'+(i?' back':'')),c=el0('div','ngc');
 c.append(icon(isF?'folder':'file-text'),el0('span','nl',label));h.append(c);
 if(!i&&n>1){const b=el0('span','ngn',n);h.append(b);if(!still())b.animate([{transform:'scale(.3)',opacity:0},{transform:'scale(1.25)',opacity:1,offset:.6},{transform:'scale(1)',opacity:1}],{duration:320,delay:60,easing:'ease-out',fill:'backwards'})}
 h.style.transform=tf(st.x,st.y,0,1);$('gn').append(h);
-st.L[i]={e:h,x:st.x,y:st.y,ox:i*7,oy:i*7,k:[1,.5,.36][i],rot:[0,3,-2.5][i],s:1};
+st.L[i]={e:h,x:st.x,y:st.y,ox:i*7,oy:i*7,k:[.55,.36,.26][i],rot:[0,3.5,-3][i],s:1};
 if(!still())c.animate([{transform:'scale(.6)',opacity:0},{transform:'none',opacity:1}],{duration:240,easing:'cubic-bezier(.3,1.5,.5,1)'})
 }
 els.forEach(x=>{x.style.transition='opacity .2s';x.style.opacity='.35'});
