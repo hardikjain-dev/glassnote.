@@ -78,7 +78,7 @@ const NS='http://www.w3.org/2000/svg';
 /* ---------- the logo ----------
    Each letter is glass (the #lg filter). The light is one gradient laid across the whole word, so it
    moves through the letters as a single band. See logoForm (opening), sweep and logoPlay (hover, click or tap). */
-let logoIntro=false;
+let logoIntro=false,logoAt=0;
 function logo(intro){
 const L=$('logo');L.textContent='';
 const s=document.createElementNS(NS,'svg');s.setAttribute('height','62');s.setAttribute('aria-hidden','true');L.append(s);
@@ -91,18 +91,22 @@ let x=3;
 s.setAttribute('width',x+4);s.setAttribute('viewBox','0 0 '+(x+4)+' 62');s._w=x+4;
 logoBind(s);
 if(typeof gateLogo==='function')gateLogo();
-if(intro&&!logoIntro&&!still()){logoIntro=true;logoForm(s)}
+/* the opening plays on every load. The logo is redrawn a few times while the page starts (theme, fonts, saved settings),
+   so a redraw during the opening picks it up where it was instead of cutting it off */
+if(still())return;
+if(intro&&!logoIntro){logoIntro=true;logoAt=performance.now();logoForm(s,0)}
+else if(logoAt&&performance.now()-logoAt<1600)logoForm(s,performance.now()-logoAt)
 }
 logo();
 if(document.fonts)document.fonts.load("900 46px 'Playfair Display'").then(()=>logo(true),()=>logo(true));
 /* the word forms: each letter surfaces out of frosted blur and settles with a slow, even glide (no
    bounce), one after another, then a long band of light passes through the finished glass */
-function logoForm(svg){
-if(still()||!svg)return;
+function logoForm(svg,e){
+if(still()||!svg)return;e=e||0;
 const gs=[...svg.querySelectorAll('g.lt')],n=gs.length,D=800,G=40;svg._busy=1;
 gs.forEach((g,i)=>{g.style.transform='';
-g.animate([{opacity:0,filter:'blur(8px)',transform:'translateY(10px) scale(.96)'},{opacity:1,filter:'blur(0px)',transform:'none'}],{duration:D,delay:100+i*G,easing:'cubic-bezier(.16,1,.3,1)',fill:'backwards'})});
-setTimeout(()=>{svg._busy=0;sweep(svg,1,1100)},100+(n-1)*G+D*.5)}
+g.animate([{opacity:0,filter:'blur(8px)',transform:'translateY(10px) scale(.96)'},{opacity:1,filter:'blur(0px)',transform:'none'}],{duration:D,delay:100+i*G-e,easing:'cubic-bezier(.16,1,.3,1)',fill:'backwards'})});
+const at=100+(n-1)*G+D*.5-e;if(at>-200)setTimeout(()=>{svg._busy=0;if(svg.isConnected)sweep(svg,1,1100)},Math.max(0,at));else svg._busy=0}
 /* a band of light glides across the word (dir 1: left to right) */
 function sweep(svg,dir,ms){
 const gr=svg.querySelector('linearGradient');if(!gr||svg._sw||still())return;svg._sw=1;
