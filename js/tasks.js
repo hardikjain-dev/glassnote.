@@ -186,13 +186,15 @@ r.append(ta,mo);
 const aw=()=>{const q=ta.getBoundingClientRect();if(q.width)s.style.setProperty('--aw',Math.max(0,s.getBoundingClientRect().right-q.left+12).toFixed(1)+'px')};r.addEventListener('pointerenter',aw);r.addEventListener('focusin',aw);fxOn(r);return r
 }
 let listDay=null;
+/* undo and redo animate the list themselves (histPlay), so list() keeps its own transitions out of the way */
+var quietList=false;
 function list(){
 $('day').textContent=new Date(sel+'T00:00').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
 $('mvb').disabled=!tasks.some(k=>k.d===sel&&!k.done&&!k.e);
 spawnReps(sel);
 const L=$('list'),h0=L.offsetHeight,oldK=new Set([...L.children].map(c=>KEYL(c)||c.dataset.k).filter(Boolean)),sameDay=listDay===sel;listDay=sel;
 /* what is about to leave the list is remembered where it stood, so it can fade out instead of blinking away */
-const leaving=sameDay&&!still()&&!sorting&&L.parentElement?(()=>{const pr=L.parentElement.getBoundingClientRect();return [...L.children].map(c=>{const k=KEYL(c)||c.dataset.k,q=c.getBoundingClientRect();return k&&q.height>2?{k,c,x:q.left-pr.left,y:q.top-pr.top,w:q.width,h:q.height}:null}).filter(Boolean)})():[];L.getAnimations().filter(a=>!a.animationName).forEach(a=>a.cancel());L.style.overflow='';L.textContent='';
+const leaving=sameDay&&!still()&&!sorting&&!quietList&&L.parentElement?(()=>{const pr=L.parentElement.getBoundingClientRect();return [...L.children].map(c=>{const k=KEYL(c)||c.dataset.k,q=c.getBoundingClientRect();return k&&q.height>2?{k,c,x:q.left-pr.left,y:q.top-pr.top,w:q.width,h:q.height}:null}).filter(Boolean)})():[];L.getAnimations().filter(a=>!a.animationName).forEach(a=>a.cancel());L.style.overflow='';L.textContent='';
 const today=tasks.filter(k=>k.d===sel&&passF(k));
 if(simple){
 const head=el('div',null,'chead');
@@ -215,11 +217,11 @@ else if(!simple&&cats.every(c=>c.h)){const m=el('div','All categories are hidden
 if(tfOn()&&!L.querySelector('.task')&&tasks.some(k=>k.d===sel)){const m=el('div','Nothing on this day matches the filter.',null,'font-size:13px;color:var(--soft);padding:6px 6px 0');m.dataset.k='msg-flt';L.append(m)}
 selSync();
 const h1=L.offsetHeight;
-if(h0&&h1){const a=slide(L,h0,h1,220);if(a)a.onfinish=()=>L.style.overflow=''}
+if(h0&&h1&&!quietList){const a=slide(L,h0,h1,220);if(a)a.onfinish=()=>L.style.overflow=''}
 if(leaving.length){const nk=new Set([...L.children].map(c=>KEYL(c)||c.dataset.k)),was=new Map(leaving.map(o=>[o.k,o.y])),pr=L.parentElement.getBoundingClientRect(),ph=L.parentElement.offsetHeight-L.offsetHeight+h1;
 [...L.children].forEach(c=>{const k=KEYL(c)||c.dataset.k;if(!k||!was.has(k))return;const d=was.get(k)-(c.getBoundingClientRect().top-pr.top);if(Math.abs(d)>.5)glideRow(c,d)});
 leaving.forEach(o=>{if(nk.has(o.k))return;const g=o.c.cloneNode(true);g.setAttribute('aria-hidden','true');g.classList.remove('picked');g.style.cssText+=';position:absolute;left:'+o.x+'px;top:'+o.y+'px;width:'+o.w+'px;margin:0;pointer-events:none;z-index:1;clip-path:inset(0 0 '+Math.min(o.h,Math.max(0,o.y+o.h-ph+10))+'px 0)';L.parentElement.append(g);g.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(-4px) scale(.98)'}],{duration:180,easing:'ease-in',fill:'forwards'}).onfinish=()=>g.remove()})}
-if(sameDay&&oldK.size&&!still()){let i=0;[...L.children].forEach(c=>{const k=KEYL(c)||c.dataset.k;if(k&&!oldK.has(k))c.animate([{opacity:0,transform:'translateY(-4px) scale(.98)'},{opacity:1,transform:'none'}],{duration:260,delay:Math.min(i++*22,140),easing:'cubic-bezier(.25,.8,.35,1)',fill:'backwards'})})}
+if(sameDay&&oldK.size&&!still()&&!quietList){let i=0;[...L.children].forEach(c=>{const k=KEYL(c)||c.dataset.k;if(k&&!oldK.has(k))c.animate([{opacity:0,transform:'translateY(-4px) scale(.98)'},{opacity:1,transform:'none'}],{duration:260,delay:Math.min(i++*22,140),easing:'cubic-bezier(.25,.8,.35,1)',fill:'backwards'})})}
 }
 let popFresh=null;
 /* every task needs a category: one is made when there are none left */
