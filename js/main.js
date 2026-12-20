@@ -852,7 +852,7 @@ tasks=tasks.filter(k=>!moved.includes(k)).concat(moved);
 return true
 }
 function tick(){if(autoMove&&!typing()&&rollOver()){hist.absorb();draw();save()}}
-{const SBK='glassnote-nosb',paintSb=on=>{document.documentElement.classList.toggle('nosb',on);$('sbsw').setAttribute('aria-checked',on)};let sbOn=false;try{sbOn=localStorage.getItem(SBK)==='1'}catch(e){}paintSb(sbOn);
+{const SBK='glassnote-nosb',paintSb=on=>{document.documentElement.classList.toggle('nosb',on);$('sbsw').setAttribute('aria-checked',!on)};/* the switch reads Show scroll bars: on unless hidden */let sbOn=false;try{sbOn=localStorage.getItem(SBK)==='1'}catch(e){}paintSb(sbOn);
 $('sbsw').onclick=()=>{sbOn=!sbOn;haptic('toggle');paintSb(sbOn);try{sbOn?localStorage.setItem(SBK,'1'):localStorage.removeItem(SBK)}catch(e){}}}
 $('flb').onclick=()=>filterMenu($('flb'));paintF();
 $('wnbtn').onclick=()=>showChangelog();paintWn();$('kbbtn').onclick=()=>showKeys();

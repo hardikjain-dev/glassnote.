@@ -34,14 +34,14 @@ return G
 function files(){
 const T=$('tabs'),B=$('body'),firstT=new Map();[...T.children].forEach(x=>{if(x.dataset.k&&x.offsetWidth)firstT.set(x.dataset.k,x.getBoundingClientRect().left)});T.textContent='';B.textContent='';
 const labels={};
-const home=el('div',null,'tab'+(active===null?' on':'')),h=btn(null,()=>go(cur));h.dataset.drop='';h.append(icon('home'),' My files');home.append(h);home.dataset.k='home';T.append(home);
+const home=el('div',null,'tab'+(active===null?' on':'')),h=btn(null,()=>go(null));h.dataset.drop='';h.append(icon('home'),' My files');home.append(h);home.dataset.k='home';T.append(home);
 open.forEach(id=>{
 const n=notes.find(x=>x.id===id),w=el('div',null,'tab'+(active===id?' on':''));w.dataset.k=String(id);
 const t=btn(null,()=>openNote(id)),name=el('span',n.title||'Untitled');t.append(icon('file-text'),' ',name);labels[id]=name;
 const x=btn('×',()=>fadeOut(w,()=>{const was=active===id;open=open.filter(o=>o!==id);if(was)active=null;if(was){bodySwap(files);anim($('body'),'up')}else files()}),'x');x.setAttribute('aria-label','Close tab');
 w.append(t,x);T.append(w)});
-/* the tab strip's + shows only while a note is open; My files has its own New note and New folder buttons */
-if(active!==null){const pb=ibtn('plus','New note',newNote,'ghost');pb.dataset.k='plus';T.append(pb)}
+/* My files always takes you to the top level; the tab strip's + always opens a new note */
+{const pb=ibtn('plus','New note',newNote,'ghost');pb.dataset.k='plus';T.append(pb)}
 pill();requestAnimationFrame(()=>ensureTab(true));
 if(!still())[...T.children].forEach(x=>{const f=firstT.get(x.dataset.k);if(f===undefined)return;const d=f-x.getBoundingClientRect().left;if(Math.abs(d)>1)x.animate([{transform:'translateX('+d+'px)'},{transform:'none'}],{duration:320,easing:spring})});
 if(active===null){
