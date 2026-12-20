@@ -1,0 +1,22 @@
+<!-- glassnote app icon maker.
+     Open in Chrome, then in the console: draw('dark') or draw('dark',true) for the maskable (full-bleed) version,
+     and screenshot the 512x512 svg (DevTools > right-click the node > Capture node screenshot).
+     Add a new look by adding an entry to V, then list it in APP_ICONS in js/appicon.js. -->
+<!doctype html><html><head><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@900&display=swap" rel="stylesheet"><style>
+
+html,body{margin:0;background:transparent}
+</style></head><body>
+<svg id="s" xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512"></svg>
+<script>
+const V={
+light:{bg:['#e3eaf8','#dcdcf1','#e2dcf3'],rim:'#96aad7',fill:'#ffffff',stroke:'#6b80b0',shine:'rgba(255,255,255,.7)'},
+dark:{bg:['#2b3650','#232634','#352d45'],rim:'#5d6f9a',fill:'#e9eefa',stroke:'#8ea6da',shine:'rgba(255,255,255,.18)'}
+};
+function draw(v,mask){const c=V[v],s=document.getElementById('s');
+const pad=mask?0:4,r=mask?0:92;
+s.innerHTML=`<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c.bg[0]}"/><stop offset=".55" stop-color="${c.bg[1]}"/><stop offset="1" stop-color="${c.bg[2]}"/></linearGradient>
+<linearGradient id="sh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c.shine}"/><stop offset=".5" stop-color="rgba(255,255,255,0)"/></linearGradient></defs>
+<rect x="${pad}" y="${pad}" width="${512-2*pad}" height="${512-2*pad}" rx="${r}" fill="url(#g)" stroke="${mask?'none':c.rim}" stroke-width="${mask?0:6}"/>
+<rect x="${pad+6}" y="${pad+6}" width="${512-2*pad-12}" height="${(512-2*pad)/2}" rx="${Math.max(0,r-6)}" fill="url(#sh)" opacity=".5"/>
+<filter id="ds"><feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="${v==="dark"?"#000":"#3a4a78"}" flood-opacity="${v==="dark"?.35:.18}"/></filter><text filter="url(#ds)" x="256" y="${mask?322:332}" text-anchor="middle" font-family="Playfair Display" font-weight="900" font-size="${mask?340:415}" fill="${c.fill}" stroke="${c.stroke}" stroke-width="${mask?9:11}" stroke-linejoin="round" paint-order="stroke">g</text>`}
+</script></body></html>

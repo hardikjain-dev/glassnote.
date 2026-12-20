@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#f3f4f6">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -21,6 +21,7 @@
 <link href="css/theme.css" rel="stylesheet">
 <link href="css/components.css" rel="stylesheet">
 <link href="css/overrides.css" rel="stylesheet">
+<link href="css/mobile.css" rel="stylesheet">
 </head>
 <body>
 <h1 class="sr-only">glassnote planner with a flat glass logo, settings, calendar, editable task list, and notes with tabs, folders, grid and list views.</h1>
@@ -34,7 +35,7 @@
 <feGaussianBlur in="SourceAlpha" stdDeviation="3" result="bl"/><feOffset in="bl" dy="5" result="o4"/><feFlood flood-color="#14203c" flood-opacity=".16"/><feComposite in2="o4" operator="in"/><feComposite in2="SourceAlpha" operator="out" result="sh"/>
 <feMerge><feMergeNode in="sh"/><feMergeNode in="depth"/><feMergeNode in="body"/><feMergeNode in="rim"/><feMergeNode in="shade"/><feMergeNode in="light"/></feMerge>
 </filter></svg>
-<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:14px">
+<div id="hdr" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:14px">
 <div id="logo" role="img" aria-label="glassnote."></div>
 <div style="display:flex;gap:6px">
 <button id="tT" class="ib ghost on" aria-label="To-do" title="To-do"><i class="ti ti-checkbox"></i></button>
@@ -44,7 +45,7 @@
 </div>
 <div id="set" class="g"><div id="setin">
 <button id="palb" class="ghost"><i class="ti ti-search" aria-hidden="true"></i>Search &amp; commands<span class="kb"><kbd>Ctrl</kbd><kbd>K</kbd></span></button>
-<div style="display:flex;align-items:center;gap:8px;font-weight:500;font-size:1.15em;margin-bottom:10px;color:var(--ink)"><i class="ti ti-settings" aria-hidden="true"></i>Settings</div>
+<div id="sethd" style="display:flex;align-items:center;gap:8px;font-weight:500;font-size:1.15em;margin-bottom:10px;color:var(--ink)"><button id="setx" class="ib ghost" aria-label="Back" title="Back"><i class="ti ti-arrow-left" aria-hidden="true"></i></button><i class="ti ti-settings" aria-hidden="true"></i>Settings</div>
 <hr style="margin-top:0"><div style="font-size:13px;color:var(--soft);margin-bottom:6px">Theme</div>
 <div id="sw" role="radiogroup" aria-label="Theme" data-theme="light"><span id="knob"></span><button class="opt" role="radio" data-v="light"><i class="ti ti-sun" aria-hidden="true"></i> Light</button><button class="opt" role="radio" data-v="dark"><i class="ti ti-moon" aria-hidden="true"></i> Dark</button><button class="opt" role="radio" data-v="system"><i class="ti ti-device-desktop" aria-hidden="true"></i> System</button></div>
 <hr><div style="font-size:13px;color:var(--soft);margin-bottom:6px">Glass</div>
@@ -53,6 +54,8 @@
 <hr><div style="font-size:13px;color:var(--soft);margin-bottom:8px">Background</div>
 <div id="bgs"></div><div id="bgg"></div><div id="bgmsg" role="status"></div>
 <input id="file" type="file" accept="image/*" hidden>
+<hr><div style="font-size:13px;color:var(--soft);margin-bottom:8px">App icon</div>
+<div id="icons" role="radiogroup" aria-label="App icon"></div>
 <hr><div class="srow"><span style="font-size:13px;color:var(--soft)">Size</span><div class="zrow"><button id="zm" class="ib" aria-label="Smaller" title="Smaller"><i class="ti ti-minus" aria-hidden="true"></i></button><span id="zv" role="status" aria-live="polite">100%</span><button id="zp" class="ib" aria-label="Bigger" title="Bigger"><i class="ti ti-plus" aria-hidden="true"></i></button><button id="zr" class="ghost">Reset size</button></div></div>
 <div class="swrow" style="margin-top:12px"><span id="sblab">Hide scroll bars</span><button id="sbsw" role="switch" aria-checked="false" aria-labelledby="sblab"><span></span></button></div>
 <hr><div style="font-size:13px;color:var(--soft);margin-bottom:8px">Tasks</div>
@@ -69,12 +72,12 @@
 <div id="vT" style="display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start">
 <div class="g" id="calBox" style="flex:1 1 260px;overflow:hidden">
 <div style="display:flex;align-items:center;gap:2px;margin-bottom:10px">
-<span id="mon" style="font-weight:500;font-size:14px;flex:1;padding-left:6px;color:var(--ink)"></span><button id="prev" class="ib ghost" aria-label="Previous month"><i class="ti ti-chevron-up"></i></button><button id="next" class="ib ghost" aria-label="Next month"><i class="ti ti-chevron-down"></i></button><button id="tod" class="ghost">Today</button>
+<span id="mon" style="font-weight:500;font-size:14px;flex:1;padding-left:6px;color:var(--ink)"></span><button id="prev" class="ib ghost" aria-label="Previous month"><i class="ti ti-chevron-up"></i></button><button id="next" class="ib ghost" aria-label="Next month"><i class="ti ti-chevron-down"></i></button><button id="tod" class="ghost">Today</button><button id="calx" class="ib ghost" aria-label="Show the whole month" aria-expanded="false" title="Show the whole month"><i class="ti ti-chevron-down" aria-hidden="true"></i></button>
 </div>
 <div id="calwrap"><div id="cal"></div></div>
 </div>
-<div class="g" style="flex:1.3 1 290px">
-<div style="display:flex;justify-content:space-between;align-items:center"><span id="day" style="font-weight:500;color:var(--ink)"></span><span style="display:flex;gap:2px"><button id="mvb" class="ib ghost" aria-label="Move unfinished tasks" aria-expanded="false" title="Move unfinished tasks"><i class="ti ti-calendar-share"></i></button><button id="edc" class="ib ghost" aria-label="Edit categories" title="Edit categories"><i class="ti ti-tags"></i></button></span></div>
+<div class="g" id="tpane" style="flex:1.3 1 290px">
+<div id="dhead" style="display:flex;justify-content:space-between;align-items:center"><span id="day" style="font-weight:500;color:var(--ink)"></span><span style="display:flex;gap:2px"><button id="mvb" class="ib ghost" aria-label="Move unfinished tasks" aria-expanded="false" title="Move unfinished tasks"><i class="ti ti-calendar-share"></i></button><button id="edc" class="ib ghost" aria-label="Edit categories" title="Edit categories"><i class="ti ti-tags"></i></button></span></div>
 <div id="mv" class="g" role="dialog" aria-label="Move unfinished tasks"><div id="mvn"></div><div id="mvto" class="empty" role="status">Pick a day on the calendar</div><div class="mvr"><button id="mvt"><i class="ti ti-calendar-event" aria-hidden="true"></i> Today</button><button id="mvg" disabled><i class="ti ti-send" aria-hidden="true"></i> Move</button></div></div>
 <div id="ed" style="display:none"></div><div id="sbar" style="display:none"><div class="bar2"><span id="scount"></span><span class="sp"></span></div></div><div id="stabs" style="display:none"><div id="st" class="seg" role="radiogroup" aria-label="Show tasks" data-v="a"><span class="kn"></span><button class="opt" role="radio" data-v="a"><i class="ti ti-list" aria-hidden="true"></i> All</button><button class="opt" role="radio" data-v="b"><i class="ti ti-star" aria-hidden="true"></i> Starred</button></div></div><div id="list"></div>
 </div>
@@ -87,6 +90,7 @@
 <script src="js/core.js"></script>
 <script src="js/native.js"></script>
 <script src="js/tasks.js"></script>
+<script src="js/events.js"></script>
 <script src="js/drag.js"></script>
 <script src="js/notes.js"></script>
 <script src="js/menus.js"></script>
@@ -96,5 +100,7 @@
 <script src="js/page.js"></script>
 <script src="js/palette.js"></script>
 <script src="js/note-to-tasks.js"></script>
+<script src="js/mobile.js"></script>
+<script src="js/appicon.js"></script>
 </body>
 </html>

@@ -14,7 +14,9 @@ if(pl&&pl.dataset.want){to=Math.max(to,pl.offsetLeft+pl.offsetWidth+8-S.clientWi
 to=Math.max(0,Math.min(to,S.scrollWidth-S.clientWidth));
 if(Math.abs(to-S.scrollLeft)>1)S.scrollTo({left:to,behavior:smooth&&!still()?'smooth':'auto'})
 }
-function pill(){const a=$('tabs').querySelector('.tab.on');if(a&&a.offsetWidth){$('pill').style.left=a.offsetLeft+'px';$('pill').style.width=a.offsetWidth+'px'}}
+/* the pill moves with transform (composited, so it stays smooth at 120Hz) instead of left */
+function pillAt(x,w){const P=$('pill');P.style.transform='translateX('+x.toFixed(1)+'px)';P.style.width=w+'px'}
+function pill(){const a=$('tabs').querySelector('.tab.on');if(a&&a.offsetWidth)pillAt(a.offsetLeft,a.offsetWidth)}
 function openNote(id){const fresh=!open.includes(id);if(fresh)open.push(id);active=id;files();anim($('body'),'up');if(fresh){const t=$('tabs').querySelector('.tab.on');if(t)anim(t,'up')}}
 function go(f){cur=f;starView=false;active=null;selItems.clear();nBarOn=false;files();anim($('body'),'up')}
 function newNote(){const n={id:uid++,title:'',body:'',rich:true,f:cur,m:Date.now()};notes.push(n);openNote(n.id);const pl=$('tabs').querySelector('[data-k=plus]');if(pl){pl.dataset.want='1';ensureTab(true);delete pl.dataset.want}}
