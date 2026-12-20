@@ -913,13 +913,16 @@ if($('sdone')){
 const tk=chosen().filter(k=>!k.e),all=tk.length&&tk.every(k=>k.done);$('sdone').disabled=n>0&&!tk.length;
 $('sdone').title=all?'Mark not done':'Mark done';$('sdone').setAttribute('aria-label',$('sdone').title);}
 if($('sev')&&n){const al=chosen().every(k=>k.e),b=$('sev');b.title=al?'Turn into tasks':'Turn into events';b.setAttribute('aria-label',b.title);setIcon(b.firstChild,al?'checkbox':'calendar-event')}
+if($('srmd')&&n){const ks=chosen(),al=ks.every(k=>k.rm!=null),rb=$('srmd'),pb=$('srpt'),rp=ks.every(k=>repOf(k));
+rb.classList.toggle('on',al);rb.title=al&&ks.length===1?'Reminder: '+rmLabel(ks[0]):al?'Change reminders':'Remind me';rb.setAttribute('aria-label',rb.title);setIcon(rb.firstChild,al?'bell-ringing':'bell');
+pb.classList.toggle('on',rp);pb.title=rp&&ks.length===1?'Repeats: '+repLabel(repOf(ks[0])):rp?'Change repeat':'Repeat';pb.setAttribute('aria-label',pb.title)}
 if($('sstar')&&n){const al=chosen().every(k=>k.s),b=$('sstar');b.classList.toggle('on',al);if(b.firstChild.getAttribute&&b.firstChild.getAttribute('fill')!==(al?'currentColor':'none'))b.firstChild.setAttribute('fill',al?'currentColor':'none');b.title=al?'Remove star from selected':'Star selected';b.setAttribute('aria-label',b.title)}
 if((n>0)===barOn)return;
 barOn=n>0;
 /* the bar floats over the day header, so the list never shifts under the cursor */
 B.getAnimations().forEach(a=>a.cancel());$('dhead').classList.toggle('hid',barOn);
-if(barOn){B.style.display='block';if(!still())B.animate([{opacity:0,transform:'translateY(-6px) scale(.97)'},{opacity:1,transform:'none'}],{duration:220,easing:'cubic-bezier(.3,1.25,.45,1)'})}
-else{const end=()=>{if(!barOn)B.style.display='none'};if(still())end();else B.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(-4px) scale(.97)'}],{duration:150,easing:'ease-in'}).onfinish=end}
+if(barOn){B.style.display='block';if(!still())B.animate([{opacity:0,transform:'translateY(18px)'},{opacity:1,offset:.45},{opacity:1,transform:'none'}],{duration:320,easing:'cubic-bezier(.3,1.15,.45,1)'})}
+else{const end=()=>{if(!barOn)B.style.display='none'};if(still())end();else B.animate([{opacity:1,transform:'none'},{opacity:1,offset:.5},{opacity:0,transform:'translateY(18px)'}],{duration:220,easing:'cubic-bezier(.5,0,.75,.4)'}).onfinish=end}
 }
 function clearSel(){rsT.reset();selTasks.clear();$('list').querySelectorAll('.task.picked').forEach(r=>r.classList.remove('picked'));paintSel()}
 function toggleSel(r){haptic('select');const k=r._k;if(selTasks.has(k))selTasks.delete(k);else selTasks.add(k);r.classList.toggle('picked',selTasks.has(k));if(selTasks.has(k))rsT.pick(k);paintSel()}
@@ -932,6 +935,9 @@ ks.forEach(k=>k.done=to);
 rows.forEach((r,i)=>{const go=()=>{const x=r.querySelector('input.ck');if(x)x.checked=to;r.classList.toggle('done',to)};if(still())go();else setTimeout(go,Math.min(i*18,160))});
 ks.filter(k=>!rows.some(r=>r._k===k)).length&&draw();
 cal();$('mvb').disabled=!tasks.some(k=>k.d===sel&&!k.done&&!k.e);paintSel();save()});
+mk('sev','calendar-event','Turn into events',()=>{const ks=chosen();if(!ks.length)return;const to=!ks.every(k=>k.e);setKind(ks,to);haptic(10);flipped($('list'),KEYL,draw);paintSel();save()});
+mk('srmd','bell','Remind me',()=>{const ks=chosen();if(ks.length)remindMenu($('srmd'),ks)});
+mk('srpt','repeat','Repeat',()=>{const ks=chosen();if(ks.length)repeatMenu($('srpt'),ks)});
 {const sb=mk('sstar','star','Star or unstar',()=>{
 const ks=chosen(),to=!ks.every(k=>k.s),rows=[...$('list').querySelectorAll('.task')].filter(r=>ks.includes(r._k));
 ks.forEach(k=>k.s=to);
@@ -945,7 +951,6 @@ if(still())go();else setTimeout(go,Math.min(i*18,160))});
 if(simple&&stab==='starred'&&!to)setTimeout(draw,Math.min(rows.length*18,160)+380);
 paintSel();save()});
 sb.classList.add('star');sb.firstChild.replaceWith(starSvg(false))}
-mk('sev','calendar-event','Turn into events',()=>{const ks=chosen();if(!ks.length)return;const to=!ks.every(k=>k.e);setKind(ks,to);haptic(10);flipped($('list'),KEYL,draw);paintSel();save()});
 mk('sdel','trash','Delete selected',()=>{
 const ks=chosen(),rows=[...$('list').querySelectorAll('.task')].filter(r=>selTasks.has(r._k));if(!rows.length)return;
 let n=rows.length;
@@ -1013,16 +1018,22 @@ its.forEach(it=>{if(it.t==='n'){const n=notes.find(x=>x.id===it.id);if(n)n.f=id}
 selItems.clear();nBarOn=false
 }
 function buildNSel(){
-const w=el('div',null,null,'display:none'),bar=el('div',null,'selbar');
+const w=el('div',null,'nsel','display:none'),bar=el('div',null,'selbar');
 const cnt=el('span',null,'cnt'),sp=el('span',null,'sp'),pick=el('select');pick.setAttribute('aria-label','Move selected to');
 pick.onchange=()=>{
 const v=pick.value;if(v==='')return;
 const id=v==='root'?null:Number(v),its=selData();
 if(canMoveTo(its,id))flip2(()=>{applyMove(its,id);files()});else paintNSel()
 };
+const objs=()=>selData().map(i=>i.t==='f'?folders.find(f=>f.id===i.id):notes.find(n=>n.id===i.id)).filter(Boolean);
+/* same actions, in the same order, as on a single note or folder: color, star, delete */
+const col=ibtn('palette','Icon color',()=>{const os=objs();if(os.length)colorMenu(col,os)},'ghost');
+const st=ibtn('star','Star or unstar',()=>{const os=objs();if(!os.length)return;const to=!os.every(o=>o.s);os.forEach(o=>o.s=to);save();
+st.firstChild.replaceWith(starSvg(to));st.classList.toggle('on',to);if(!still())st.firstChild.animate(to?[{transform:'scale(.55) rotate(-30deg)'},{transform:'scale(1.3) rotate(10deg)',offset:.55},{transform:'none'}]:[{transform:'scale(1.15)'},{transform:'scale(.6) rotate(20deg)',opacity:.6},{transform:'none'}],{duration:360,easing:'ease-out'});
+setTimeout(()=>flip2(files),starView&&!to?300:0)},'ghost star');st.firstChild.replaceWith(starSvg(false));
 const del=ibtn('trash','Delete selected',delSel),x=ibtn('x','Clear selection',clearNSel,'ghost');
-bar.append(x,cnt,sp,pick,del);w.append(bar);
-w.style.display=selItems.size?'flow-root':'none';nBarOn=selItems.size>0;
+bar.append(x,cnt,sp,pick,col,st,del);w.append(bar);w._st=st;
+w.style.display=selItems.size?'block':'none';nBarOn=selItems.size>0;
 w._cnt=cnt;w._pick=pick;
 setTimeout(paintNSel,0);
 return w
@@ -1032,6 +1043,7 @@ const n=selItems.size,B=$('body');
 B.querySelectorAll('.card,.row').forEach(x=>{if(x._it){x.classList.toggle('picked',selItems.has(nkey(x._it)));x.classList.toggle('cut',ncut.has(nkey(x._it)))}});
 if(!nsb||!nsb.isConnected)return;
 nsb._cnt.textContent=n+' selected';
+if(n&&nsb._st){const os=selData().map(i=>i.t==='f'?folders.find(f=>f.id===i.id):notes.find(x=>x.id===i.id)).filter(Boolean),al=os.length&&os.every(o=>o.s),b=nsb._st;if(b.classList.contains('on')!==!!al){b.classList.toggle('on',!!al);b.firstChild.setAttribute('fill',al?'currentColor':'none')}b.title=al?'Remove star from selected':'Star selected';b.setAttribute('aria-label',b.title)}
 if(n){
 const its=selData(),P=nsb._pick;P.textContent='';
 const o0=el('option','Move to…');o0.value='';P.append(o0);
@@ -1039,12 +1051,14 @@ if(canMoveTo(its,null)){const o=el('option','All files');o.value='root';P.append
 folders.filter(f=>canMoveTo(its,f.id)).map(f=>({id:f.id,name:pathOf(f)})).sort((a,b)=>a.name.localeCompare(b.name)).forEach(f=>{const o=el('option',f.name||'Untitled');o.value=f.id;P.append(o)});
 P.value=''
 }
-if(window.marqOn)return;
+$('body').classList.toggle('selmode',n>0);
+const hb=nsb.previousElementSibling;
 if((n>0)===nBarOn&&(nsb.style.display!=='none')===(n>0))return;
 nBarOn=n>0;
-nsb.getAnimations().forEach(a=>a.cancel());
-if(n>0){nsb.style.display='flow-root';const a=slide(nsb,0,nsb.offsetHeight,220);if(a)a.onfinish=()=>nsb.style.overflow=''}
-else{const a=slide(nsb,nsb.offsetHeight,0,180),end=()=>{nsb.style.display='none';nsb.style.overflow=''};if(a)a.onfinish=end;else end()}
+/* like the tasks bar: it floats over the notes toolbar and pushes it out, so nothing below moves */
+nsb.getAnimations().forEach(a=>a.cancel());if(hb&&hb.classList.contains('nbar'))hb.classList.toggle('hid',nBarOn);
+if(n>0){nsb.style.display='block';if(!still())nsb.animate([{opacity:0,transform:'translateY(18px)'},{opacity:1,offset:.45},{opacity:1,transform:'none'}],{duration:320,easing:'cubic-bezier(.3,1.15,.45,1)'})}
+else{const end=()=>{if(!nBarOn)nsb.style.display='none'};if(still())end();else nsb.animate([{opacity:1,transform:'none'},{opacity:1,offset:.5},{opacity:0,transform:'translateY(18px)'}],{duration:220,easing:'cubic-bezier(.5,0,.75,.4)'}).onfinish=end}
 }
 function clearNSel(){rsN.reset();selItems.clear();paintNSel()}
 /* ---------- drag to select: sweep a box from anywhere on the page, like Notion ---------- */

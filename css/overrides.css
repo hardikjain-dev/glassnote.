@@ -72,8 +72,9 @@
 #gn .task.picked{background:var(--lf,var(--hi));box-shadow:inset 0 0 0 1.275px #7d9fe0}
 /* the selection bar sits over the day header instead of pushing the list down, so nothing under the cursor moves while you click or drag-select */
 #gn #sbar{position:absolute;left:12px;right:12px;top:12px;z-index:5;margin:0;transform-origin:50% 0}
-#gn #dhead{transition:opacity .16s}
-#gn #dhead.hid{opacity:0;visibility:hidden;transition:opacity .16s,visibility 0s .16s}
+/* the selection bar pushes the day header up and out, and the header slides back down when it leaves */
+#gn #dhead{transition:opacity .2s,transform .3s cubic-bezier(.3,1.15,.45,1)}
+#gn #dhead.hid{opacity:0;transform:translateY(-16px);visibility:hidden;transition:opacity .16s,transform .26s cubic-bezier(.5,0,.75,.4),visibility 0s .26s}
 #gn #sbar .bar2{display:flex;align-items:center;gap:2px;padding:3px 6px 3px 14px;border-radius:999px;border:.85px solid var(--edge);background:var(--btn);font-size:13px;color:var(--ink)}
 #gn #sbar .bar2 .sp{flex:1}
 #gn .task.sub{margin-left:22px;min-height:22px;font-size:12.5px}
@@ -342,3 +343,13 @@ html.zm #gn #setin{max-height:calc((100vh/var(--z) - 90px)*.86 - 2*var(--sp,16px
 .ti.tsv>svg{display:block;width:100%;height:100%;overflow:visible}
 /* a hovered task is outlined like the calendar's Today button (a ring, so the row doesn't change size) */
 @media (hover:hover){#gn .task:hover{box-shadow:inset 0 0 0 1px var(--edge),0 3px 10px rgba(15,23,42,.1)}}
+/* notes selection bar floats over the notes toolbar, like the tasks one over the day header */
+#gn #body{position:relative}
+#gn #body>.nsel{position:absolute;left:5px;right:5px;top:5px;z-index:5}
+#gn #body>.nsel .selbar{margin-bottom:0;min-height:34px;box-sizing:border-box}
+#gn #body>.nbar{transition:opacity .2s,transform .3s cubic-bezier(.3,1.15,.45,1)}
+#gn #body>.nbar.hid{opacity:0;transform:translateY(-16px);visibility:hidden;pointer-events:none;transition:opacity .16s,transform .26s cubic-bezier(.5,0,.75,.4),visibility 0s .26s}
+/* while things are selected, single items don't show their own buttons or hover effects */
+#gn #list.selmode .task .act,#gn #body.selmode .card .act,#gn #body.selmode .row .act{opacity:0!important;pointer-events:none}
+#gn #body.selmode .card:hover .acts2 .act:not(.star){width:0}
+#gn #body.selmode .card:hover .ct{--fd:0px;--fk:0px}

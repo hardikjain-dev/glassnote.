@@ -119,13 +119,15 @@ if(Notification.permission==='denied')return 'Notifications are blocked for this
 return 'Reminders arrive while glassnote is open, even in a background tab.'
 }
 function askNotify(){try{if('Notification' in window&&Notification.permission==='default'){const p=Notification.requestPermission();if(p&&p.catch)p.catch(()=>{})}}catch(e){}}
-function remindMenu(a,k){
+/* k can be one task or a list of them (the selection bar); the menu shows their shared choice */
+function remindMenu(a,k0){
 const had=cmenu&&cmenu._a===a;closeMenu();if(had)return;
-const timed=!!(k.e&&k.tm),list0=timed?RM_TIMED:RM_DAY;
+const ks=Array.isArray(k0)?k0:[k0],same=ks.every(x=>x.rm===ks[0].rm),k=Object.assign(Object.create(ks[0]),{rm:same?ks[0].rm:undefined});
+const timed=ks.every(x=>x.e&&x.tm),list0=timed?RM_TIMED:RM_DAY;
 const m=el0('div','cmenu rmenu');m._a=a;m.setAttribute('role','menu');
-const pick=v=>{closeMenu();evSync(k,o=>{if(v==null)delete o.rm;else o.rm=v});if(v!=null){k._ring=true;quietPast(k);askNotify()}haptic(8);flipped($('list'),KEYL,draw);save()};
+const pick=v=>{closeMenu();ks.forEach(t=>{evSync(t,o=>{if(v==null)delete o.rm;else o.rm=v});if(v!=null){t._ring=true;quietPast(t)}});if(v!=null)askNotify();haptic(8);flipped($('list'),KEYL,draw);save()};
 m.append(el0('div','rhead','Remind me'));
-mOpt(m,'bell-off','No reminder',k.rm==null,()=>pick(null));
+mOpt(m,'bell-off','No reminder',k.rm==null&&same,()=>pick(null));
 let marked=k.rm==null;
 list0.forEach(([v,l])=>{const on=k.rm===v;if(on)marked=true;mOpt(m,timed?'bell':'clock',l,on,()=>pick(v))});
 const cb=mOpt(m,'adjustments-horizontal',!marked?rmLabel(k):'Custom\u2026',!marked,()=>openCustom());
