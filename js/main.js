@@ -139,7 +139,7 @@ let lastBgType='';
 function paintBg(){
 const G=$('gn').style;
 ['background-color','background-image','background-size','background-position','background-attachment'].forEach(k=>G.removeProperty(k));
-document.body.style.background='';
+document.body.style.background='';document.documentElement.style.background='';
 let base='';
 if(bg.type==='preset'){
 const p=PRESETS.find(x=>x.id===bg.id),c=p&&(dark?p.dark:p.light);
@@ -158,7 +158,7 @@ const veil=dark?'rgba(12,14,20,.45)':'rgba(255,255,255,.15)';
 G.backgroundImage='linear-gradient('+veil+','+veil+'),url("'+wall+'")';
 G.backgroundSize='cover';G.backgroundPosition='center';G.backgroundAttachment='fixed'
 }
-if(base){G.backgroundColor=base;document.body.style.background=base}
+if(base){G.backgroundColor=base;document.body.style.background=base;document.documentElement.style.background=base}
 const tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=base||(dark?'#1a1c22':'#f3f4f6');
 if(bg.type!=='grad'){G.transition='';['--ga','--gb','--gc','--gang'].forEach(k=>G.removeProperty(k))}
 lastBgType=bg.type
