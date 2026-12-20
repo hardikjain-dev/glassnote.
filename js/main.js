@@ -407,7 +407,9 @@ else{if(status)line(status);const ar=el('div',null,'acrow');ar.append(btn('Sign 
 function say(t){status=t;accountUI();const m=$('gatemsg');if(m&&m.textContent!==t){m.textContent=t;if(t)anim(m,'up')}}
 
 /* glass card shown over the page. It stays up between screens and resizes to fit. */
-const lock=on=>document.querySelectorAll('#vT,#vN').forEach(e=>e.inert=on);
+/* everything behind the card goes inert while it's up, so Tab can't wander off to the page underneath */
+const lock=on=>[...$('gn').children].forEach(e=>{if(e.classList.contains('gate'))return;if(on){if(!e.inert){e.inert=true;e.dataset.gl='1'}}else if(e.dataset.gl){e.inert=false;delete e.dataset.gl}});
+const gateTabs=c=>[...c.querySelectorAll('#gatein button,#gatein input,#gatein [tabindex]')].filter(x=>!x.disabled&&!x.hidden&&x.tabIndex>=0&&x.offsetParent!==null);
 function closeGate(){
 const g=$('gate');if(!g)return;
 lock(false);g.removeAttribute('id');g.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));g.classList.add('leaving');g.inert=true;
@@ -419,7 +421,10 @@ const sizer=new ResizeObserver(list=>list.forEach(({target})=>{const card=target
 function openGate(text,actions){
 let wrap=$('gate');const fresh=!wrap;
 let card,old=null;
-if(fresh){wrap=el('div',null,'gate');wrap.id='gate';card=el('div',null,'g gcard');card.setAttribute('role','dialog');card.setAttribute('aria-modal','true');wrap.append(card)}
+if(fresh){wrap=el('div',null,'gate');wrap.id='gate';card=el('div',null,'g gcard');card.setAttribute('role','dialog');card.setAttribute('aria-modal','true');wrap.append(card);
+/* Tab and Shift+Tab go round the card's own buttons and fields */
+card.addEventListener('keydown',e=>{if(e.key!=='Tab')return;const f=gateTabs(card);if(!f.length){e.preventDefault();return}
+const i=f.indexOf(document.activeElement),n=e.shiftKey?(i<=0?f.length-1:i-1):(i<0||i===f.length-1?0:i+1);e.preventDefault();f[n].focus()})}
 else{card=wrap.firstChild;card.querySelectorAll('.ghosted').forEach(e=>e.remove());old=$('gatein');sizer.unobserve(old);old.removeAttribute('id');old.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'))}
 card.setAttribute('aria-label',text||'Sign in');
 const inner=el('div',null,'gatein'),msg=el('div');inner.id='gatein';msg.id='gatemsg';msg.setAttribute('role','status');
@@ -429,6 +434,8 @@ actions.forEach(([label,fn,cls])=>inner.append(btn(label,fn,cls)));
 inner.append(msg);card.prepend(inner);
 if(fresh)$('gn').append(wrap);
 lock(true);gateLogo();sizer.observe(inner);
+/* the first choice gets focus, unless a field takes it right after (the email screens do) */
+{const f=inner.querySelector('button,input');if(f&&!inner.contains(document.activeElement))f.focus({preventScroll:true})}
 if(old){
 old.className='gatein ghosted';old.inert=true;card.append(old);
 if(still())old.remove();else{
@@ -455,7 +462,8 @@ const authText=c=>({
 'auth/too-many-requests':'Too many tries. Wait a few minutes.',
 'auth/network-request-failed':'No connection. Try again.',
 'auth/operation-not-allowed':"Email sign-in isn't turned on in Firebase yet."}[c]||"That didn't work. "+(c||''));
-function field(form,type,label,auto){const i=el('input');i.type=type;i.placeholder=label;i.autocomplete=auto;i.setAttribute('aria-label',label);form.append(i);return i}
+/* each field keeps a visible label above it, so it still says what it's for once you've typed in it */
+function field(form,type,label,auto){const w=el('label',null,'fl'),i=el('input');i.type=type;i.autocomplete=auto;w.append(el('span',label),i);form.append(w);return i}
 function gateForm(){const form=el('form');form.noValidate=true;$('gatein').insertBefore(form,$('gatemsg'));return form}
 function submit(form,label,cls){const b=el('button',label,cls||'on');b.type='submit';form.append(b);return b}
 function emailGate(create,typed){
@@ -513,7 +521,7 @@ let address;
 try{address=await fb.verifyPasswordResetCode(fb.auth,linkCode)}catch(e){dead();return}
 openGate('Choose a new password for '+address,[]);
 const form=gateForm();
-const hidden=field(form,'email','Email','username');hidden.value=address;hidden.hidden=true;
+const hidden=field(form,'email','Email','username');hidden.value=address;hidden.parentNode.hidden=true;
 const pass=field(form,'password','New password (8+ characters)','new-password'),again=field(form,'password','Repeat new password','new-password');
 const go=submit(form,'Save new password');
 form.append(small('Cancel',finishLink));
@@ -581,13 +589,15 @@ try{await fb.signOut(fb.auth)}catch(e){wiping=false;say("Couldn't sign out. Try 
 location.reload()
 }
 
+/* this device's own settings (size, scroll bars, app icon, filters, note toolbar, reminder state): a reset clears them too */
+const PREFS=[ZKEY,'glassnote-nosb','glassnote-icon','glassnote-filter','glassnote-fmt','glassnote-rung','glassnote-snooze'];
 function wipeDevice(keys){wiping=true;keys.forEach(store.del);location.reload()}
 function confirmGate(kind){
 const del=kind==='delete',signed=!!user;
 if(signed&&!fb)return;
 const byPassword=signed&&user.providerData.some(p=>p.providerId==='password');
 openGate(del?'Delete your account? Your account and everything saved in it will be permanently erased.'
-:'Reset everything? All tasks, categories, notes, folders and settings will be permanently erased'+(signed?' from your account and synced devices.':' from this browser.'),[]);
+:'Reset everything? All tasks, categories, notes, folders and settings will be permanently erased'+(signed?' from your account and synced devices, and this device\u2019s size, scroll bar and app icon settings go back to normal.':' from this browser, including its size, scroll bar and app icon settings.'),[]);
 const form=el('form');form.noValidate=true;
 let input=null;
 if(!signed||byPassword){
@@ -601,7 +611,7 @@ form.onsubmit=async e=>{
 e.preventDefault();say('');
 if(!signed){
 if(input.value.trim().toUpperCase()!=='RESET'){say('Type RESET to confirm.');return}
-wipeDevice([KEY,META,WALL,BACKUP]);return}
+wipeDevice([KEY,META,WALL,BACKUP,...PREFS]);return}
 if(!navigator.onLine){say('You need to be online for this.');return}
 if(byPassword&&!input.value){say('Enter your password.');return}
 if(!del&&!user.emailVerified){say('Verify your email first.');return}
@@ -618,12 +628,12 @@ if(del){
 await fb.deleteDoc(target);
 wiping=true;
 await fb.deleteUser(who);
-wipeDevice([KEY,META,WALL,SKIP,BACKUP])
+wipeDevice([KEY,META,WALL,SKIP,BACKUP,...PREFS])
 }else{
 await fb.setDoc(target,{data:FACTORY,updatedAt:fb.serverTimestamp()});
 wiping=true;
 store.set(KEY,FACTORY);store.set(META,JSON.stringify({uid:who.uid,base:FACTORY}));
-wipeDevice([WALL,BACKUP])
+wipeDevice([WALL,BACKUP,...PREFS])
 }
 }catch(err){
 const c=err&&err.code||'';
@@ -759,9 +769,10 @@ mvAnim=P.animate([from||(o?sm:fu),o?fu:sm],{duration:o?320:220,easing:o?'cubic-b
 mvAnim.onfinish=()=>{const a=mvAnim;fin();a.cancel()}
 }
 const dayName=d=>new Date(d+'T00:00').toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
+/* the same tasks the calendar badge counts: events keep their day */
 function mvRefresh(){
-const n=tasks.filter(k=>k.d===sel&&!k.done).length;
-$('mvn').textContent=n+' unfinished task'+(n===1?'':'s')+' on this day';
+const n=tasks.filter(k=>k.d===sel&&!k.done&&!k.e&&!isHid(k)).length,ev=tasks.some(k=>k.d===sel&&k.e&&!isHid(k));
+$('mvn').textContent=n+' unfinished task'+(n===1?'':'s')+' on this day'+(ev?'. Events stay on their day.':'');
 const t=$('mvto');
 if(mvPick===sel)mvPick=null;
 t.classList.toggle('empty',!mvPick);t.textContent=mvPick?'Move to '+dayName(mvPick):(n?'Pick a day on the calendar':'Nothing to move here');
@@ -805,7 +816,7 @@ setTimeout(()=>{bubbles.forEach(g=>g.remove());cell.classList.remove('drop');don
 }
 function moveUnfinished(to){
 if(!/^\d{4}-\d{2}-\d{2}$/.test(to)||to===sel)return;
-const mv=tasks.filter(k=>k.d===sel&&!k.done&&!k.e&&!(repOf(k)&&occurs(repOf(k),to)));if(!mv.length)return;
+const mv=tasks.filter(k=>k.d===sel&&!k.done&&!k.e&&!isHid(k)&&!(repOf(k)&&occurs(repOf(k),to)));if(!mv.length)return;
 const from=sel;
 movePanel(false);
 flyTasks(mv,to,()=>{

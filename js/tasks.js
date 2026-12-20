@@ -79,7 +79,7 @@ const b=el('button',null,(d===sel?'sel ':'')+(out?'out':''));b.setAttribute('ari
 const prevC=calPrev.get(d),mk=el('span',left||'','mk'+(done?' dn':'')+(done&&prevC===false?' mkp':'')+(!done&&typeof prevC==='string'?' mku':''));
 if(done){const cols=cats.filter(c=>all.some(k=>k.c===c.id)).map(c=>c.color);if(!cols.length)cols.push('#64748b');mk.style.setProperty('--c',cols[0]);if(cols.length>1)mk.style.setProperty('--cg','conic-gradient(from 210deg,'+cols.concat(cols[0]).join(',')+')')}
 nxt.set(d,done?mk.style.getPropertyValue('--c'):false);
-if(!done&&typeof prevC==='string'){mk.style.setProperty('--c',prevC);if(!still())mk.animate([{background:prevC,transform:'scale(1.18)'},{background:'rgba(148,163,184,.28)',transform:'scale(1)'}],{duration:420,easing:'cubic-bezier(.3,1.4,.5,1)'})}
+if(!done&&typeof prevC==='string'){mk.style.setProperty('--c',prevC);if(!still())mk.animate([{background:prevC,transform:'scale(1.18)'},{background:left?'rgba(148,163,184,.28)':'transparent',transform:'scale(1)'}],{duration:420,easing:'cubic-bezier(.3,1.4,.5,1)'})}
 b.append(mk,el('span',date.getDate(),d===iso(now)?'today':''));
 /* the event dot: one category's color, or a swirl of all of them; a change cross-fades from the old look */
 {const rv=haveR?repDue(d,haveR,true):null,list0=rv?evs.concat(rv):evs,cols=[...new Set(list0.map(ev=>(cats.find(c=>c.id===ev.c)||cats[0]).color))];
@@ -167,7 +167,9 @@ const bb=ibtn(k.rm!=null?'bell-ringing':'bell',k.rm!=null?'Reminder: '+rmLabel(k
 r.append(kb,bb,rb,st)}
 if(selTasks.has(k))r.classList.add('picked');
 if(cutSet.has(k))r.classList.add('cut');
-r.append(del);return r
+/* phones: a visible way in to the task's actions (a tap on the row does the same) */
+const mo=ibtn('dots-vertical','Actions for '+k.t,()=>toggleSel(r),'ghost more');
+r.append(del,mo);return r
 }
 let listDay=null;
 function list(){

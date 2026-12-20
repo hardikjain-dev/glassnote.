@@ -104,3 +104,17 @@ html.zm #gn #setin{max-height:none!important}
 /* edge to edge: the glassnote background runs under the status bar, the camera cutout and the home bar;
    only the content keeps clear of them (env(safe-area-inset-*), already in #gn's padding) */
 #gn{min-height:100vh;min-height:100lvh}
+
+/* phones: a visible "more" button on each task row, and the selection bar under the day heading so the date stays in view */
+#gn .task button.more{display:none}
+@media (max-width:600px){
+#gn .task button.more{display:inline-flex;flex:none;width:30px;height:30px;margin:0 -6px 0 2px;font-size:17px;color:var(--soft);background:transparent!important;border-color:transparent!important;box-shadow:none!important}
+#gn .task.picked button.more{color:var(--ink)}
+#gn #sbar{position:relative;left:auto;right:auto;top:auto;margin:8px 0 6px}
+#gn #dhead.hid{opacity:1;transform:none;visibility:visible}
+#gn .mtoast.hint{white-space:normal;width:min(92vw,380px);box-sizing:border-box;line-height:1.35;padding:10px 8px 10px 16px}
+}
+/* four header buttons and the logo stay on one line down to 320px */
+@media (max-width:600px){#gn #hdr{flex-wrap:nowrap!important}}
+@media (max-width:360px){#gn #hdr>div:last-child button.ib{width:36px;height:36px}}
+#gn .mtoast.hint button{flex:none;white-space:nowrap}

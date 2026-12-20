@@ -40,7 +40,8 @@ const n=notes.find(x=>x.id===id),w=el('div',null,'tab'+(active===id?' on':''));w
 const t=btn(null,()=>openNote(id)),name=el('span',n.title||'Untitled');t.append(icon('file-text'),' ',name);labels[id]=name;
 const x=btn('×',()=>fadeOut(w,()=>{const was=active===id;open=open.filter(o=>o!==id);if(was)active=null;if(was){bodySwap(files);anim($('body'),'up')}else files()}),'x');x.setAttribute('aria-label','Close tab');
 w.append(t,x);T.append(w)});
-const pb=ibtn('plus','New note',newNote,'ghost');pb.dataset.k='plus';T.append(pb);
+/* the tab strip's + shows only while a note is open; My files has its own labeled New note button */
+if(active!==null){const pb=ibtn('plus','New note',newNote,'ghost');pb.dataset.k='plus';T.append(pb)}
 pill();requestAnimationFrame(()=>ensureTab(true));
 if(!still())[...T.children].forEach(x=>{const f=firstT.get(x.dataset.k);if(f===undefined)return;const d=f-x.getBoundingClientRect().left;if(Math.abs(d)>1)x.animate([{transform:'translateX('+d+'px)'},{transform:'none'}],{duration:320,easing:spring})});
 if(active===null){
@@ -58,7 +59,7 @@ const fa=el('span',null,'bgrp');fa.setAttribute('role','group');fa.setAttribute(
 bar.append(bk,name,fa)
 }
 const cg=el('span',null,'bgrp');cg.setAttribute('role','group');cg.setAttribute('aria-label','Create');
-cg.append(ibtn('file-plus','New note',newNote,'ghost'),ibtn('folder-plus','New folder',()=>{const f={id:uid++,name:'New folder',p:cur};folders.push(f);go(f.id)},'ghost'));
+{const nn=btn(' New note',newNote,'ghost'),nf=btn(' New folder',()=>{const f={id:uid++,name:'New folder',p:cur};folders.push(f);go(f.id)},'ghost');nn.prepend(icon('file-plus'));nf.prepend(icon('folder-plus'));nn.classList.add('lbl');nf.classList.add('lbl');cg.append(nn,nf)}
 bar.append(cg);
 let G=items();
 const setView=g=>{
