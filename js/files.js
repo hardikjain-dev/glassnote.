@@ -35,7 +35,7 @@ return G
 /* the line under a note's name in My files */
 const noteSub=n=>{const p=preview(n);if(!isVoice(n))return p||'Empty note';const d=n.a&&n.a.d?vnTime(n.a.d):'Not recorded yet';return p?d+' \u00b7 '+p:d};
 let kindView='all';try{const k=localStorage.getItem('glassnote-kind');if(k==='n'||k==='v')kindView=k}catch(_){}
-function kindSwap(k){kindView=k;try{k==='all'?localStorage.removeItem('glassnote-kind'):localStorage.setItem('glassnote-kind',k)}catch(_){}selItems.clear();nBarOn=false;bodySwap(files);if(!still())[...$('body').querySelectorAll('.card,.row')].slice(0,14).forEach((x,i)=>x.animate([{opacity:0,transform:'translateY(10px) scale(.97)'},{opacity:1,transform:'none'}],{duration:340,delay:i*30,easing:spring,fill:'backwards'}))}
+function kindSwap(k){kindView=k;try{k==='all'?localStorage.removeItem('glassnote-kind'):localStorage.setItem('glassnote-kind',k)}catch(_){}selItems.clear();nBarOn=false;bodySwap(files);panelsIn([...$('body').querySelectorAll('.card,.row')].slice(0,14),30)}
 function files(){
 const T=$('tabs'),B=$('body'),firstT=new Map();[...T.children].forEach(x=>{if(x.dataset.k&&x.offsetWidth)firstT.set(x.dataset.k,x.getBoundingClientRect().left)});T.textContent='';B.textContent='';
 const labels={};
@@ -63,7 +63,7 @@ const cg=el('span',null,'bgrp cplus');cg.setAttribute('role','group');cg.setAttr
 {const cx=el('span',null,'cx'),pl=ibtn('plus','Create',()=>{if(!COARSE.matches&&!cg.classList.contains('open'))return;cset(!cg.classList.contains('open'))},'ghost cpb');
 const nf=ibtn('folder-plus','New folder',()=>{const f={id:uid++,name:'New folder',p:cur};folders.push(f);go(f.id)},'ghost'),nn=ibtn('file-plus','New note',newNote,'ghost'),nv=ibtn('microphone-plus','New voice note',newVoice,'ghost');
 cx.append(nf,nn,nv);cg.append(pl,cx);
-let out=null;const cset=o=>{cg.classList.toggle('open',o);cx.style.width=o?(cx.lastElementChild.offsetLeft+cx.lastElementChild.offsetWidth)+'px':'';pl.setAttribute('aria-expanded',String(o));cx.querySelectorAll('button').forEach(b=>b.tabIndex=o?0:-1);if(out){document.removeEventListener('pointerdown',out);out=null}if(o&&COARSE.matches){out=e=>{if(!cg.contains(e.target))cset(false)};document.addEventListener('pointerdown',out)}};
+let out=null;const cset=o=>{cg.classList.toggle('open',o);cx.style.width=o?Math.round(cx.lastElementChild.getBoundingClientRect().right-cx.firstElementChild.getBoundingClientRect().left)+'px':'';pl.setAttribute('aria-expanded',String(o));cx.querySelectorAll('button').forEach(b=>b.tabIndex=o?0:-1);if(out){document.removeEventListener('pointerdown',out);out=null}if(o&&COARSE.matches){out=e=>{if(!cg.contains(e.target))cset(false)};document.addEventListener('pointerdown',out)}};
 pl.setAttribute('aria-expanded','false');cx.querySelectorAll('button').forEach(b=>b.tabIndex=-1);
 cx.style.setProperty('--n','3');
 if(!COARSE.matches){cg.onmouseenter=()=>cset(true);cg.onmouseleave=()=>{if(!cg.contains(document.activeElement)||!document.activeElement.matches(':focus-visible'))cset(false)}}
@@ -95,7 +95,21 @@ const d=grid?1:-1,o={duration:380,easing:'cubic-bezier(.3,1.15,.5,1)',fill:'forw
 hide.animate([{opacity:1,transform:'none'},{opacity:0,transform:'scale(.4) rotate('+(-90*d)+'deg)'}],{...o,duration:220,easing:'ease-in'});
 show.animate([{opacity:0,transform:'scale(.4) rotate('+(90*d)+'deg)'},{opacity:1,transform:'none'}],{...o,delay:60})};
 vset(false);
-const sv=ibtn('star','Show only starred',()=>starSwap(),'ghost star'+(starView?' on':''));sv.firstChild.replaceWith(starSvg(starView));
+/* toggling the star filter only swaps the tiles; the top bar stays put (unless a folder's own bar row must appear or go) */
+const setStar=()=>{
+if(swapBusy)return;
+if(still()||folders.some(f=>f.id===cur)){starSwap();return}
+starView=!starView;sv.classList.toggle('on',starView);sv.firstChild.replaceWith(starSvg(starView));
+const old=[...G.querySelectorAll('.card,.row')],h0=B.offsetHeight,G0=G;swapBusy=true;
+old.slice(0,14).forEach((x,i)=>x.animate([{opacity:1,transform:'none'},{opacity:0,transform:'scale(.96) translateY(-6px)'}],{duration:150,delay:i*14,easing:'ease-in',fill:'forwards'}));
+setTimeout(()=>{
+swapBusy=false;try{if(!G0.isConnected||G!==G0)return;
+const next=items();G.replaceWith(next);G=next;
+const h1=B.offsetHeight;if(h0&&h1&&Math.abs(h0-h1)>1){const a=slide(B,h0,h1,300);if(a)a.onfinish=()=>B.style.overflow=''}
+[...G.querySelectorAll('.card,.row')].slice(0,14).forEach((x,i)=>x.animate([{opacity:0,transform:'translateY(14px) scale(.96)'},{opacity:1,transform:'none'}],{duration:380,delay:i*38,easing:spring,fill:'backwards'}))}catch(e){console.error(e)}
+},150+Math.min(old.length,14)*14)
+};
+const sv=ibtn('star','Show only starred',()=>setStar(),'ghost star'+(starView?' on':''));sv.firstChild.replaceWith(starSvg(starView));
 /* which kind of note to show: everything, written notes only, or voice notes only (the last two list every folder at once) */
 const ks=el('div',null,'seg kseg');ks.setAttribute('role','radiogroup');ks.setAttribute('aria-label','Show');ks.dataset.v={all:'a',n:'b',v:'c'}[kindView];ks.append(el('span',null,'kn'));
 [['all','a','files','All notes and folders'],['n','b','file-text','Written notes'],['v','c','microphone','Voice notes']].forEach(([k,v,ic,lab])=>{const o=btn(null,()=>{if(kindView===k)return;haptic('toggle');ks.dataset.v=v;ks.querySelectorAll('.opt').forEach(x=>x.setAttribute('aria-checked',String(x===o)));setTimeout(()=>kindSwap(k),still()?0:140)},'opt');o.setAttribute('role','radio');o.dataset.v=v;o.setAttribute('aria-checked',String(kindView===k));o.title=lab;o.setAttribute('aria-label',lab);o.append(icon(ic));if(PAGE.matches)o.append(' '+{all:'All',n:'Notes',v:'Voice'}[k]);ks.append(o)});
@@ -194,5 +208,5 @@ if(touch){document.addEventListener('touchmove',block,{passive:false});s.timer=s
 })();
 function tab(t){$('vT').style.display=t?'flex':'none';$('vN').style.display=t?'none':'block';$('tT').classList.toggle('on',t);$('tN').classList.toggle('on',!t);panelsIn([...$(t?'vT':'vN').children]);if(!t)pill()}
 /* panels that show up surface out of a soft blur, like the logo's opening, only quicker */
-function panelsIn(cs){if(still())return;cs.forEach((c,i)=>{c.getAnimations().forEach(a=>{if(a._pin)a.cancel()});const a=c.animate([{opacity:0,filter:'blur(6px)',transform:'translateY(8px) scale(.985)'},{opacity:getComputedStyle(c).opacity,filter:'blur(0px)',transform:'none'}],{duration:437,delay:70+i*52,easing:'cubic-bezier(.16,1,.3,1)',fill:'backwards'});a._pin=1})}
+function panelsIn(cs,step){step=step||52;if(still())return;cs.forEach((c,i)=>{c.getAnimations().forEach(a=>{if(a._pin)a.cancel()});const a=c.animate([{opacity:0,filter:'blur(6px)',transform:'translateY(8px) scale(.985)'},{opacity:getComputedStyle(c).opacity,filter:'blur(0px)',transform:'none'}],{duration:437,delay:70+i*step,easing:'cubic-bezier(.16,1,.3,1)',fill:'backwards'});a._pin=1})}
 $('tT').onclick=()=>{if(!$('tT').classList.contains('on'))haptic('thwip');tab(true)};$('tN').onclick=()=>{if(!$('tN').classList.contains('on'))haptic('thwip');tab(false)};
