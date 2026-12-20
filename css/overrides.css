@@ -424,3 +424,23 @@ html.nosb #gn #setin{padding-right:var(--sp,16px)}
 /* the category editor's add pill matches the category name pills above it */
 #gn #ed>input.add{width:30px;height:30px;font-size:13px}
 #gn #ed>input.add.open{padding:0 12px}
+
+/* sign-in card: calmer proportions. A smaller logo with room under it, a title, slimmer fields,
+   one look for every button until you hover or focus it, and plain text links for the small actions */
+#gn .gate .g.gcard{width:360px;padding:30px 30px 26px}
+#gn .gate .gatein{gap:12px}
+#gn .gate .gatein>svg{height:46px!important;width:auto;margin-bottom:6px}
+#gn .gate .gatein>p{margin:0 0 4px;font-size:15px;font-weight:500;color:var(--ink)}
+#gn .gate form{gap:12px}
+#gn .gate label.fl{gap:5px}
+#gn .gate label.fl>span{padding-left:4px;font-size:12px;font-weight:500}
+#gn .gate input{height:40px;border-radius:12px}
+#gn .gate button.on{background:var(--btn);font-weight:600}
+#gn .gate button.on:hover,#gn .gate button.on:focus-visible{background:var(--hi)}
+#gn .gate form>button,#gn .gate form button[type=submit],#gn .gate .choices button{height:40px;min-height:40px;border-radius:12px}
+#gn .gate form>button[type=submit]{margin-top:4px}
+#gn .gate form>button.forgot,#gn .gate .links>button,#gn .gate form>.links>button{height:auto!important;min-height:0!important;padding:2px 4px!important;margin:0;background:none!important;border:0!important;box-shadow:none!important;font-size:12.5px!important;color:var(--soft)!important}
+#gn .gate form>button.forgot{margin:-6px 0 0!important}
+#gn .gate form>button.forgot:hover,#gn .gate .links>button:hover,#gn .gate form>.links>button:hover,#gn .gate form>button.forgot:focus-visible,#gn .gate .links>button:focus-visible{color:var(--ink)!important;text-decoration:underline;text-underline-offset:3px}
+#gn .gate .links{gap:4px 18px;margin-top:2px}
+@media (max-width:420px){#gn .gate .g.gcard{padding:26px 20px 22px}}
