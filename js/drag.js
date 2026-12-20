@@ -128,29 +128,15 @@ const killSg=()=>{st.sg.forEach(x=>x.remove());st.sg=[]};
 const clearEx=()=>{st.ex.forEach(x=>x.g.remove());st.ex=[]};
 const colOf=k=>(cats.find(x=>x.id===k.c)||cat0()).color;
 /* corner shape (squircle or round) of a row, so its bubble starts with the same corners and eases them round */
-const shapeOf=el=>getComputedStyle(el).cornerShape||'round',shapeK=sh=>{const m=/superellipse\(([\d.]+)\)/.exec(sh||'');return m?+m[1]:sh==='squircle'?2:1};
+const shapeOf=el=>getComputedStyle(el).cornerShape||'round';
 const mkTok=(label,color,r,rad,sh)=>{
 const g=el0('div','tok'),pl=icon('plus');pl.classList.add('tp');
 g.style.setProperty('--cbg',color);g.append(el0('span','tc'),el0('span','tl',label),pl);
 g.style.width=r.width+'px';g.style.height=r.height+'px';g.style.borderRadius=rad;g.style.cornerShape=sh||'round';return g
 };
-/* row -> bubble: a gooey stretch. The edge on the pointer's side leaves first and the edge on the task
-   panel's side stays tethered a moment, overshoots a little as it lets go, then settles; the corner
-   radius follows the stretch (never snaps) so the row pulls out of the panel like taffy */
-const morphAxis=(lo,hi,c,half,p,lead,trail)=>{const a=p<lo?lead:p>hi?trail:lead,b=p<lo?trail:p>hi?lead:lead;
-return [lo+(c-half-lo)*a,hi+(c+half-hi)*b]};
-const morph=()=>{const m=st.mo,t=performance.now()-m.t0,cl=k=>Math.max(0,Math.min(1,k)),o=k=>1-Math.pow(1-cl(k),3),
-bk=k=>{k=cl(k);const c=1.35;return 1+(c+1)*Math.pow(k-1,3)+c*Math.pow(k-1,2)};
-const lead=o(t/260),trail=bk((t-70)/380),h=m.S/2;
-const [x0,x1]=morphAxis(m.r.left,m.r.right,st.cx,h,m.px,lead,trail),[y0,y1]=morphAxis(m.r.top,m.r.bottom,st.cy,h,m.py,lead,trail);
-const w=Math.max(m.S*.8,x1-x0),hh=Math.max(m.S*.8,y1-y0),g=st.g,pr=(lead+Math.min(1,trail))/2;
-g.style.width=w+'px';g.style.height=hh+'px';g.style.borderRadius=(m.rad+(h-m.rad)*pr)+'px';g.style.cornerShape='superellipse('+(m.k+(1-m.k)*Math.min(1,pr)).toFixed(3)+')';
-g.style.transform=place0((x0+x1)/2,(y0+y1)/2);
-if(t>=470){g.style.width=g.style.height=m.S+'px';g.style.borderRadius='50%';g.style.cornerShape='round';st.mo=null}};
 const loop=()=>{
 if(!st.g)return;
-{const a=fk(.34);st.cx+=(st.x-st.cx)*a;st.cy+=(st.y-st.cy)*a}
-if(st.mo)morph();else st.g.style.transform=place0(st.cx,st.cy);
+{const a=fk(.34);st.cx+=(st.x-st.cx)*a;st.cy+=(st.y-st.cy)*a}st.g.style.transform=place0(st.cx,st.cy);
 const now=performance.now();
 st.ex.forEach((x,i)=>{
 if(now<x.t0)return;
@@ -171,7 +157,6 @@ q('.tp',toCircle?0:1,toCircle?1:0,toCircle?ms*.6:ms*.4,toCircle?ms*.35:0);
 const n=g.querySelector('.tn');if(n)q('.tn',toCircle?0:1,toCircle?1:0,ms*.6,toCircle?ms*.4:0)
 };
 const enterTok=()=>{
-st.mo=null;
 killStack(true);cancelAnimationFrame(st.wr);el.style.translate='';el.style.rotate='';st.wx=0;
 st.gen++;killSg();clearEx();
 const ks=st.grp||[el._k],r=el.getBoundingClientRect(),rows=st.grp?rowsOf():[],total=st.grp?rows.length:1+st.pre.length;
@@ -193,7 +178,7 @@ x.g.style.transform=place0(x.x,x.y);$('gn').append(x.g)
 st.ex=extra;
 $('gn').append(g);st.g=g;dim('0');
 if(!still()){
-st.mo={t0:performance.now(),r,rad:parseFloat(rad)||0,k:shapeK(sh),S:parseFloat(size),px:st.x,py:st.y};layers(g,true,260);
+g.animate([{width:r.width+'px',height:r.height+'px',borderRadius:rad,cornerShape:sh},{width:size,height:size,borderRadius:'50%',cornerShape:'round'}],{duration:280,easing:EASE,fill:'forwards'});layers(g,true,260);
 st.ex.forEach((x,i)=>{const d=40+i*45;x.g.animate([{width:x.r.width+'px',height:x.r.height+'px',borderRadius:x.rad,cornerShape:x.sh||'round'},{width:size,height:size,borderRadius:'50%',cornerShape:'round'}],{duration:300,delay:d,easing:EASE,fill:'forwards'});layers(x.g,true,280,d)})
 }else{
 clearEx();
@@ -202,7 +187,7 @@ st.raf=requestAnimationFrame(loop)
 };
 /* turn the token back into a glass row, gliding to wherever the row currently is */
 const settle=(rectFn,then)=>{
-const g=st.g,exs=st.ex;st.g=null;st.mo=null;st.ex=[];cancelAnimationFrame(st.raf);hot(null);flipHold(null);killSg();
+const g=st.g,exs=st.ex;st.g=null;st.ex=[];cancelAnimationFrame(st.raf);hot(null);flipHold(null);killSg();
 const gen=++st.gen;
 if(!g||still()){if(g)g.remove();exs.forEach(x=>x.g.remove());dim('');then();return}
 st.sg=[g,...exs.map(x=>x.g)];

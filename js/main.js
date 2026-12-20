@@ -154,8 +154,13 @@ let bg={type:'default'},wall='';
 try{wall=localStorage.getItem(WALL)||''}catch(e){}
 const mixHex=(a,b,k)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.substr(i,2),16)*k+parseInt(b.substr(i,2),16)*(1-k)).toString(16).padStart(2,'0')).join('');
 const softStop=c=>dark?mixHex(c,'#1a1c22',.5):mixHex(c,'#ffffff',.8),gPrev=a=>a.map(softStop);
+const vivid=x=>{let r=parseInt(x.substr(1,2),16)/255,g=parseInt(x.substr(3,2),16)/255,b=parseInt(x.substr(5,2),16)/255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;let h=0;
+if(d){h=mx===r?((g-b)/d+6)%6:mx===g?(b-r)/d+2:(r-g)/d+4}
+let l=(mx+mn)/2,sat=d?d/(1-Math.abs(2*l-1)):0;sat=Math.min(.95,sat*2.2+.2);l=dark?Math.max(.42,Math.min(.52,l+.25)):Math.max(.74,Math.min(.82,l));
+const k6=(n)=>{const q=(n+h*2)%12;return l-sat*Math.min(l,1-l)*Math.max(-1,Math.min(q-3,9-q,1))};
+return '#'+[k6(0),k6(8),k6(4)].map(v=>Math.round(v*255).toString(16).padStart(2,'0')).join('')};
 const presetDot=p=>{const c=dark?p.dark:p.light;if(!c)return dark?'linear-gradient(135deg,#5a6e92,#33415c)':'linear-gradient(135deg,#eef4fc,#bcd2ee)';if(c.length<2)return dark?'linear-gradient(135deg,#59606c,#363a44)':'linear-gradient(135deg,#f6f7f9,#d3d7dd)';
-const L=x=>mixHex('#ffffff',x,dark?.34:.28),k=c.map(L);return 'radial-gradient(circle at 20% 22%,'+k[1]+' 0,transparent 62%),radial-gradient(circle at 84% 80%,'+k[3]+' 0,transparent 62%),radial-gradient(circle at 70% 12%,'+k[2]+' 0,transparent 55%),'+L(c[0])};
+const k=c.map(vivid);return 'radial-gradient(circle at 20% 22%,'+k[1]+' 0,transparent 66%),radial-gradient(circle at 84% 80%,'+k[3]+' 0,transparent 66%),radial-gradient(circle at 70% 12%,'+k[2]+' 0,transparent 58%),'+k[2]};
 let lastBgType='';
 function paintBg(){
 const G=$('gn').style;
