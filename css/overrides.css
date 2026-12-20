@@ -307,7 +307,7 @@ html.zm #gn #setin{max-height:calc((100vh/var(--z) - 90px)*.86 - 2*var(--sp,16px
 @keyframes mktick{0%{transform:translate(-50%,-50%) scale(0) rotate(-40deg);opacity:0}100%{transform:translate(-50%,-50%) scale(1) rotate(0);opacity:1}}
 @keyframes mkring{0%{box-shadow:0 0 0 0 var(--c);opacity:.85}100%{box-shadow:0 0 0 10px var(--c);opacity:0}}
 /* ---------- events and reminders ---------- */
-#gn .chead button.kind{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 9px;border-radius:12px;font-size:12px;font-weight:500;opacity:0;pointer-events:none;transform:translateX(-6px);transition:opacity .2s,transform .25s cubic-bezier(.3,1.4,.5,1),background .2s,color .2s}
+#gn .chead button.kind{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 9px;border-radius:11px;font-size:12px;font-weight:500;opacity:0;pointer-events:none;transform:translateX(-6px);transition:opacity .2s,transform .25s cubic-bezier(.3,1.4,.5,1),background .2s,color .2s}
 #gn .chead button.kind .ti{font-size:14px}
 #gn .chead:focus-within button.kind{opacity:.85;pointer-events:auto;transform:none}
 #gn .chead button.kind.on{background:rgba(125,159,224,.22)!important;color:var(--ink)}
@@ -329,3 +329,8 @@ html.zm #gn #setin{max-height:calc((100vh/var(--z) - 90px)*.86 - 2*var(--sp,16px
 #rmd .racts{display:flex;align-items:center;gap:4px;flex:none}
 #gn #rmd .racts button:not(.ib){height:30px;padding:0 11px;font-size:12.5px}
 #gn #rmd button.rdone{background:#5a7fcf!important;color:#fff!important;border-color:transparent!important}
+/* buttons inside a task row lift only a little, so they never poke out of the row */
+#gn .task button:hover,#gn .task button:focus-visible{transform:translateY(-1px)}
+#gn .task button.trash:hover,#gn .task button.trash:focus-visible{transform:translateY(-1px)}
+/* in dark mode category names are drawn brighter; the color dots match them */
+#gn.dark #ed button.dot:not(.none){filter:brightness(1.55)}

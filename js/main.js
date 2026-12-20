@@ -279,7 +279,7 @@ const ins=(t,r,b,l,rad)=>'inset('+t.toFixed(1)+'px '+r.toFixed(1)+'px '+b.toFixe
 const lerp=(a,b,k)=>a+(b-a)*k;
 P.style.transformOrigin=(br.left+br.width/2-pr.left)+'px '+(br.top+br.height/2-pr.top)+'px';
 if(o){
-const N=48,ms=560,cl=setSpring(260,26),sx=setSpring(220,19),sy=setSpring(160,17),fr=[];
+const N=48,ms=560,cl=setSpring(260,26,9),sx=setSpring(220,19,7),sy=setSpring(160,17,6),fr=[];
 for(let i=0;i<=N;i++){const t=i/N*ms/1000,c=Math.min(1,cl(t)),x=sx(t),y=sy(t);
 fr.push({clipPath:ins(lerp(bt,-40,c),lerp(brr,-40,c),lerp(bb,-40,c),lerp(bl,-40,c),lerp(cr,R+40,c)),scale:lerp(.55,1,x).toFixed(4)+' '+lerp(.42,1,y).toFixed(4)})}
 if(from){fr.splice(0,4,{clipPath:from,scale:fromS})}
@@ -288,15 +288,16 @@ IN.animate([{opacity:0,transform:'translateY(-10px) scale(.97)'},{opacity:1,tran
 B.animate([{scale:'1'},{scale:'.86',offset:.25},{scale:'1.08',offset:.6},{scale:'1'}],{duration:420,easing:'ease-out'})
 }else{
 IN.animate([{opacity:1},{opacity:0,transform:'translateY(-6px) scale(.98)'}],{duration:110,easing:'ease-in',fill:'forwards'});
-setAnim=P.animate([{clipPath:from||ins(-40,-40,-40,-40,R+40),scale:fromS&&fromS!=='none'?fromS:'1'},{clipPath:ins(Math.max(-10,bt*.4),brr*.35,bb*.55,bl*.35,R+6),scale:'.9 .82',offset:.5},{clipPath:ins(bt,brr,bb,bl,cr),scale:'.55 .42'}],{duration:280,easing:'cubic-bezier(.5,0,.75,.35)',fill:'forwards'});
+setAnim=P.animate([{clipPath:from||ins(-40,-40,-40,-40,R+40),scale:fromS&&fromS!=='none'?fromS:'1'},{clipPath:ins(Math.max(-10,bt*.4),brr*.35,bb*.55,bl*.35,R+6),scale:'.9 .82',offset:.5},{clipPath:ins(bt,brr,bb,bl,cr),scale:'.55 .42'}],{duration:250,easing:'cubic-bezier(.3,.2,.55,.85)',fill:'forwards'});
 B.animate([{scale:'1'},{scale:'1.14',offset:.85},{scale:'1'}],{duration:380,easing:'ease-out'})
 }
 setAnim.onfinish=()=>{const a=setAnim;done();a.cancel();IN.getAnimations().forEach(x=>x.cancel())}
 }
 /* a damped spring from 0 to 1, as a function of time in seconds */
-function setSpring(k,d){const w=Math.sqrt(k),z=d/(2*w);
-if(z<1){const wd=w*Math.sqrt(1-z*z);return t=>1-Math.exp(-z*w*t)*(Math.cos(wd*t)+z*w/wd*Math.sin(wd*t))}
-return t=>1-Math.exp(-w*t)*(1+w*t)}
+/* v0 is the starting speed (in full distances per second), so the panel leaves the button already moving */
+function setSpring(k,d,v0=0){const w=Math.sqrt(k),z=d/(2*w);
+if(z<1){const wd=w*Math.sqrt(1-z*z);return t=>1-Math.exp(-z*w*t)*(Math.cos(wd*t)+(z*w-v0)/wd*Math.sin(wd*t))}
+return t=>1-Math.exp(-w*t)*(1+(w-v0)*t)}
 $('sb').onclick=()=>{haptic(setOpen?'close':'open');settings(!setOpen)};
 $('gn').addEventListener('pointerdown',e=>{if(!$('set').contains(e.target)&&!$('sb').contains(e.target))settings(false)});
 $('gn').addEventListener('keydown',e=>{if(e.key==='Escape')settings(false)});
@@ -1406,3 +1407,24 @@ if(!d||!Array.isArray(d.tasks)||!Array.isArray(d.cats)||!d.cats.length||!Array.i
 settings(false);
 ask('Import this backup?','This replaces everything in glassnote on this device with the backup ('+d.tasks.length+' task'+(d.tasks.length===1?'':'s')+', '+d.notes.length+' note'+(d.notes.length===1?'':'s')+'). A safety copy of your current data is kept on this device.','Import',()=>{store.set(BACKUP,snapshot());apply(text);bkSay('Backup imported.')})
 };
+
+/* ---------- small global keys: theme swap, Escape everywhere ---------- */
+document.addEventListener('keydown',e=>{
+if((e.ctrlKey||e.metaKey)&&e.shiftKey&&!e.altKey&&e.code==='KeyL'&&!e.repeat){
+e.preventDefault();const b=$('sw').querySelector('.opt[data-v="'+(dark?'light':'dark')+'"]');if(b)b.click()}
+});
+/* Escape closes the topmost popup; afterwards the button that opened it shouldn't light up with a focus ring */
+window.addEventListener('keydown',e=>{
+if(e.key!=='Escape')return;
+const g=$('gate');
+if(g&&!$('gn').querySelector('.cfm:not([data-out])')&&!cmenu){const b=[...g.querySelectorAll('button')].find(x=>/^(cancel|back)\b/i.test(x.textContent.trim()));if(b){e.preventDefault();b.click()}}
+const drop=()=>{const a=document.activeElement;if(a&&a!==document.body&&!a.matches('input,textarea,select,[contenteditable],[contenteditable] *'))a.blur()};
+drop();requestAnimationFrame(drop);setTimeout(drop,60);
+},true);
+/* spam-clicking while the page is busy makes the browser replay every queued click afterwards.
+   A click that waited in that queue for a long time (and came right after another click) is dropped. */
+{let lastClick=0;
+const stale=e=>{const now=performance.now(),late=now-e.timeStamp,prev=lastClick;
+if(e.type==='click')lastClick=now;
+if(late>200&&now-prev<1000){e.stopImmediatePropagation();e.preventDefault()}};
+['click','dblclick'].forEach(t=>window.addEventListener(t,stale,true))}
