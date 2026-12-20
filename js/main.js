@@ -105,6 +105,11 @@ G.setProperty('--s1',(ref*(dark?.06:.34)).toFixed(3));
 G.setProperty('--s2',(ref*(dark?.035:.22)).toFixed(3));
 G.setProperty('--ol',(ref*(dark?0:.24)).toFixed(3));
 G.setProperty('--halo',(dark?'rgba(20,22,28,':'rgba(255,255,255,')+ref.toFixed(2)+')');
+/* the logo's shimmer follows the glass: clear glass gives a sharp, bright glint with a cool prismatic edge, frosted glass a broad, soft, milky sheen */
+{const st=document.querySelectorAll('#glint stop');if(st.length===5){const sp=mix(.34,.16,.12);st[0].setAttribute('offset',(.42-sp).toFixed(3));st[4].setAttribute('offset',(.56+sp).toFixed(3));st[1].setAttribute('offset',(.47-sp*.3).toFixed(3));st[3].setAttribute('offset',(.56+sp*.4).toFixed(3));
+st[1].style.stopOpacity=(dark?mix(.35,.7,.85):mix(.4,.65,.9)).toFixed(2);
+const cl=Math.max(0,(t-.6)/.4),c=[Math.round(255-(255-185)*cl),Math.round(255-(255-222)*cl),255];st[3].style.stopColor='rgb('+c.join(',')+')';st[3].style.stopOpacity=(dark?mix(.1,.15,.45):mix(.25,.5,.7)).toFixed(2)}
+window.glintPk=dark?mix(.38,.6,.8):mix(.55,.95,1)}
 $('lgt').style.floodOpacity=(dark?mix(.35,.07,0):mix(.8,.28,0)).toFixed(3);
 warp(ref);
 $('thumb').style.left='calc((100% - 18px) * '+(pos/6)+')';
@@ -419,7 +424,7 @@ if(still()){g.remove();return}
 g.firstChild.animate([{transform:'scale(1)',opacity:1},{transform:'scale(.92)',opacity:0}],{duration:200,easing:'ease-in',fill:'forwards'});
 g.animate([{opacity:1},{opacity:0}],{duration:220,easing:'ease-in',fill:'forwards',pseudoElement:'::before'}).onfinish=()=>g.remove()
 }
-const sizer=new ResizeObserver(list=>list.forEach(({target})=>{const card=target.parentNode;if(card&&target.offsetHeight)card.style.height=(target.offsetHeight+56)+'px'}));
+const sizer=new ResizeObserver(list=>list.forEach(({target})=>{const card=target.parentNode;if(card&&target.offsetHeight){const cs=getComputedStyle(card);card.style.height=(target.offsetHeight+parseFloat(cs.paddingTop)+parseFloat(cs.paddingBottom))+'px'}}));
 function openGate(text,actions){
 let wrap=$('gate');const fresh=!wrap;
 let card,old=null;
@@ -427,7 +432,7 @@ if(fresh){wrap=el('div',null,'gate');wrap.id='gate';card=el('div',null,'g gcard'
 /* Tab and Shift+Tab go round the card's own buttons and fields */
 card.addEventListener('keydown',e=>{if(e.key!=='Tab')return;const f=gateTabs(card);if(!f.length){e.preventDefault();return}
 const i=f.indexOf(document.activeElement),n=e.shiftKey?(i<=0?f.length-1:i-1):(i<0||i===f.length-1?0:i+1);e.preventDefault();f[n].focus()})}
-else{card=wrap.firstChild;card.querySelectorAll('.ghosted').forEach(e=>e.remove());old=$('gatein');sizer.unobserve(old);old.removeAttribute('id');old.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'))}
+else{card=wrap.firstChild;card.querySelectorAll('.ghosted').forEach(e=>e.remove());old=$('gatein');old._at=[old.offsetLeft,old.offsetTop,old.offsetWidth];sizer.unobserve(old);old.removeAttribute('id');old.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'))}
 card.setAttribute('aria-label',text||'Sign in');
 const inner=el('div',null,'gatein'),msg=el('div');inner.id='gatein';msg.id='gatemsg';msg.setAttribute('role','status');
 inner.append(document.createElementNS(NS,'svg'));
@@ -439,17 +444,19 @@ lock(true);gateLogo();sizer.observe(inner);
 /* the card itself takes focus (no highlight on any button), so Tab starts at its first choice; the email screens then focus their first field */
 if(!inner.contains(document.activeElement)){card.tabIndex=-1;card.style.outline='none';card.focus({preventScroll:true})}
 if(old){
-old.className='gatein ghosted';old.inert=true;card.append(old);
+/* the old screen is pinned exactly where it stood, so nothing in it shifts while it fades */
+{const [ol,ot,ow]=old._at;old.classList.add('ghosted');old.style.cssText+=';left:'+ol+'px;top:'+ot+'px;width:'+ow+'px;right:auto'}old.inert=true;card.append(old);
 if(still())old.remove();else{
 /* like switching starred files: the old buttons and fields lift away one after another,
    then the new ones drop into place in a quick cascade */
 const parts=box=>[...box.children].slice(1).flatMap(c=>c.tagName==='FORM'?[...c.children]:[c]).filter(c=>c.offsetHeight&&c.id!=='gatemsg');
 const out=parts(old).slice(0,10);
-out.forEach((c,i)=>c.animate([{opacity:1,transform:'none'},{opacity:0,transform:'scale(.96) translateY(-6px)'}],{duration:150,delay:i*14,easing:'ease-in',fill:'forwards'}));
-setTimeout(()=>old.remove(),170+out.length*14);
-const wait=Math.min(140,60+out.length*10);
+out.forEach((c,i)=>c.animate([{opacity:getComputedStyle(c).opacity,transform:'none'},{opacity:0,transform:'translateY(-4px)'}],{duration:110,delay:i*6,easing:'cubic-bezier(.4,0,1,1)',fill:'forwards'}));
+setTimeout(()=>old.remove(),130+out.length*6);
+/* the new pieces start while the old ones are still fading, so the card is never blank */
+const wait=Math.min(90,55+out.length*4);
 /* the email screens add their form right after this, so gather the pieces once they're in */
-queueMicrotask(()=>{parts(inner).forEach((c,n)=>c.animate([{opacity:0,transform:'translateY(14px) scale(.96)'},{opacity:1,transform:'none'}],{duration:380,delay:wait+Math.min(n,8)*38,easing:'cubic-bezier(.3,1.25,.45,1)',fill:'backwards'}))})}
+queueMicrotask(()=>{parts(inner).forEach((c,n)=>c.animate([{opacity:0,transform:'translateY(8px)'},{opacity:getComputedStyle(c).opacity,transform:'none'}],{duration:300,delay:wait+Math.min(n,8)*26,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'}))})}
 }else if(!still()){
 wrap.animate([{opacity:0},{opacity:1}],{duration:260,easing:'ease-out',pseudoElement:'::before'});
 card.animate([{transform:'scale(.9) translateY(10px)',opacity:0},{transform:'none',opacity:1}],{duration:340,easing:'cubic-bezier(.3,1.25,.45,1)'})
@@ -474,14 +481,16 @@ const authText=c=>({
 'auth/network-request-failed':'No connection. Try again.',
 'auth/operation-not-allowed':"Email sign-in isn't turned on in Firebase yet."}[c]||"That didn't work. "+(c||''));
 /* each field keeps a visible label above it, so it still says what it's for once you've typed in it */
-function field(form,type,label,auto){const w=el('label',null,'fl'),i=el('input');i.type=type;i.autocomplete=auto;w.append(el('span',label),i);form.append(w);return i}
+function field(form,type,label,auto){const w=el('label',null,'fl'),i=el('input');i.type=type;i.autocomplete=auto;w.append(el('span',label),type==='password'?pwEye(i):i);form.append(w);return i}
+/* every password box has an eye to show or hide what you typed (the same open and closed eye as hiding a category) */
+function pwEye(i){const w=el0('span','pw'),b=ibtn('eye','Show password',()=>{const show=i.type==='password';i.type=show?'text':'password';setIcon(b.firstChild,show?'eye-closed':'eye');b.title=show?'Hide password':'Show password';b.setAttribute('aria-label',b.title);b.setAttribute('aria-pressed',String(show))},'ghost peye');b.type='button';b.setAttribute('aria-pressed','false');b.onpointerdown=e=>e.preventDefault();w.append(i,b);return w}
 function gateForm(){const form=el('form');form.noValidate=true;$('gatein').insertBefore(form,$('gatemsg'));return form}
 function submit(form,label,cls){const b=el('button',label,cls||'on');b.type='submit';form.append(b);return b}
 function emailGate(create,typed){
 openGate(create?'Create your account':'',[]);
 const form=gateForm();
 const email=field(form,'email','Email','email'),pass=field(form,'password',create?'Password (8+ characters)':'Password',create?'new-password':'current-password');
-const again=create?field(form,'password','Repeat password','new-password'):null;
+const again=create?field(form,'password','Confirm password','new-password'):null;
 email.value=typed||'';
 if(!create){const f=small('Forgot password?',()=>{say('');forgotGate(email.value)});f.classList.add('forgot');form.append(f)}
 const go=submit(form,create?'Create account':'Sign in');
@@ -533,7 +542,7 @@ try{address=await fb.verifyPasswordResetCode(fb.auth,linkCode)}catch(e){dead();r
 openGate('Choose a new password for '+address,[]);
 const form=gateForm();
 const hidden=field(form,'email','Email','username');hidden.value=address;hidden.parentNode.hidden=true;
-const pass=field(form,'password','New password (8+ characters)','new-password'),again=field(form,'password','Repeat new password','new-password');
+const pass=field(form,'password','New password (8+ characters)','new-password'),again=field(form,'password','Confirm new password','new-password');
 const go=submit(form,'Save new password');
 form.append(small('Cancel',finishLink));
 form.onsubmit=async e=>{
@@ -613,7 +622,7 @@ const form=el('form');form.noValidate=true;
 let input=null;
 if(!signed||byPassword){
 input=el('input');input.type=signed?'password':'text';input.autocomplete=signed?'current-password':'off';
-input.placeholder=signed?'Your password':'Type RESET to confirm';input.setAttribute('aria-label',input.placeholder);form.append(input)
+input.placeholder=signed?'Your password':'Type RESET to confirm';input.setAttribute('aria-label',input.placeholder);form.append(signed?pwEye(input):input)
 }else form.append(el('div',"Google will ask you to sign in again to confirm it's you.",'fine'));
 const go=el('button',del?'Delete my account':'Reset everything','red');go.type='submit';
 const cancel=btn('Cancel',()=>{say('');closeGate()},'ghost');cancel.type='button';
@@ -984,6 +993,7 @@ let n=rows.length;
 const gone=new Set(ks);tasks.forEach(t=>{if(t.p!=null&&gone.has(byId(t.p)))gone.add(t)});
 rows.forEach(r=>vanish(r,()=>{if(--n===0){goneRep([...gone]);tasks=tasks.filter(k=>!gone.has(k));selTasks.clear();draw();save()}}))
 });
+bar.append($('sstar'));/* the star sits last, so nothing shifts under it */
 bar.prepend(mk('sx','x','Clear selection',clearSel));
 })();
 $('list').addEventListener('click',e=>{
@@ -1057,13 +1067,13 @@ const id=v==='root'?null:Number(v),its=selData();
 if(canMoveTo(its,id))flip2(()=>{applyMove(its,id);files()});else paintNSel()
 };
 const objs=()=>selData().map(i=>i.t==='f'?folders.find(f=>f.id===i.id):notes.find(n=>n.id===i.id)).filter(Boolean);
-/* same actions, in the same order, as on a single note or folder: color, star, delete */
+/* same actions, in the same order, as on a single note or folder: color, delete, star */
 const col=ibtn('palette','Icon color',()=>{const os=objs();if(os.length)colorMenu(col,os)},'ghost');
 const st=ibtn('star','Star or unstar',()=>{const os=objs();if(!os.length)return;const to=!os.every(o=>o.s);os.forEach(o=>o.s=to);save();
 st.firstChild.replaceWith(starSvg(to));st.classList.toggle('on',to);if(!still())st.firstChild.animate(to?[{transform:'scale(.55) rotate(-30deg)'},{transform:'scale(1.3) rotate(10deg)',offset:.55},{transform:'none'}]:[{transform:'scale(1.15)'},{transform:'scale(.6) rotate(20deg)',opacity:.6},{transform:'none'}],{duration:360,easing:'ease-out'});
 setTimeout(()=>flip2(files),starView&&!to?300:0)},'ghost star');st.firstChild.replaceWith(starSvg(false));
 const del=ibtn('trash','Delete selected',delSel),x=ibtn('x','Clear selection',clearNSel,'ghost');
-bar.append(x,cnt,sp,pick,col,st,del);w.append(bar);w._st=st;
+bar.append(x,cnt,sp,pick,col,del,st);w.append(bar);w._st=st;
 w.style.display=selItems.size?'block':'none';nBarOn=selItems.size>0;
 w._cnt=cnt;w._pick=pick;
 setTimeout(paintNSel,0);
