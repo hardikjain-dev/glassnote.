@@ -127,10 +127,12 @@ const EASE='cubic-bezier(.22,.9,.28,1)';
 const killSg=()=>{st.sg.forEach(x=>x.remove());st.sg=[]};
 const clearEx=()=>{st.ex.forEach(x=>x.g.remove());st.ex=[]};
 const colOf=k=>(cats.find(x=>x.id===k.c)||cat0()).color;
-const mkTok=(label,color,r,rad)=>{
+/* corner shape (squircle or round) of a row, so its bubble starts with the same corners and eases them round */
+const shapeOf=el=>getComputedStyle(el).cornerShape||'round',shapeK=sh=>{const m=/superellipse\(([\d.]+)\)/.exec(sh||'');return m?+m[1]:sh==='squircle'?2:1};
+const mkTok=(label,color,r,rad,sh)=>{
 const g=el0('div','tok'),pl=icon('plus');pl.classList.add('tp');
 g.style.setProperty('--cbg',color);g.append(el0('span','tc'),el0('span','tl',label),pl);
-g.style.width=r.width+'px';g.style.height=r.height+'px';g.style.borderRadius=rad;return g
+g.style.width=r.width+'px';g.style.height=r.height+'px';g.style.borderRadius=rad;g.style.cornerShape=sh||'round';return g
 };
 /* row -> bubble: a gooey stretch. The edge on the pointer's side leaves first and the edge on the task
    panel's side stays tethered a moment, overshoots a little as it lets go, then settles; the corner
@@ -142,9 +144,9 @@ bk=k=>{k=cl(k);const c=1.35;return 1+(c+1)*Math.pow(k-1,3)+c*Math.pow(k-1,2)};
 const lead=o(t/260),trail=bk((t-70)/380),h=m.S/2;
 const [x0,x1]=morphAxis(m.r.left,m.r.right,st.cx,h,m.px,lead,trail),[y0,y1]=morphAxis(m.r.top,m.r.bottom,st.cy,h,m.py,lead,trail);
 const w=Math.max(m.S*.8,x1-x0),hh=Math.max(m.S*.8,y1-y0),g=st.g,pr=(lead+Math.min(1,trail))/2;
-g.style.width=w+'px';g.style.height=hh+'px';g.style.borderRadius=(m.rad+(h-m.rad)*pr)+'px';
+g.style.width=w+'px';g.style.height=hh+'px';g.style.borderRadius=(m.rad+(h-m.rad)*pr)+'px';g.style.cornerShape='superellipse('+(m.k+(1-m.k)*Math.min(1,pr)).toFixed(3)+')';
 g.style.transform=place0((x0+x1)/2,(y0+y1)/2);
-if(t>=470){g.style.width=g.style.height=m.S+'px';g.style.borderRadius='50%';st.mo=null}};
+if(t>=470){g.style.width=g.style.height=m.S+'px';g.style.borderRadius='50%';g.style.cornerShape='round';st.mo=null}};
 const loop=()=>{
 if(!st.g)return;
 {const a=fk(.34);st.cx+=(st.x-st.cx)*a;st.cy+=(st.y-st.cy)*a}
@@ -176,26 +178,26 @@ const ks=st.grp||[el._k],r=el.getBoundingClientRect(),rows=st.grp?rowsOf():[],to
 const cols=[...new Set(ks.map(colOf))];
 st.tok=true;st.col=cols.length===1?cols[0]:'#8794a8';
 const cbg=cols.length===1?cols[0]:'conic-gradient(from 210deg,'+cols.concat(cols[0]).join(',')+')';
-const rad=getComputedStyle(el).borderRadius,size=st.grp?'52px':'46px';
-const g=mkTok(st.grp?total+' tasks':ks[0].t,cbg,r,rad);
+const rad=getComputedStyle(el).borderRadius,sh=shapeOf(el),size=st.grp?'52px':'46px';
+const g=mkTok(st.grp?total+' tasks':ks[0].t,cbg,r,rad,sh);
 if(total>1)g.append(el0('span','tn',total));
 [st.cx,st.cy]=ctr(r);g.style.transform=place0(st.cx,st.cy);
 /* the other selected rows, or the subtasks, ride along: each one becomes a bubble and joins the main one */
 const extra=[];
-if(!st.grp)st.pre.forEach(p=>extra.push({row:null,r:{left:r.left+p.dx,top:r.top+p.dy,width:p.w,height:p.h},k:p.k,rad:p.rad}));
+if(!st.grp)st.pre.forEach(p=>extra.push({row:null,r:{left:r.left+p.dx,top:r.top+p.dy,width:p.w,height:p.h},k:p.k,rad:p.rad,sh:p.sh}));
 extra.forEach((x,i)=>{
-x.g=mkTok(x.k.t,colOf(x.k),x.r,x.rad);x.g.classList.add('sec');
+x.g=mkTok(x.k.t,colOf(x.k),x.r,x.rad,x.sh);x.g.classList.add('sec');
 x.x=x.r.left+x.r.width/2;x.y=x.r.top+x.r.height/2;x.o=1;x.t0=performance.now()+40+i*45;
 x.g.style.transform=place0(x.x,x.y);$('gn').append(x.g)
 });
 st.ex=extra;
 $('gn').append(g);st.g=g;dim('0');
 if(!still()){
-st.mo={t0:performance.now(),r,rad:parseFloat(rad)||0,S:parseFloat(size),px:st.x,py:st.y};layers(g,true,260);
-st.ex.forEach((x,i)=>{const d=40+i*45;x.g.animate([{width:x.r.width+'px',height:x.r.height+'px',borderRadius:x.rad},{width:size,height:size,borderRadius:'50%'}],{duration:300,delay:d,easing:EASE,fill:'forwards'});layers(x.g,true,280,d)})
+st.mo={t0:performance.now(),r,rad:parseFloat(rad)||0,k:shapeK(sh),S:parseFloat(size),px:st.x,py:st.y};layers(g,true,260);
+st.ex.forEach((x,i)=>{const d=40+i*45;x.g.animate([{width:x.r.width+'px',height:x.r.height+'px',borderRadius:x.rad,cornerShape:x.sh||'round'},{width:size,height:size,borderRadius:'50%',cornerShape:'round'}],{duration:300,delay:d,easing:EASE,fill:'forwards'});layers(x.g,true,280,d)})
 }else{
 clearEx();
-g.style.width=g.style.height=size;g.style.borderRadius='50%';g.querySelector('.tc').style.opacity=1;g.querySelector('.tl').style.opacity=0;g.querySelector('.tp').style.opacity=1;const n=g.querySelector('.tn');if(n)n.style.opacity=1}
+g.style.width=g.style.height=size;g.style.borderRadius='50%';g.style.cornerShape='round';g.querySelector('.tc').style.opacity=1;g.querySelector('.tl').style.opacity=0;g.querySelector('.tp').style.opacity=1;const n=g.querySelector('.tn');if(n)n.style.opacity=1}
 st.raf=requestAnimationFrame(loop)
 };
 /* turn the token back into a glass row, gliding to wherever the row currently is */
@@ -204,14 +206,14 @@ const g=st.g,exs=st.ex;st.g=null;st.mo=null;st.ex=[];cancelAnimationFrame(st.raf
 const gen=++st.gen;
 if(!g||still()){if(g)g.remove();exs.forEach(x=>x.g.remove());dim('');then();return}
 st.sg=[g,...exs.map(x=>x.g)];
-const gr=g.getBoundingClientRect(),t0=rectFn(),ms=280,rad=getComputedStyle(el).borderRadius,size=st.grp?'52px':'46px';
+const gr=g.getBoundingClientRect(),t0=rectFn(),ms=280,rad=getComputedStyle(el).borderRadius,sh=shapeOf(el),size=st.grp?'52px':'46px';
 let cx=st.cx,cy=st.cy,shown=true;dim('');
-g.animate([{width:gr.width+'px',height:gr.height+'px',borderRadius:'50%',opacity:1},{width:t0.width+'px',height:t0.height+'px',borderRadius:rad,opacity:0}],{duration:160,easing:EASE,fill:'forwards'});
+g.animate([{width:gr.width+'px',height:gr.height+'px',borderRadius:'50%',cornerShape:'round',opacity:1},{width:t0.width+'px',height:t0.height+'px',borderRadius:rad,cornerShape:sh,opacity:0}],{duration:160,easing:EASE,fill:'forwards'});
 exs.forEach((x,i)=>{
 if(x.row){
 const rr=x.row.getBoundingClientRect(),d=i*25;
 x.g.animate([{opacity:x.o},{opacity:1}],{duration:120,fill:'forwards'});
-x.g.animate([{width:size,height:size,borderRadius:'50%'},{width:rr.width+'px',height:rr.height+'px',borderRadius:x.rad}],{duration:ms,delay:d,easing:EASE,fill:'forwards'});
+x.g.animate([{width:size,height:size,borderRadius:'50%',cornerShape:'round'},{width:rr.width+'px',height:rr.height+'px',borderRadius:x.rad,cornerShape:x.sh||'round'}],{duration:ms,delay:d,easing:EASE,fill:'forwards'});
 layers(x.g,false,ms,d)
 }else x.g.animate([{opacity:x.o},{opacity:0}],{duration:150,fill:'forwards'})
 });
@@ -321,7 +323,7 @@ rows.forEach((r,i)=>{r.classList.add('tucked');r.style.overflow='hidden';r.style
 kids:row=>{
 const k=row._k;if(k.i==null)return[];
 const er=row.getBoundingClientRect();
-return [...$('list').children].filter(r=>r._k&&r.classList.contains('sub')&&r._k.p===k.i).map(r=>{const q=r.getBoundingClientRect();return{k:r._k,dx:q.left-er.left,dy:q.top-er.top,w:q.width,h:q.height,rad:getComputedStyle(r).borderRadius}})
+return [...$('list').children].filter(r=>r._k&&r.classList.contains('sub')&&r._k.p===k.i).map(r=>{const q=r.getBoundingClientRect();return{k:r._k,dx:q.left-er.left,dy:q.top-er.top,w:q.width,h:q.height,rad:getComputedStyle(r).borderRadius,sh:shapeOf(r)}})
 },
 moved:(row,grp)=>{if(simple)return;let h=row.previousElementSibling;while(h&&!h.classList.contains('chead'))h=h.previousElementSibling;const c=h&&cats.find(x=>x.id===Number(h.dataset.cid));if(!c)return;
 const rows=grp?[...$('list').children].filter(r=>r._k&&grp.includes(r._k)):[row];rows.forEach(r=>{const x=r.querySelector('input.ck,.evt');if(x&&x.style.getPropertyValue('--c')!==c.color)x.style.setProperty('--c',c.color)})},

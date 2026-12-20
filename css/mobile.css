@@ -33,7 +33,7 @@ html.setpage,html.setpage body{overflow:hidden;overscroll-behavior:none}
 #gn .tbody button.sendb{width:28px!important;height:28px!important}
 
 /* undo toast */
-#gn .mtoast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:10px;padding:6px 6px 6px 16px;border-radius:999px;font-size:13.5px;color:var(--ink);white-space:nowrap;box-shadow:0 8px 26px rgba(15,23,42,.18)}
+#gn .mtoast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:10px;padding:6px 6px 6px 16px;border-radius:999px;corner-shape:round;font-size:13.5px;color:var(--ink);white-space:nowrap;box-shadow:0 8px 26px rgba(15,23,42,.18)}
 #gn .mtoast button{font-weight:500;color:#5b82cf!important;padding:6px 14px}
 
 @keyframes wkR{from{opacity:0;transform:translateX(36px)}}
@@ -92,7 +92,7 @@ html.zm #gn #setin{max-height:none!important}
 
 /* app icon picker (settings) */
 #icons{display:flex;flex-wrap:wrap;gap:8px}
-#gn #icons button.itile{display:flex;flex-direction:column;align-items:center;gap:4px;width:50px;padding:5px 0 4px;border-radius:var(--rm);background:transparent;border-color:transparent;box-shadow:none}
+#gn #icons button.itile{display:flex;flex-direction:column;align-items:center;gap:4px;width:50px;padding:5px 0 4px;border-radius:calc(var(--rm) * var(--sq,1));corner-shape:var(--cs,round);background:transparent;border-color:transparent;box-shadow:none}
 #gn #icons button.itile.on{background:var(--hov);border-color:var(--edge);box-shadow:0 3px 10px rgba(15,23,42,.1)}
 #icons .ip{position:relative;display:block;width:30px;height:30px;transition:scale .2s}
 #icons .ip img{position:absolute;inset:0;width:100%;height:100%;-webkit-user-drag:none;user-select:none}
