@@ -86,6 +86,8 @@ title.oninput=()=>{n.title=title.value;n.m=Date.now();labels[n.id].textContent=n
 const [tools,text]=editorFor(n);
 const tw=el('div',null,'tw');tw.append(tools);
 const th=el('div',null,'ntitle'),hide=ibtn('chevron-up','Hide or show formatting',()=>fmt(!fmtHide,true),'ghost fmtbtn');th.append(title,hide);
+/* phones: picture and voice note sit beside the title, so they're one tap away even with formatting folded */
+if(PAGE.matches&&tools._media){const sp=tools._media[0].previousSibling;if(sp&&sp.classList.contains('sep'))sp.remove();tools._media.forEach(b=>{b.classList.add('nmedia');th.insertBefore(b,hide)})}
 /* the formatting row folds away; the choice is remembered for every note */
 const fmt=(v,go)=>{
 fmtHide=v;try{localStorage.setItem('glassnote-fmt',v?'1':'0')}catch(_){}

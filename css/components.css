@@ -98,3 +98,28 @@ html.dragging,html.dragging *{cursor:grabbing!important;user-select:none!importa
 #gn .gate label.fl{display:flex;flex-direction:column;align-items:stretch;gap:4px;width:100%;text-align:left}
 #gn .gate label.fl>span{padding-left:14px;font-size:12px;color:var(--soft)}
 #gn .gate label.fl[hidden]{display:none}
+/* pictures and voice notes inside notes (media.js) */
+#gn .rich img{display:block;max-width:100%;max-height:520px;height:auto;margin:8px 0;border-radius:14px;border:.85px solid var(--edge);box-shadow:0 4px 16px rgba(15,23,42,.12);cursor:default}
+#gn .rich img.mload,#gn .rich img.mgone{width:220px;height:140px;background:var(--hov)}
+#gn .rich img.mload{animation:mpulse 1.2s ease-in-out infinite alternate}
+@keyframes mpulse{to{opacity:.55}}
+#gn .rich img::selection{background:transparent}
+#gn .rich .vn{display:flex;align-items:center;gap:10px;width:fit-content;max-width:100%;min-width:min(300px,100%);margin:8px 0;padding:5px 8px 5px 5px;border-radius:999px;background:var(--btn);border:.85px solid var(--edge);box-shadow:0 3px 12px rgba(15,23,42,.1);user-select:none;-webkit-user-select:none;cursor:default;box-sizing:border-box}
+#gn .rich .vn.vmsg{padding:8px 16px;font-size:13px;color:var(--soft);min-width:0}
+#gn#gn .vn button.vplay{width:34px;height:34px;flex:none;border-radius:50%;background:var(--hov);border:.85px solid var(--edge)}
+#gn#gn .vn.playing button.vplay{background:var(--ink)}
+#gn#gn .vn.playing button.vplay .ti{color:var(--solid)!important}
+#gn#gn .vn button.vstop{background:var(--red);border-color:transparent;animation:recglow 1.4s ease-in-out infinite}
+#gn#gn .vn button.vstop .ti{color:#fff!important}
+@keyframes recglow{0%,100%{box-shadow:0 0 0 0 rgba(229,72,77,.45)}50%{box-shadow:0 0 0 6px rgba(229,72,77,0)}}
+#gn .vn .vbars{display:flex;align-items:center;gap:2px;height:28px;flex:1;min-width:120px;cursor:pointer;touch-action:none}
+#gn .vn .vbars>i{display:block;flex:1;min-width:2px;max-width:4px;border-radius:2px;background:var(--soft);opacity:.4;transition:background-color .12s,opacity .12s,height .1s}
+#gn .vn .vbars>i.on{background:var(--ink);opacity:.85}
+#gn .vn.rec .vbars{cursor:default}
+#gn .vn.rec .vbars>i.on{background:var(--red);opacity:.8}
+#gn .vn .vtime{font-size:12px;font-variant-numeric:tabular-nums;color:var(--soft);min-width:32px;text-align:right}
+#gn#gn .vn button.vdel{width:26px;height:26px;flex:none;opacity:0;transition:opacity .15s}
+#gn .vn:hover button.vdel,#gn .vn.rec button.vdel{opacity:1}
+@media (hover:none){#gn#gn .vn button.vdel{opacity:.7}}
+#gn#gn .tools button.recon .ti{color:var(--red)!important}
+#gn .ntitle button.nmedia{flex:none}
