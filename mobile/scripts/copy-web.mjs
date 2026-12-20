@@ -1,12 +1,13 @@
 // Copies the website (repo root) into mobile/www, the folder Capacitor bundles into the app.
-import { cpSync, rmSync, mkdirSync } from 'node:fs';
+import { cpSync, rmSync, mkdirSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const mobile = join(dirname(fileURLToPath(import.meta.url)), '..');
 const root = join(mobile, '..');
 const www = join(mobile, 'www');
-const files = ['index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'css', 'js'];
+// index.html, the css and js folders, and every icon and manifest in the root
+const files = ['index.html', 'css', 'js', ...readdirSync(root).filter(f => /\.(png|webmanifest)$/.test(f))];
 
 rmSync(www, { recursive: true, force: true });
 mkdirSync(www);

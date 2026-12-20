@@ -26,6 +26,10 @@ const tm=document.querySelector('meta[name=theme-color]');
 if(tm)new MutationObserver(bars).observe(tm,{attributes:true});
 bars();
 
+// App icon: js/appicon.js says which look (light or dark) the launcher icon should have.
+// The switch happens natively when the app next leaves the screen.
+document.addEventListener('gn-appicon',e=>{if(NP.AppIcon)NP.AppIcon.set({icon:e.detail.icon}).catch(()=>{})});
+
 // Back button: close whatever is open (the same as pressing Escape).
 // If nothing on screen changed, there was nothing to close, so leave the app.
 if(NP.App)NP.App.addListener('backButton',()=>{
