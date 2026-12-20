@@ -996,7 +996,11 @@ if(selTasks.size===1&&selTasks.has(r._k)){toggleSel(r);return}
 rsT.reset();selTasks.clear();$('list').querySelectorAll('.task.picked').forEach(q=>q.classList.remove('picked'));toggleSel(r)
 },true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&selTasks.size&&!typing())clearSel()});
-document.addEventListener('pointerdown',e=>{if(selTasks.size&&!sorting&&!(e.ctrlKey||e.metaKey||e.shiftKey)&&!e.target.closest('#list .task,#sbar,#set,#mv,#sb,.cfm'))clearSel()});
+/* anything other than the selected tasks and their bar lets go of the selection: another task (its
+   checkbox, buttons or a drag), a menu, the calendar... (touch keeps tap-to-add-more) */
+document.addEventListener('pointerdown',e=>{if(!selTasks.size||sorting||e.ctrlKey||e.metaKey||e.shiftKey)return;
+const r=e.target.closest('#list .task');
+if(r?(e.pointerType==='mouse'&&r._k&&!selTasks.has(r._k)):!e.target.closest('#sbar,#set,#mv,#sb,.cfm,.cmenu'))clearSel()},true);
 paintSel();
 
 /* ---------- notes: select several, drag into folders ---------- */
@@ -1158,7 +1162,9 @@ if(e.shiftKey&&rsN.click(k)){e.preventDefault();e.stopPropagation();return}
 if(e.ctrlKey||e.metaKey||selItems.size){e.preventDefault();e.stopPropagation();if(selItems.has(k))selItems.delete(k);else{selItems.add(k);rsN.pick(k)}paintNSel()}
 },true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&selItems.size&&!typing())clearNSel()});
-document.addEventListener('pointerdown',e=>{if(selItems.size&&!sorting&&!(e.ctrlKey||e.metaKey||e.shiftKey)&&!e.target.closest('#body .card,#body .row,.selbar,#set,#sb,[data-drop],.cfm'))clearNSel()});
+document.addEventListener('pointerdown',e=>{if(!selItems.size||sorting||e.ctrlKey||e.metaKey||e.shiftKey)return;
+const x=e.target.closest('#body .card,#body .row');
+if(x?(e.pointerType==='mouse'&&x._it&&!selItems.has(nkey(x._it))):!e.target.closest('.selbar,#set,#sb,[data-drop],.cfm,.cmenu'))clearNSel()},true);
 B.addEventListener('pointerdown',e=>{
 if(sorting||e.button!==0||!e.isPrimary||active!==null)return;
 const w=e.target.closest('.card,.row');if(!w||!w._it||e.target.closest('.act'))return;
