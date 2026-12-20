@@ -154,7 +154,8 @@ if(simple&&stab==='starred'&&!k.s)setTimeout(()=>vanish(r,draw),200);
 save()},'ghost act star'+(k.s?' on':''));
 st.firstChild.replaceWith(starSvg(k.s));
 const rb=ibtn('repeat',rp?'Repeats: '+repLabel(rp):'Repeat',()=>repeatMenu(rb,k),'ghost act rpt'+(rp?' on':''));
-const bb=ibtn(k.rm!=null?'bell-ringing':'bell',k.rm!=null?'Reminder: '+rmLabel(k):'Remind me',()=>remindMenu(bb,k),'ghost act rmd'+(k.rm!=null?' on':''));r.append(bb,rb,st)}
+const bb=ibtn(k.rm!=null?'bell-ringing':'bell',k.rm!=null?'Reminder: '+rmLabel(k):'Remind me',()=>remindMenu(bb,k),'ghost act rmd'+(k.rm!=null?' on':''));const kb=ibtn(k.e?'checkbox':'calendar-event',k.e?'Turn into a task':'Turn into an event',()=>{haptic('toggle');setKind([k],!k.e);flipped($('list'),KEYL,draw);save()},'ghost act kind');
+r.append(kb,bb,rb,st)}
 if(selTasks.has(k))r.classList.add('picked');
 if(cutSet.has(k))r.classList.add('cut');
 r.append(del);return r
