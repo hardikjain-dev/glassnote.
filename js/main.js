@@ -557,9 +557,9 @@ receive(remote)
 function signIn(){
 if(!fb)return;say('');
 const provider=new fb.GoogleAuthProvider();provider.setCustomParameters({prompt:'select_account'});
-fb.signInWithPopup(fb.auth,provider).catch(e=>{
+(NATIVE?nativeGoogleSignIn():fb.signInWithPopup(fb.auth,provider)).catch(e=>{
 const c=e&&e.code||'';
-if(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request')return;
+if(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request'||NATIVE&&/cancel/i.test(e&&e.message||''))return;
 say(c==='auth/popup-blocked'?'Your browser blocked the sign-in window. Allow pop-ups and try again.'
 :c==='auth/unauthorized-domain'?"This website isn't in Firebase's authorized domains yet."
 :c==='auth/operation-not-allowed'||c==='auth/configuration-not-found'?"Google sign-in isn't turned on in Firebase yet."
@@ -734,7 +734,7 @@ let installEvt=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;$('inst').hidden=false});
 addEventListener('appinstalled',()=>{installEvt=null;$('inst').hidden=true});
 $('instbtn').onclick=async()=>{if(!installEvt)return;const e=installEvt;installEvt=null;$('inst').hidden=true;try{await e.prompt()}catch(err){}};
-if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+if('serviceWorker' in navigator&&!NATIVE&&/^https?:$/.test(location.protocol))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 
 /* ---------- move unfinished tasks ---------- */
 let mvOpen=false,mvAnim=null;
