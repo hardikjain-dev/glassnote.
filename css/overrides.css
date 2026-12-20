@@ -408,3 +408,4 @@ html.nosb #gn #setin{padding-right:var(--sp,16px)}
 /* cursor glow: --x/--y don't inherit (so moving the mouse never restyles a panel's contents), and only
    the glow layer asks for them explicitly */
 #gn .g::after{--x:inherit;--y:inherit}
+#logo svg{cursor:pointer}

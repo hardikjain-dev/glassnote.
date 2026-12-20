@@ -76,9 +76,8 @@ return i
 }
 const NS='http://www.w3.org/2000/svg';
 /* ---------- the logo ----------
-   Each letter is glass (the #lg filter). A light sweep is one gradient laid across the whole word, so it
-   glides through the letters as a single band, and the letters ripple like a liquid surface from where
-   the cursor came in. On first load the word rises in, letter by letter, and the light crosses it once. */
+   Each letter is glass (the #lg filter). The light is one gradient laid across the whole word, so it
+   moves through the letters as a single band. See logoForm (opening), sweep and logoLive (hover). */
 let logoIntro=false;
 function logo(intro){
 const L=$('logo');L.textContent='';
@@ -90,40 +89,71 @@ defs.append(gr);s.append(defs);
 let x=3;
 [...'glassnote.'].forEach(c=>{const g=document.createElementNS(NS,'g'),w=document.createElementNS(NS,'g'),t=document.createElementNS(NS,'text');t.textContent=c;t.setAttribute('x',x);t.setAttribute('y',43);w.setAttribute('filter','url(#lg)');w.append(t);const glint=t.cloneNode(true);glint.setAttribute('class','gl');glint.style.fill='url(#lgsw)';g.setAttribute('class','lt');g.append(w,glint);s.append(g);x+=(t.getComputedTextLength()||24)+1});
 s.setAttribute('width',x+4);s.setAttribute('viewBox','0 0 '+(x+4)+' 62');s._w=x+4;
+logoBind(s);
 if(typeof gateLogo==='function')gateLogo();
-if(intro&&!logoIntro&&!still()){logoIntro=true;
-[...s.querySelectorAll('g.lt')].forEach((g,n)=>g.animate([{opacity:0,transform:'translateY(14px) scale(.92)'},{opacity:1,offset:.5},{opacity:1,transform:'none'}],{duration:620,delay:60+n*45,easing:'cubic-bezier(.25,1.2,.4,1)',fill:'backwards'}));
-setTimeout(()=>sweep(s,1),60+10*45+180)}
+if(intro&&!logoIntro&&!still()){logoIntro=true;logoForm(s)}
 }
 logo();
 if(document.fonts)document.fonts.load("900 46px 'Playfair Display'").then(()=>logo(true),()=>logo(true));
-/* glide the light band across the word (dir 1: left to right) */
-function sweep(svg,dir){
-const gr=svg.querySelector('linearGradient');if(!gr||svg._sw)return;svg._sw=1;
-const W=(svg.viewBox&&svg.viewBox.baseVal&&svg.viewBox.baseVal.width)||300,D=dark?620:760,t0=performance.now(),ease=k=>k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
+/* the word forms: each letter condenses out of a soft blur, falls into place on a spring, and the
+   full stop lands last with a drop; then a slow band of light crosses the finished word */
+function logoForm(svg){
+if(still()||!svg)return;
+const gs=[...svg.querySelectorAll('g.lt')],n=gs.length;svg._busy=1;
+gs.forEach((g,i)=>{g.style.transform='';
+if(i===n-1)g.animate([{opacity:0,transform:'translateY(-34px) scale(.6)'},{opacity:1,transform:'translateY(0) scale(1.25,.7)',offset:.55},{transform:'translateY(-7px) scale(.92,1.1)',offset:.75},{transform:'translateY(0) scale(1.05,.95)',offset:.9},{opacity:1,transform:'none'}],{duration:900,delay:260+i*75,easing:'cubic-bezier(.45,0,.4,1)',fill:'backwards'});
+else g.animate([{opacity:0,filter:'blur(7px)',transform:'translateY(-16px) rotate('+(i%2?6:-6)+'deg) scale(1.3)'},{opacity:1,filter:'blur(0px)',offset:.5},{transform:'translateY(2px) rotate(0deg) scale(.97,1.04)',offset:.72},{opacity:1,filter:'blur(0px)',transform:'none'}],{duration:980,delay:120+i*75,easing:'cubic-bezier(.2,.75,.25,1)',fill:'backwards'})});
+const end=260+(n-1)*75+900;
+setTimeout(()=>{svg._busy=0;sweep(svg,1,1300)},end-250)}
+/* a band of light glides across the word (dir 1: left to right) */
+function sweep(svg,dir,ms){
+const gr=svg.querySelector('linearGradient');if(!gr||svg._sw||still())return;svg._sw=1;
+const W=(svg.viewBox&&svg.viewBox.baseVal&&svg.viewBox.baseVal.width)||300,D=ms||900,t0=performance.now(),ease=k=>k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
 svg.querySelectorAll('text.gl').forEach(t=>t.style.opacity=dark?.6:1);
 const step=now=>{const k=Math.min(1,(now-t0)/D),p=ease(k),off=dir>0?-80+p*(W+160):W+80-p*(W+160);
 gr.setAttribute('gradientTransform','translate('+off.toFixed(1)+' 0)');
-if(k<1&&svg.isConnected)requestAnimationFrame(step);else{svg._sw=0;svg.querySelectorAll('text.gl').forEach(t=>t.style.opacity='')}};
+if(k<1&&svg.isConnected)requestAnimationFrame(step);else{svg._sw=0;if(!svg._hov)svg.querySelectorAll('text.gl').forEach(t=>t.style.opacity='')}};
 requestAnimationFrame(step)}
-function wave(svg,e){
-if(!svg||svg.dataset.busy||still())return;svg.dataset.busy='1';
-const letters=[...svg.querySelectorAll('g.lt')];
-let from=0,best=Infinity;
-letters.forEach((s,n)=>{const r=s.getBoundingClientRect(),d=Math.abs(e.clientX-(r.left+r.width/2));if(d<best){best=d;from=n}});
-sweep(svg,from<letters.length/2?1:-1);
-const runs=letters.map((s,n)=>{const dist=Math.abs(n-from),delay=dist*32,amp=Math.max(.45,1-dist*.08),side=n<from?-1:n>from?1:0;
-return s.animate([{transform:'none'},{transform:'translateY('+(-4.5*amp).toFixed(2)+'px) rotate('+(side*2.5*amp).toFixed(2)+'deg) scale('+(1+.03*amp).toFixed(3)+','+(1+.07*amp).toFixed(3)+')',offset:.32},{transform:'translateY('+(.8*amp).toFixed(2)+'px) scale('+(1+.015*amp).toFixed(3)+','+(1-.035*amp).toFixed(3)+')',offset:.66},{transform:'none'}],{duration:640,delay,easing:'cubic-bezier(.35,.9,.4,1)'}).finished});
-Promise.all(runs).finally(()=>delete svg.dataset.busy)
-}
-$('logo').addEventListener('mouseenter',e=>wave($('logo').firstChild,e));
-/* touch never "leaves" the logo, so mouseenter only fires once: wave on every tap instead */
-$('logo').addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'){haptic('thwip');wave($('logo').firstChild,e)}});
+/* hovering: the word becomes a liquid surface under the cursor. Letters near it rise, swell and lean
+   toward it on springs, the light follows the cursor through the glass, and everything settles with a
+   soft wobble when you leave. Touch: a finger-width swell travels across the word. */
+function logoLive(svg){
+if(svg._live)return svg._live;
+const gs=[...svg.querySelectorAll('g.lt')],gr=svg.querySelector('linearGradient'),gl=[...svg.querySelectorAll('text.gl')];
+const st=gs.map(()=>({y:0,vy:0,s:0,vs:0,r:0,vr:0})),L={mx:null,raf:0,cx:[],lightX:null,lv:0};
+const measure=()=>{const R=svg.getBoundingClientRect(),W=(svg.viewBox.baseVal&&svg.viewBox.baseVal.width)||R.width,k=W/R.width;L.k=k;L.left=R.left;L.cx=gs.map(g=>{const b=g.getBBox();return b.x+b.width/2})};
+let last=0;
+const frame=now=>{L.raf=0;const dt=Math.min(32,last?now-last:16)/16.667;last=now;let moving=false;
+const mx=L.mx;
+gs.forEach((g,i)=>{const o=st[i];let ty=0,ts=0,tr=0;
+if(mx!=null){const d=(L.cx[i]-mx)/34,f=Math.exp(-d*d);ty=-7*f;ts=.09*f;tr=Math.max(-1,Math.min(1,d))*-5*f}
+/* springs: a little bouncy, settle in about half a second */
+const K=.16*dt,C=Math.pow(.74,dt);
+o.vy=(o.vy+(ty-o.y)*K)*C;o.y+=o.vy*dt;o.vs=(o.vs+(ts-o.s)*K)*C;o.s+=o.vs*dt;o.vr=(o.vr+(tr-o.r)*K)*C;o.r+=o.vr*dt;
+if(Math.abs(o.vy)+Math.abs(ty-o.y)>.02||Math.abs(o.vs)+Math.abs(ts-o.s)>.0005||Math.abs(o.vr)+Math.abs(tr-o.r)>.02)moving=true;
+g.style.transform=(Math.abs(o.y)<.01&&Math.abs(o.s)<.0005&&Math.abs(o.r)<.01)?'':'translateY('+o.y.toFixed(2)+'px) rotate('+o.r.toFixed(2)+'deg) scale('+(1+o.s*.6).toFixed(4)+','+(1+o.s).toFixed(4)+')'});
+/* the light: rides with the cursor, fades in and out */
+const want=mx!=null&&!svg._sw?1:0;L.lv+=(want-L.lv)*Math.min(1,.15*dt);if(Math.abs(want-L.lv)>.01)moving=true;
+if(!svg._sw){if(mx!=null)L.lightX=L.lightX==null?mx:L.lightX+(mx-L.lightX)*Math.min(1,.22*dt);if(L.lightX!=null){gr.setAttribute('gradientTransform','translate('+(L.lightX+45).toFixed(1)+' 0)');if(mx!=null&&Math.abs(mx-L.lightX)>.3)moving=true}
+const op=(L.lv*(dark?.6:1)).toFixed(3);gl.forEach(t=>t.style.opacity=op)}
+if(moving&&svg.isConnected)L.raf=requestAnimationFrame(frame);else last=0};
+L.kick=()=>{if(!L.raf){last=0;L.raf=requestAnimationFrame(frame)}};
+L.at=x=>{L.mx=(x-L.left)*L.k;L.kick()};
+L.measure=measure;svg._live=L;return L}
+function logoBind(svg){
+svg.addEventListener('pointerenter',e=>{if(e.pointerType!=='mouse'||still()||svg._busy)return;const L=logoLive(svg);L.measure();svg._hov=1;L.lightX=null;L.at(e.clientX)});
+svg.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||!svg._hov)return;svg._live.at(e.clientX)});
+svg.addEventListener('pointerleave',e=>{if(!svg._live||e.pointerType!=='mouse')return;svg._hov=0;svg._live.mx=null;svg._live.kick()});
+/* a click plays the whole forming animation again */
+svg.addEventListener('click',()=>{if(svg._busy||still())return;svg._hov=0;if(svg._live){svg._live.mx=null}haptic('thwip');svg.querySelectorAll('g.lt').forEach(g=>g.style.transform='');logoForm(svg)});
+/* touch never hovers: a swell runs across the word under a tap */
+svg.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'||still()||svg._busy||svg._run)return;haptic('thwip');const L=logoLive(svg);L.measure();svg._run=1;const R=svg.getBoundingClientRect(),t0=performance.now(),D=900;
+const go=now=>{const k=Math.min(1,(now-t0)/D);L.at(R.left-20+(R.width+40)*(k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2));if(k<1)requestAnimationFrame(go);else{svg._run=0;L.mx=null;L.kick()}};requestAnimationFrame(go)})}
 function gateLogo(){
 const old=document.querySelector('#gate svg');if(!old)return;
 const copy=$('logo').firstChild.cloneNode(true);delete copy.dataset.busy;
 const g2=copy.querySelector('linearGradient');if(g2){g2.id='lgsw2';copy.querySelectorAll('text.gl').forEach(t=>t.style.fill='url(#lgsw2)')}
-copy.addEventListener('mouseenter',e=>wave(copy,e));
+logoBind(copy);
 old.replaceWith(copy)
 }
 let cats=[{id:1,name:'School',color:'#4f7cac'},{id:2,name:'Work',color:'#4d8f83'},{id:3,name:'Personal',color:'#9a6d92'}];
