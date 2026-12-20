@@ -1,10 +1,10 @@
 {
-  "id": "/",
+  "id": "./",
   "name": "glassnote.",
   "short_name": "glassnote",
   "description": "A calm planner with a calendar, tasks and notes behind frosted glass.",
-  "start_url": "/",
-  "scope": "/",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#1a1c22",
   "theme_color": "#1a1c22",
