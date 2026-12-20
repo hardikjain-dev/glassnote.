@@ -323,6 +323,8 @@ g.addEventListener('mouseenter',e=>{c.r=null;at(e);c.x=c.tx;c.y=c.ty;put()});
 g.addEventListener('mousemove',e=>{at(e);if(still()){c.x=c.tx;c.y=c.ty;put()}else if(!c.raf)c.raf=requestAnimationFrame(tick)})
 });
 if(document.fonts)document.fonts.ready.then(pill);
+/* an empty add box has nothing of its own to undo, so Ctrl+Z there undoes the last action (like adding the task you just typed) */
+function emptyAdd(){const a=document.activeElement;return !!a&&a.matches&&a.matches('input.add')&&!a.value}
 function inField(){const a=document.activeElement;return !!a&&a!==document.body&&a.matches('input:not([type=checkbox]):not([type=button]):not([type=submit]),textarea,select,[contenteditable=true],[contenteditable=""]')}
 const hist={u:[],r:[],snap:null,key:'',t:0,
 take(){const m=this.jm||(this.jm=new WeakMap()),j=o=>{const s=JSON.stringify(o),c=m.get(o);if(c&&c[1]===s)return c;const v=[o,s];m.set(o,v);return v};return{c:cats.map(j),t:tasks.map(j),r:reps.map(j),f:folders.map(j),n:notes.map(o=>[o,o.f,o.col,o.s]),uid}},
@@ -332,7 +334,7 @@ const x=this.take(),k=this.keyOf(x);
 if(this.snap===null){this.snap=x;this.key=k;return}
 if(k===this.key)return;
 const now=Date.now();
-if(!(inField()&&now-this.t<900&&this.u.length)){this.u.push(this.snap);if(this.u.length>100)this.u.shift()}
+if(!(inField()&&!emptyAdd()&&now-this.t<900&&this.u.length&&x.t.length===this.snap.t.length&&x.c.length===this.snap.c.length)){this.u.push(this.snap);if(this.u.length>100)this.u.shift()}
 this.r.length=0;this.snap=x;this.key=k;this.t=now
 },
 absorb(){this.snap=this.take();this.key=this.keyOf(this.snap)},
@@ -1316,7 +1318,11 @@ hist.check();
 const from=dir<0?hist.u:hist.r,to=dir<0?hist.r:hist.u;
 if(!from.length)return;
 const now=hist.take(),x=from.pop();to.push(now);
-const keys=new Set([...$('list').children].map(KEYL)),wasOpen=open.join();
+const L=$('list'),wasOpen=open.join(),calm=still();
+/* where everything sits now, so undo and redo can play the action backwards from here */
+const olds=[...L.children].filter(c=>!c._ghost),first=new Map();olds.forEach(c=>{const k=KEYL(c);if(k)first.set(k,c.getBoundingClientRect().top)});
+const doneWas=new Map(tasks.map(k=>[k,k.done]));
+const B=$('body'),br=B.getBoundingClientRect(),cards=new Map();if(!calm)B.querySelectorAll('.card,.row').forEach(c=>{if(c._it)cards.set(nkey(c._it),[c,c.getBoundingClientRect()])});
 const put=(o,j)=>{const d=JSON.parse(j);Object.keys(o).forEach(k=>delete o[k]);return Object.assign(o,d)};
 const sig=()=>notes.map(n=>n.id+(n.col||'')+(n.s?1:0)).join()+'|'+folders.map(f=>f.id+(f.col||'')+(f.s?1:0)).join(),sig0=sig();
 cats=x.c.map(([o,j])=>put(o,j));tasks=x.t.map(([o,j])=>put(o,j));reps=(x.r||[]).map(([o,j])=>put(o,j));folders=x.f.map(([o,j])=>put(o,j));
@@ -1326,16 +1332,45 @@ selTasks.clear();cutSet.clear();selItems.clear();nBarOn=false;picking=null;
 open=open.filter(id=>notes.some(n=>n.id===id));
 if(!notes.some(n=>n.id===active))active=null;
 if(cur!=null&&!folders.some(f=>f.id===cur))cur=null;
-flipped($('list'),KEYL,draw);
-if(!still())[...$('list').children].forEach(c=>{if(!keys.has(KEYL(c)))c.animate([{opacity:0,transform:'scale(.94)'},{opacity:1,transform:'none'}],{duration:260,easing:'ease-out'})});
+draw();
+if(!calm)histPlay(L,olds,first,doneWas);
 if(editing)editor();
-if(active===null||open.join()!==wasOpen||sig()!==sig0)flip2(files);
+if(active===null||open.join()!==wasOpen||sig()!==sig0){
+flip2(files);
+if(!calm&&active===null){
+const B2=$('body'),b2=B2.getBoundingClientRect(),here=new Set();
+B2.querySelectorAll('.card,.row').forEach(c=>{if(!c._it)return;const k=nkey(c._it);here.add(k);if(!cards.has(k))c.animate([{transform:'scale(.9) translateY(10px)',opacity:0},{transform:'none',opacity:1}],{duration:340,easing:'cubic-bezier(.3,1.25,.45,1)'})});
+/* notes and folders the step takes away shrink out where they were */
+if(B2===B)cards.forEach(([c,r],k)=>{if(here.has(k)||!r.width)return;
+c._ghost=1;c.classList.remove('picked','dropin');Object.assign(c.style,{position:'absolute',left:(r.left-b2.left-B2.clientLeft)+'px',top:(r.top-b2.top-B2.clientTop)+'px',width:r.width+'px',height:r.height+'px',margin:'0',pointerEvents:'none',zIndex:'0'});B2.append(c);
+c.animate([{transform:'none',opacity:1},{transform:'scale(.92)',opacity:0}],{duration:200,easing:'ease-in',fill:'forwards'}).onfinish=()=>c.remove()})}
+}
 save()
+}
+/* undo and redo play the change backwards: rows that come back unfold, rows that go fold away, moved rows glide, ticks untick */
+function histPlay(L,olds,first,doneWas){
+const now=new Map();[...L.children].forEach(c=>{const k=KEYL(c);if(k)now.set(k,c)});
+/* rows the step removes go back in where they were, to fold away */
+const ghosts=[];let prev=null;
+olds.forEach(c=>{const k=KEYL(c);if(!k)return;if(now.has(k)){prev=now.get(k);return}
+c._ghost=1;c.classList.remove('hov','fx','sel');if(prev)prev.after(c);else L.prepend(c);prev=c;ghosts.push(c)});
+/* rows the step brings back start folded, so the rest only glide if they really moved */
+const fresh=[...now.values()].filter(c=>!first.has(KEYL(c)));
+const FOLD={height:'0px',minHeight:'0px',marginTop:'0px',marginBottom:'0px',paddingTop:'0px',paddingBottom:'0px',opacity:'0',overflow:'hidden'};
+const full=fresh.map(c=>{const s=getComputedStyle(c);return{height:c.offsetHeight+'px',minHeight:s.minHeight,marginTop:s.marginTop,marginBottom:s.marginBottom,paddingTop:s.paddingTop,paddingBottom:s.paddingBottom,opacity:1}});
+fresh.forEach(c=>Object.assign(c.style,FOLD));
+now.forEach((c,k)=>{if(!first.has(k))return;const d=first.get(k)-c.getBoundingClientRect().top;if(Math.abs(d)>.5)glideRow(c,d)});
+fresh.forEach((c,i)=>{Object.keys(FOLD).forEach(p=>c.style[p]='');c.style.overflow='hidden';
+c.animate([{height:'0px',minHeight:'0px',marginTop:'0px',marginBottom:'0px',paddingTop:'0px',paddingBottom:'0px',opacity:0},full[i]],{duration:230,easing:'ease'}).onfinish=()=>{c.style.overflow=''}});
+ghosts.forEach(c=>{delete c.dataset.going;vanish(c,()=>c.remove())});
+/* ticked or unticked tasks run their checkbox the other way */
+const flips=[];L.querySelectorAll('.task').forEach(r=>{const k=r._k;if(!k||r._ghost||!doneWas.has(k)||doneWas.get(k)===!!k.done)return;const x=r.querySelector('input.ck');if(!x)return;x.checked=!k.done;r.classList.toggle('done',!k.done);flips.push([r,x,k])});
+if(flips.length){L.offsetWidth;flips.forEach(([r,x,k])=>{x.checked=!!k.done;r.classList.toggle('done',!!k.done)})}
 }
 document.addEventListener('keydown',e=>{
 if(!(e.ctrlKey||e.metaKey)||e.altKey||$('gate'))return;
 const k=e.key.toLowerCase();
-if((k==='z'||k==='y')&&!inField()){e.preventDefault();histGo(k==='y'||e.shiftKey?1:-1)}
+if((k==='z'||k==='y')&&(!inField()||emptyAdd())){e.preventDefault();histGo(k==='y'||e.shiftKey?1:-1)}
 });
 
 /* ---------- copy, cut and paste tasks ---------- */
