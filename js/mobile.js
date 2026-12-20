@@ -184,7 +184,7 @@ let tEl=null,tT=0;
 function toast(msg){
 clearTimeout(tT);if(tEl)tEl.remove();
 const t=el('div',null,'mtoast g');t.setAttribute('role','status');
-const u=btn('Undo',()=>{haptic('tap');histGo(-1);hide()},'ghost');
+const u=btn('Undo',()=>{haptic('tap');histPress(-1);hide()},'ghost');
 t.append(el('span',msg),u);$('gn').append(t);tEl=t;
 if(!still())t.animate([{opacity:0,transform:'translate(-50%,16px) scale(.96)'},{opacity:1,transform:'translate(-50%,0)'}],{duration:260,easing:'cubic-bezier(.3,1.3,.5,1)'});
 const hide=()=>{clearTimeout(tT);if(tEl!==t)return;tEl=null;if(still()){t.remove();return}t.animate([{opacity:1},{opacity:0,transform:'translate(-50%,10px)'}],{duration:180,easing:'ease-in',fill:'forwards'}).onfinish=()=>t.remove()};

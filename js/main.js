@@ -1332,7 +1332,7 @@ selTasks.clear();cutSet.clear();selItems.clear();nBarOn=false;picking=null;
 open=open.filter(id=>notes.some(n=>n.id===id));
 if(!notes.some(n=>n.id===active))active=null;
 if(cur!=null&&!folders.some(f=>f.id===cur))cur=null;
-draw();
+quietList=true;try{draw()}finally{quietList=false}
 if(!calm)histPlay(L,olds,first,doneWas);
 if(editing)editor();
 if(active===null||open.join()!==wasOpen||sig()!==sig0){
@@ -1347,6 +1347,11 @@ c.animate([{transform:'none',opacity:1},{transform:'scale(.92)',opacity:0}],{dur
 }
 save()
 }
+/* one step at a time: a press while a step is still playing waits for it to finish */
+const HIST_FADE=140,HIST_FOLD=200,HIST_MS=HIST_FADE+HIST_FOLD+40;
+let histQ=[],histT=0;
+function histPress(d){if(histQ.length<20)histQ.push(d);if(!histT)histRun()}
+function histRun(){const d=histQ.shift();if(d==null){histT=0;return}histGo(d);histT=setTimeout(histRun,still()?0:HIST_MS)}
 /* undo and redo play the change backwards: rows that come back unfold, rows that go fold away, moved rows glide, ticks untick */
 function histPlay(L,olds,first,doneWas){
 const now=new Map();[...L.children].forEach(c=>{const k=KEYL(c);if(k)now.set(k,c)});
@@ -1356,13 +1361,19 @@ olds.forEach(c=>{const k=KEYL(c);if(!k)return;if(now.has(k)){prev=now.get(k);ret
 c._ghost=1;c.classList.remove('hov','fx','sel');if(prev)prev.after(c);else L.prepend(c);prev=c;ghosts.push(c)});
 /* rows the step brings back start folded, so the rest only glide if they really moved */
 const fresh=[...now.values()].filter(c=>!first.has(KEYL(c)));
+const FOLD0={height:'0px',minHeight:'0px',marginTop:'0px',marginBottom:'0px',paddingTop:'0px',paddingBottom:'0px'};
 const FOLD={height:'0px',minHeight:'0px',marginTop:'0px',marginBottom:'0px',paddingTop:'0px',paddingBottom:'0px',opacity:'0',overflow:'hidden'};
 const full=fresh.map(c=>{const s=getComputedStyle(c);return{height:c.offsetHeight+'px',minHeight:s.minHeight,marginTop:s.marginTop,marginBottom:s.marginBottom,paddingTop:s.paddingTop,paddingBottom:s.paddingBottom,opacity:1}});
 fresh.forEach(c=>Object.assign(c.style,FOLD));
 now.forEach((c,k)=>{if(!first.has(k))return;const d=first.get(k)-c.getBoundingClientRect().top;if(Math.abs(d)>.5)glideRow(c,d)});
-fresh.forEach((c,i)=>{Object.keys(FOLD).forEach(p=>c.style[p]='');c.style.overflow='hidden';
-c.animate([{height:'0px',minHeight:'0px',marginTop:'0px',marginBottom:'0px',paddingTop:'0px',paddingBottom:'0px',opacity:0},full[i]],{duration:230,easing:'ease'}).onfinish=()=>{c.style.overflow=''}});
-ghosts.forEach(c=>{delete c.dataset.going;vanish(c,()=>c.remove())});
+fresh.forEach((c,i)=>{Object.keys(FOLD).forEach(p=>c.style[p]='');c.style.overflow='hidden';const f=full[i];delete f.opacity;
+c.animate([FOLD0,f],{duration:HIST_FOLD,easing:'cubic-bezier(.4,0,.2,1)'}).onfinish=()=>{c.style.overflow=''};
+c.animate([{opacity:0},{opacity:1}],{duration:HIST_FADE+40,delay:HIST_FOLD,easing:'ease-out',fill:'backwards'})});
+/* going rows fade out fully first, and only then does the gap close; coming rows open their gap first, then fade in */
+const box=c=>{const s=getComputedStyle(c);return{height:c.offsetHeight+'px',minHeight:s.minHeight,marginTop:s.marginTop,marginBottom:s.marginBottom,paddingTop:s.paddingTop,paddingBottom:s.paddingBottom}};
+ghosts.forEach(c=>{c.style.animation='none';c.style.pointerEvents='none';c.style.overflow='hidden';const f=box(c);
+c.animate([{opacity:1},{opacity:0}],{duration:HIST_FADE,easing:'ease-in',fill:'forwards'});
+c.animate([f,FOLD0],{duration:HIST_FOLD,delay:HIST_FADE,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'}).onfinish=()=>c.remove()});
 /* ticked or unticked tasks run their checkbox the other way */
 const flips=[];L.querySelectorAll('.task').forEach(r=>{const k=r._k;if(!k||r._ghost||!doneWas.has(k)||doneWas.get(k)===!!k.done)return;const x=r.querySelector('input.ck');if(!x)return;x.checked=!k.done;r.classList.toggle('done',!k.done);flips.push([r,x,k])});
 if(flips.length){L.offsetWidth;flips.forEach(([r,x,k])=>{x.checked=!!k.done;r.classList.toggle('done',!!k.done)})}
@@ -1370,7 +1381,7 @@ if(flips.length){L.offsetWidth;flips.forEach(([r,x,k])=>{x.checked=!!k.done;r.cl
 document.addEventListener('keydown',e=>{
 if(!(e.ctrlKey||e.metaKey)||e.altKey||$('gate'))return;
 const k=e.key.toLowerCase();
-if((k==='z'||k==='y')&&(!inField()||emptyAdd())){e.preventDefault();histGo(k==='y'||e.shiftKey?1:-1)}
+if((k==='z'||k==='y')&&(!inField()||emptyAdd())){e.preventDefault();if(!e.repeat)histPress(k==='y'||e.shiftKey?1:-1)}
 });
 
 /* ---------- copy, cut and paste tasks ---------- */
