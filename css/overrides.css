@@ -365,3 +365,10 @@ html.zm #gn #setin{max-height:calc((100vh/var(--z) - 90px)*.86 - 2*var(--sp,16px
 #gn .cfm .acts button.ghost:hover,#gn #zr:hover,#gn #wnbtn:hover{background:var(--hi)!important}
 #gn .cfm .acts button{min-width:96px;height:36px}
 #gn #zr{height:30px;padding:0 12px;font-size:12.5px}
+#gn #list>.chead:last-child{padding-bottom:0;min-height:36px}
+/* settings: a slim scrollbar that takes the place of the right padding, so content sits 16px from both sides */
+#gn #setin{scrollbar-gutter:stable;padding-right:calc(var(--sp,16px) - 8px)}
+#gn #setin::-webkit-scrollbar{width:8px}
+#gn #setin::-webkit-scrollbar-track{background:transparent}
+#gn #setin::-webkit-scrollbar-thumb{background:rgba(120,130,150,.35);border-radius:8px;border:2px solid transparent;background-clip:padding-box}
+html.nosb #gn #setin{padding-right:var(--sp,16px)}
