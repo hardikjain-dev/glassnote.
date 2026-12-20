@@ -50,7 +50,7 @@ if(x.nodeType!==1||/^(SCRIPT|STYLE|TEMPLATE|IFRAME|OBJECT|TITLE)$/i.test(x.tagNa
 let tag=x.tagName.toUpperCase();
 /* pictures and voice notes keep only their reference (see media.js) */
 if(tag==='IMG'){if(MID.test(x.getAttribute('data-m')||'')){const e=document.createElement('img');e.setAttribute('data-m',x.getAttribute('data-m'));
-const sz=Math.round(+x.getAttribute('data-s'));if(sz>=12&&sz<100)e.setAttribute('data-s',String(sz));const al=x.getAttribute('data-a');if(al==='c'||al==='r')e.setAttribute('data-a',al);to.append(e)}return}
+const sz=Math.round(+x.getAttribute('data-s'));if(sz>=12&&sz<100)e.setAttribute('data-s',String(sz));const al=x.getAttribute('data-a');if(al==='c'||al==='r')e.setAttribute('data-a',al);const px=+x.getAttribute('data-x');if(e.hasAttribute('data-s')&&x.hasAttribute('data-x')&&px>=0&&px<=100)e.setAttribute('data-x',String(px));to.append(e)}return}
 if(tag==='DIV'&&x.classList.contains('vn')){const m=x.getAttribute('data-m')||'';if(MID.test(m)){const e=document.createElement('div');e.className='vn';e.setAttribute('data-m',m);
 const d=parseFloat(x.getAttribute('data-d'));if(d>0)e.setAttribute('data-d',String(Math.round(d*10)/10));
 const w=x.getAttribute('data-w')||'';if(/^[0-9a-z]{1,64}$/.test(w))e.setAttribute('data-w',w);to.append(e)}return}if(/^H[1-6]$/.test(tag))tag='H2';

@@ -121,14 +121,17 @@ function mediaStore(ed){
 if(!ed.querySelector('img,.vn'))return ed.innerHTML;
 const c=ed.cloneNode(true);
 const only=(x,keep)=>[...x.attributes].forEach(a=>{if(!keep.includes(a.name))x.removeAttribute(a.name)});
-c.querySelectorAll('img').forEach(i=>{if(!MID.test(i.dataset.m||'')){i.remove();return}only(i,['data-m','data-s','data-a'])});
+c.querySelectorAll('img').forEach(i=>{if(!MID.test(i.dataset.m||'')){i.remove();return}only(i,['data-m','data-s','data-a','data-x'])});
 c.querySelectorAll('.vn').forEach(v=>{if(!MID.test(v.dataset.m||'')){v.remove();return}v.textContent='';only(v,['class','data-m','data-d','data-w']);v.className='vn'});
 return c.innerHTML
 }
+/* a picture's size (data-s, % of the text width) and, when dropped freely, its spot across the line (data-x, % of the room beside it) */
+function imgSize(img){const s=+img.dataset.s,x=img.dataset.x;img.style.width=s?s+'%':'';
+img.style.marginLeft=x!=null&&s?((100-s)*Math.min(100,Math.max(0,+x))/100)+'%':''}
 /* shown: pictures get their file, voice notes get a player. Safe to run again after the HTML is replaced. */
 function mediaShow(root){
 root.querySelectorAll('img[data-m]').forEach(img=>{
-img.alt='Image';img.draggable=false;img.decoding='async';img.style.width=+img.dataset.s?img.dataset.s+'%':'';
+img.alt='Image';img.draggable=false;img.decoding='async';imgSize(img);
 img.onload=()=>{const r=img.closest('.rich');if(r&&r._grow)r._grow()};
 if(img.getAttribute('src'))return;
 img.classList.add('mload');
@@ -271,51 +274,62 @@ const pl=$('tabs').querySelector('[data-k=plus]');if(pl){pl.dataset.want='1';ens
 }
 
 /* ---- pictures in a note: click one to resize it from its corners, crop it, line it up left, center or right,
-   or drag it anywhere in the text (where you let go sets its place and side) ---- */
+   or drag it anywhere in the text: the picture is held by its top-left corner and lands where that corner is let go ---- */
 const IMG_MIN=12;
 function imgEdit(ed){
-let img=null,ov=null,bar=null,mode='',drag=null;
+let img=null,ov=null,bar=null,mode='',drag=null,crop=null;
 const zoom=()=>parseFloat(getComputedStyle(document.documentElement).zoom)||1;
 const box=()=>ed.parentNode;
 const posOf=x=>{let l=0,t=0,e=x;const b=box();while(e&&e!==b){l+=e.offsetLeft;t+=e.offsetTop;e=e.offsetParent}return [l-ed.scrollLeft,t-ed.scrollTop]};
-const place=()=>{if(!img||!ov)return;if(!img.isConnected||!ed.isConnected){close();return}const [l,t]=posOf(img);ov.style.transform='translate('+l+'px,'+t+'px)';ov.style.width=img.offsetWidth+'px';ov.style.height=img.offsetHeight+'px';ov.classList.toggle('low',t<52)};
+const place=()=>{if(!img||!ov)return;if(!img.isConnected||!ed.isConnected){close();return}const [l,t]=posOf(img);ov.style.transform='translate('+l+'px,'+t+'px)';ov.style.width=img.offsetWidth+'px';ov.style.height=img.offsetHeight+'px';
+if(!bar)return;
+/* the bar is a glass menu like the filter menu: fixed on the page, centered over the picture (inside its top edge when there's no room above) */
+const r=img.getBoundingClientRect(),er=ed.getBoundingClientRect(),w=bar.offsetWidth,h=bar.offsetHeight;
+bar.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+'px';
+bar.style.top=(r.top-h-10>=er.top?r.top-h-10:Math.max(r.top,er.top)+10)+'px';
+bar.style.visibility=r.bottom<er.top+10||r.top>er.bottom-10?'hidden':''};
 const step=()=>{if(ed._changed)ed._changed(true)};
 const tbtn=(ic,lab,fn,cls)=>{const b=ibtn(ic,lab,fn,'ghost'+(cls?' '+cls:''));b.onmousedown=e=>e.preventDefault();b.tabIndex=-1;return b};
-const align=a=>{if(!img)return;if(a==='l')img.removeAttribute('data-a');else img.dataset.a=a;paintBar();step();requestAnimationFrame(place)};
-const paintBar=()=>{if(!bar)return;const a=img&&img.dataset.a||'l';bar.querySelectorAll('[data-al]').forEach(b=>b.classList.toggle('on',b.dataset.al===a))};
+const align=a=>{if(!img)return;img.removeAttribute('data-x');if(a==='l')img.removeAttribute('data-a');else img.dataset.a=a;imgSize(img);paintBar();step();requestAnimationFrame(place)};
+const paintBar=()=>{if(!bar)return;const a=img&&img.dataset.x!=null?'':img&&img.dataset.a||'l';bar.querySelectorAll('[data-al]').forEach(b=>b.classList.toggle('on',b.dataset.al===a))};
 function open(x){
 if(img===x&&ov)return;close();img=x;mode='';
 if(getComputedStyle(box()).position==='static')box().style.position='relative';
 ov=el('div',null,'imgov');ov.setAttribute('aria-hidden','true');
 ['nw','ne','sw','se'].forEach(c=>{const h=el('span',null,'ih ih-'+c);h.dataset.c=c;ov.append(h)});
-bar=el('div',null,'imgbar g cmenu');
+bar=el('div',null,'imgbar g cmenu');bar.setAttribute('role','toolbar');bar.setAttribute('aria-label','Picture');
 [['l','align-left','Line up left'],['c','align-center','Center'],['r','align-right','Line up right']].forEach(([a,ic,lab])=>{const b=tbtn(ic,lab,()=>align(a));b.dataset.al=a;bar.append(b)});
 bar.append(el('span',null,'sep'),tbtn('crop','Crop',startCrop),tbtn('trash','Delete picture',()=>{const x=img;close();x.remove();step()}));
-ov.append(bar);box().append(ov);paintBar();place();
-if(!still())ov.animate([{opacity:0},{opacity:1}],{duration:140,easing:'ease-out'});
-ov.onpointerdown=down;
+box().append(ov);$('gn').append(bar);paintBar();place();
+if(!still()){ov.animate([{opacity:0},{opacity:1}],{duration:140,easing:'ease-out'});
+bar.animate([{opacity:0,transform:'scale(.9) translateY(6px)'},{opacity:1,transform:'none'}],{duration:240,easing:'cubic-bezier(.3,1.3,.5,1)'});[...bar.children].forEach((c,i)=>c.animate([{opacity:0,transform:'translateY(4px)'},{opacity:getComputedStyle(c).opacity,transform:'none'}],{duration:220,delay:20+i*18,easing:'ease-out',fill:'backwards'}))}
+ov.onpointerdown=down;ov.ondblclick=e=>{e.preventDefault();if(mode!=='crop'&&!e.target.dataset.c)startCrop()};
 }
-function close(){if(ov){ov.remove();ov=null}bar=null;img=null;mode='';drag=null}
+function close(){if(ov){ov.remove();ov=null}
+if(bar){const b=bar;if(still())b.remove();else b.animate([{opacity:1,transform:'none'},{opacity:0,transform:'scale(.92) translateY(4px)'}],{duration:140,easing:'ease-in',fill:'forwards'}).onfinish=()=>b.remove()}
+bar=null;img=null;mode='';drag=null;crop=null}
 ed._imgClose=close;
 /* pointer work: corner = resize, crop box = crop, anywhere else = move */
 function down(e){
-if(e.button!==0||e.target.closest('.imgbar'))return;
+if(e.button!==0)return;
 e.preventDefault();e.stopPropagation();
 const Z=zoom(),c=e.target.dataset.c,x0=e.clientX,y0=e.clientY;
 if(mode==='crop'){if(!cropDown(e,Z))return}
 else if(c){
 const w0=img.offsetWidth,W=ed.clientWidth-parseFloat(getComputedStyle(ed).paddingLeft)-parseFloat(getComputedStyle(ed).paddingRight),sgn=/w/.test(c)?-1:1,two=img.dataset.a==='c'?2:1;
-drag={move:ev=>{const w=Math.max(40,Math.min(W,w0+sgn*two*(ev.clientX-x0)/Z));const pct=Math.max(IMG_MIN,Math.min(100,Math.round(w/W*100)));img.style.width=pct+'%';img.dataset.s=pct;place()},
-up:()=>{if(+img.dataset.s>=100){img.removeAttribute('data-s');img.style.width=''}step()}};
+drag={move:ev=>{const w=Math.max(40,Math.min(W,w0+sgn*two*(ev.clientX-x0)/Z));const pct=Math.max(IMG_MIN,Math.min(100,Math.round(w/W*100)));img.dataset.s=pct;imgSize(img);place()},
+up:()=>{if(+img.dataset.s>=100){img.removeAttribute('data-s');img.removeAttribute('data-x');imgSize(img)}step()}};
 }else{
 let ghost=null,mark=null,target=null;
 drag={move:ev=>{
 if(!ghost){if(Math.hypot(ev.clientX-x0,ev.clientY-y0)<5)return;
-const r=img.getBoundingClientRect(),k=Math.min(1,180/r.width);ghost=img.cloneNode();ghost.removeAttribute('data-m');ghost.className='imgghost';ghost.style.width=(r.width*k/Z)+'px';$('gn').append(ghost);
-mark=el('div',null,'imgmark');box().append(mark);ov.style.opacity='0';img.classList.add('moving');haptic('select')}
-ghost.style.transform='translate('+(ev.clientX/Z)+'px,'+(ev.clientY/Z)+'px) translate(-50%,-50%) rotate(-2deg)';
-target=null;let r=null;
-if(document.caretRangeFromPoint)r=document.caretRangeFromPoint(ev.clientX,ev.clientY);else if(document.caretPositionFromPoint){const p=document.caretPositionFromPoint(ev.clientX,ev.clientY);if(p){r=document.createRange();r.setStart(p.offsetNode,p.offset)}}
+const r=img.getBoundingClientRect();ghost=img.cloneNode();ghost.removeAttribute('data-m');ghost.className='imgghost';ghost.style.width=(r.width/Z)+'px';ghost.style.margin='0';$('gn').append(ghost);
+mark=el('div',null,'imgmark');box().append(mark);ov.style.opacity='0';if(bar)bar.style.opacity='0';img.classList.add('moving');haptic('select');
+/* the picture is held by its top-left corner: it glides from where it was to the pointer */
+if(!still())ghost.animate([{translate:((r.left-ev.clientX)/Z)+'px '+((r.top-ev.clientY)/Z)+'px'},{translate:'0 0'}],{duration:160,easing:'cubic-bezier(.3,1,.5,1)'})}
+ghost.style.transform='translate('+(ev.clientX/Z)+'px,'+(ev.clientY/Z)+'px)';
+target=null;let r=null;const px=ev.clientX+1,py=ev.clientY+1;
+if(document.caretRangeFromPoint)r=document.caretRangeFromPoint(px,py);else if(document.caretPositionFromPoint){const p=document.caretPositionFromPoint(px,py);if(p){r=document.createRange();r.setStart(p.offsetNode,p.offset)}}
 if(r&&ed.contains(r.startContainer)&&!img.contains(r.startContainer)){
 let n=r.startContainer;if(n===ed||n.nodeType===1&&n.childNodes[r.startOffset]===img)n=null;
 target=r;const rr=r.getClientRects()[0]||(r.startContainer.nodeType===1&&r.startContainer.childNodes[r.startOffset]&&r.startContainer.childNodes[r.startOffset].getBoundingClientRect?r.startContainer.childNodes[r.startOffset].getBoundingClientRect():null);
@@ -324,13 +338,21 @@ if(rr){const b=box().getBoundingClientRect();mark.style.transform='translate('+(
 const er=ed.getBoundingClientRect();if(ev.clientY<er.top+30)ed.scrollTop-=12;else if(ev.clientY>er.bottom-30)ed.scrollTop+=12},
 up:ev=>{
 if(!ghost)return;
-ghost.remove();mark.remove();img.classList.remove('moving');ov.style.opacity='';
+ghost.remove();mark.remove();img.classList.remove('moving');ov.style.opacity='';if(bar)bar.style.opacity='';
 if(target){
 /* never split a word: move to the nearest space */
 const tn=target.startContainer;if(tn.nodeType===3){const t=tn.data,o=target.startOffset;if(o>0&&o<t.length&&/\S/.test(t[o-1])&&/\S/.test(t[o])){let a=o,b=o;while(a>0&&/\S/.test(t[a-1]))a--;while(b<t.length&&/\S/.test(t[b]))b++;target.setStart(tn,o-a<=b-o?a:b);target.collapse(true)}}
-const er=ed.getBoundingClientRect(),f=(ev.clientX-er.left)/er.width;
-img.remove();target.insertNode(img);
-if(+img.dataset.s<75){const a=f<.36?'l':f>.64?'r':'c';if(a==='l')img.removeAttribute('data-a');else img.dataset.a=a}
+/* across the line: the corner's spot within the room beside the picture (it never sticks out past the text) */
+const cs=getComputedStyle(ed),cl=ed.getBoundingClientRect().left+(parseFloat(cs.paddingLeft)+ed.clientLeft)*Z,W=ed.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
+const iw=img.offsetWidth,pct=Math.max(IMG_MIN,Math.min(100,Math.round(iw/W*100))),room=W-iw,f=room>2?Math.min(1,Math.max(0,((ev.clientX-cl)/Z)/room)):0;
+img.remove();target.insertNode(img);img.removeAttribute('data-a');
+if(pct<100&&f>.005){img.dataset.s=pct;img.dataset.x=Math.round(f*1000)/10}else img.removeAttribute('data-x');
+imgSize(img);
+/* let go below the last line: empty lines fill the gap, so the picture sits where its corner was */
+const lh=parseFloat(cs.lineHeight)||parseFloat(cs.fontSize)*1.5,gap=(ev.clientY-img.getBoundingClientRect().top)/Z;
+let blk=img;while(blk.parentNode!==ed)blk=blk.parentNode;
+const after=n=>{for(let x=n.nextSibling;x;x=x.nextSibling)if(x.textContent.trim()||x.nodeType===1&&x.querySelector&&x.querySelector('img,.vn'))return true;return false};
+if(gap>lh*.6&&!after(blk)&&(blk===img||!after(img))){if(blk!==img){blk.after(img);blk=img}for(let i=Math.round(gap/lh);i>0;i--){const d=document.createElement('div');d.append(document.createElement('br'));img.before(d)}}
 paintBar();step();if(!still())img.animate([{transform:'scale(.94)',opacity:.6},{transform:'none',opacity:1}],{duration:260,easing:'cubic-bezier(.3,1.3,.5,1)'})}
 requestAnimationFrame(place)}};
 }
@@ -338,13 +360,12 @@ const mv=ev=>{if(drag)drag.move(ev)},up=ev=>{removeEventListener('pointermove',m
 addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up);
 }
 /* crop: a box over the picture with corner handles; the outside dims. Apply makes a new, cropped file. */
-let crop=null;
 function startCrop(){
 if(!img)return;mode='crop';ov.classList.add('crop');
 const cr=el('div',null,'crect');['nw','ne','sw','se'].forEach(c=>{const h=el('span',null,'ch ch-'+c);h.dataset.k=c;cr.append(h)});
 ov.querySelectorAll('.ih').forEach(h=>h.hidden=true);const cw=el('div',null,'cwrap');cw.append(cr);ov.prepend(cw);
 crop={el:cr,x:0,y:0,w:1,h:1};paintCrop();
-bar.textContent='';bar.append(tbtn('check','Apply crop',applyCrop,'on'),tbtn('x','Cancel crop',endCrop));
+bar.textContent='';bar.append(tbtn('check','Apply crop',applyCrop,'on'),tbtn('x','Cancel crop',endCrop));place();
 }
 const paintCrop=()=>{const c=crop;c.el.style.left=c.x*100+'%';c.el.style.top=c.y*100+'%';c.el.style.width=c.w*100+'%';c.el.style.height=c.h*100+'%'};
 function cropDown(e,Z){
@@ -356,21 +377,27 @@ else{if(/w/.test(k)){const nx=Math.min(x+w-mw,Math.max(0,x+dx));w+=x-nx;x=nx}if(
 Object.assign(crop,{x,y,w,h});paintCrop()},up:null};
 return true}
 function endCrop(){const x=img;close();if(x)open(x)}
-async function applyCrop(){
+async function applyCrop(away){
 const c=crop,x=img;if(!c||!x)return;
-if(c.w>.995&&c.h>.995){endCrop();return}
+if(c.w>.995&&c.h>.995){away===true?close():endCrop();return}
 const u=await mediaUrl(x.dataset.m);if(!u){endCrop();return}
 const im=new Image();im.src=u;try{await im.decode()}catch(e){endCrop();return}
 const sx=Math.round(c.x*im.naturalWidth),sy=Math.round(c.y*im.naturalHeight),sw=Math.max(1,Math.round(c.w*im.naturalWidth)),sh=Math.max(1,Math.round(c.h*im.naturalHeight));
 const cv=document.createElement('canvas');cv.width=sw;cv.height=sh;cv.getContext('2d').drawImage(im,sx,sy,sw,sh,0,0,sw,sh);
 let b=await new Promise(ok=>cv.toBlob(ok,'image/webp',.85));if(!b||b.type!=='image/webp')b=await new Promise(ok=>cv.toBlob(ok,'image/jpeg',.88));
 const id=await mAdd(b);close();x.dataset.m=id;x.src=mUrls.get(id);step();
-x.addEventListener('load',()=>{if(ed.isConnected)open(x)},{once:true})
+if(away!==true)x.addEventListener('load',()=>{if(ed.isConnected)open(x)},{once:true})
 }
-ed.addEventListener('click',e=>{const x=e.target.closest('img');if(x&&ed.contains(x)&&x.dataset.m){open(x)}});
+const pic=e=>{const x=e.target.closest&&e.target.closest('img');return x&&ed.contains(x)&&x.dataset.m?x:null};
+/* pressing a picture selects it and can drag it straight away; a double click opens crop */
+ed.addEventListener('pointerdown',e=>{const x=pic(e);if(!x||e.button!==0||(img===x&&mode==='crop'))return;open(x);down(e)});
+ed.addEventListener('click',e=>{const x=pic(e);if(x)open(x)});
+ed.addEventListener('dblclick',e=>{const x=pic(e);if(!x)return;e.preventDefault();open(x);if(mode!=='crop')startCrop()});
 ed.addEventListener('scroll',place,{passive:true});
 ed.addEventListener('input',()=>{if(img)requestAnimationFrame(place)});
 ed.addEventListener('keydown',e=>{if(!img)return;if((e.key==='Backspace'||e.key==='Delete')&&mode!=='crop'){e.preventDefault();const x=img;close();x.remove();step();return}if(e.key==='Escape'){e.stopPropagation();mode==='crop'?endCrop():close();return}if(mode!=='crop')close()},true);
-const outside=e=>{if(!ed.isConnected){close();document.removeEventListener('pointerdown',outside,true);removeEventListener('resize',place);return}if(!ov||ov.contains(e.target)||e.target===img)return;close()};
+const outside=e=>{if(!ed.isConnected){close();document.removeEventListener('pointerdown',outside,true);removeEventListener('resize',place);return}if(!ov||ov.contains(e.target)||e.target===img||bar&&bar.contains(e.target))return;
+/* clicking anywhere else keeps the crop */
+if(mode==='crop'){applyCrop(true);return}close()};
 document.addEventListener('pointerdown',outside,true);addEventListener('resize',place);
 }
