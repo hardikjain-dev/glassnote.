@@ -545,7 +545,9 @@ html.nosb #gn #setin{padding-right:var(--sp,16px)}
 /* behind a dialog, the page itself is blurred instead of a full-screen backdrop blur. The page doesn't change while the dialog
    is open, so the browser can keep the blurred copy, and scrolling What's new, shortcuts or a long dialog stays smooth */
 #gn>.gate::before{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-#gn:has(>.gate)>:not(.gate):not(svg){transition:filter .22s ease-in}
+/* the blur eases in and out slowly at its faint end, where any change shows most */
+#gn:has(>.gate)>:not(.gate):not(svg){transition:filter .34s cubic-bezier(.55,0,.35,1)}
+#gn:has(>.gate.leaving)>:not(.gate):not(svg){transition:filter .3s cubic-bezier(.45,0,.4,1)}
 #gn:has(>.gate:not(.leaving))>:not(.gate):not(svg){filter:blur(max(6px,calc(var(--blur,14px)*.35)))}
 /* while a panel or dialog is being scrolled, glass keeps its blur but drops the edge refraction (it comes back as soon as scrolling stops) */
 #gn.lensoff [style*="url(#lens"]{backdrop-filter:blur(var(--bl,var(--blur))) saturate(var(--sat))!important;-webkit-backdrop-filter:blur(var(--bl,var(--blur))) saturate(var(--sat))!important}
@@ -559,3 +561,6 @@ html.nosb #gn #setin{padding-right:var(--sp,16px)}
 #gn .card small{translate:0 1px}
 #gn .card:hover small,#gn .card:has(:focus-visible) small{--fd:83.5px}
 #gn #body.selmode .card:hover small{--fd:0px}
+/* the space between a task's buttons keeps the normal arrow (the row itself shows the drag hand) */
+#gn .task>.tacts{cursor:default}
+#gn .gate.leaving{pointer-events:none}

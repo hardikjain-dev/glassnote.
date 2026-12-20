@@ -83,8 +83,8 @@ if(back.dataset.out)return;back.dataset.out='1';cfmClose=null;
 document.removeEventListener('keydown',key,true);
 if(then)then();
 if(still()){lensOff(bx);back.remove();return}
-back.animate([{opacity:1},{opacity:0}],{duration:220,easing:'ease-in',fill:'forwards',pseudoElement:'::before'});
-bx.animate([{transform:'none',opacity:1},{transform:'scale(.92)',opacity:0}],{duration:200,easing:'ease-in',fill:'forwards'}).onfinish=()=>{lensOff(bx);back.remove()}
+back.classList.add('leaving');back._out=performance.now();back.animate([{opacity:1},{opacity:0}],{duration:300,easing:'cubic-bezier(.45,0,.4,1)',fill:'forwards',pseudoElement:'::before'});
+bx.animate([{transform:'none',opacity:1},{transform:'scale(.92)',opacity:0}],{duration:200,easing:'ease-in',fill:'forwards'}).onfinish=()=>{lensOff(bx);blurGone(back)}
 };
 const no=btn('Cancel',()=>close(),'ghost'),yes=btn(ok,()=>close(fn),'dl');
 acts.append(no);if(alt){const b2=btn(alt[0],()=>close(alt[1]),'dl alt');acts.append(b2);acts.classList.add('three')}acts.append(yes);bx.append(el('h3',title),el('p',text),acts);back.append(bx);
