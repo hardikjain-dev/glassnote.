@@ -13,23 +13,24 @@ for(let i=0;i<=n;i++)o[i]=Math.tan(dev(i/n))/m;return o})();
 function lensP(dist,B){if(dist<=0)return 0;const t=dist/B;if(t>=1)return 0;const f=t*512,i=f|0,v=lensLUT[i]+(lensLUT[Math.min(512,i+1)]-lensLUT[i])*(f-i);
 const rr=Math.min(1,dist/LRAMP);return v*rr*rr*(3-2*rr)}
 function lensPx(d,o,vx,vy){d[o]=Math.round(128+127*Math.max(-1,Math.min(1,vx)));d[o+1]=Math.round(128+127*Math.max(-1,Math.min(1,vy)));d[o+2]=128;d[o+3]=255}
-/* a w x h block of the map for a rounded rect of size W x H, radius r, starting at (ox,oy) */
-function lensBlock(W,H,r,B,ox,oy,w,h){
+/* a w x h block of the map for a rounded rect of size W x H, radius r, starting at (ox,oy).
+   n is the corner's superellipse exponent: 2 is a circle, about 3.34 our squircle (see theme.css) */
+function lensBlock(W,H,r,B,ox,oy,w,h,n=2){
 const c=document.createElement('canvas');c.width=w;c.height=h;const x2=c.getContext('2d'),img=x2.createImageData(w,h),d=img.data,hw=W/2,hh=H/2;
 for(let y=0;y<h;y++)for(let x=0;x<w;x++){
 const px=ox+x+.5-hw,py=oy+y+.5-hh,qx=Math.abs(px)-(hw-r),qy=Math.abs(py)-(hh-r);
 let dist,nx=0,ny=0;
-if(qx>0&&qy>0){const l=Math.hypot(qx,qy);dist=r-l;nx=qx/l;ny=qy/l}else if(qx>qy){dist=r-qx;nx=1}else{dist=r-qy;ny=1}
+if(qx>0&&qy>0){const l=n===2?Math.hypot(qx,qy):Math.pow(Math.pow(qx,n)+Math.pow(qy,n),1/n),gx=Math.pow(qx,n-1),gy=Math.pow(qy,n-1),gl=Math.hypot(gx,gy)||1;dist=r-l;nx=gx/gl;ny=gy/gl}else if(qx>qy){dist=r-qx;nx=1}else{dist=r-qy;ny=1}
 const k=lensP(dist,B);lensPx(d,(y*w+x)*4,-Math.sign(px)*nx*k,-Math.sign(py)*ny*k)}
 x2.putImageData(img,0,0);return c.toDataURL()}
 const lensTiles=new Map();
-function lensParts(w,h,r){
+function lensParts(w,h,r,n=2){
 const B=Math.min(LB,w/2,h/2),C=Math.ceil(Math.max(r,B))+1;
-if(w<2*C+2||h<2*C+2)return [{href:lensBlock(w,h,r,B,0,0,w,h),x:0,y:0,w,h}];
-const key=r.toFixed(1)+'/'+B.toFixed(1);let T=lensTiles.get(key);
+if(w<2*C+2||h<2*C+2)return [{href:lensBlock(w,h,r,B,0,0,w,h,n),x:0,y:0,w,h}];
+const key=r.toFixed(1)+'/'+B.toFixed(1)+'/'+n.toFixed(2);let T=lensTiles.get(key);
 if(!T){const S=4*C+4;/* a stand-in rect big enough that each tile sees only its own corner and edge */
-T={tl:lensBlock(S,S,r,B,0,0,C,C),tr:lensBlock(S,S,r,B,S-C,0,C,C),bl:lensBlock(S,S,r,B,0,S-C,C,C),br:lensBlock(S,S,r,B,S-C,S-C,C,C),
-t:lensBlock(S,S,r,B,2*C,0,1,C),b:lensBlock(S,S,r,B,2*C,S-C,1,C),l:lensBlock(S,S,r,B,0,2*C,C,1),r:lensBlock(S,S,r,B,S-C,2*C,C,1)};
+T={tl:lensBlock(S,S,r,B,0,0,C,C,n),tr:lensBlock(S,S,r,B,S-C,0,C,C,n),bl:lensBlock(S,S,r,B,0,S-C,C,C,n),br:lensBlock(S,S,r,B,S-C,S-C,C,C,n),
+t:lensBlock(S,S,r,B,2*C,0,1,C,n),b:lensBlock(S,S,r,B,2*C,S-C,1,C,n),l:lensBlock(S,S,r,B,0,2*C,C,1,n),r:lensBlock(S,S,r,B,S-C,2*C,C,1,n)};
 lensTiles.set(key,T)}
 return [{href:T.tl,x:0,y:0,w:C,h:C},{href:T.tr,x:w-C,y:0,w:C,h:C},{href:T.bl,x:0,y:h-C,w:C,h:C},{href:T.br,x:w-C,y:h-C,w:C,h:C},
 {href:T.t,x:C,y:0,w:w-2*C,h:C},{href:T.b,x:C,y:h-C,w:w-2*C,h:C},{href:T.l,x:0,y:C,w:C,h:h-2*C},{href:T.r,x:w-C,y:C,w:C,h:h-2*C}]
@@ -40,12 +41,12 @@ if(!lensRef){e.style.backdropFilter='';return}
 if(!w||!h){if(L.f){L.disp.setAttribute('scale',(36*lensRef).toFixed(1));lensRegion(L,L.w,L.h);e.style.backdropFilter='url(#'+L.id+') blur(var(--bl,var(--blur))) saturate(var(--sat))'}return}
 if(L.w!==w||L.h!==h){
 L.w=w;L.h=h;
-const r=Math.min(parseFloat(getComputedStyle(e).borderRadius)||0,w/2,h/2);
+const cs=getComputedStyle(e),r=Math.min(parseFloat(cs.borderRadius)||0,w/2,h/2),sk=/superellipse\(([\d.]+)\)/.exec(cs.cornerShape||''),n=sk?Math.pow(2,+sk[1]):cs.cornerShape==='squircle'?4:2;
 const make=(n,a)=>{const x=document.createElementNS(NS,n);for(const k in a)x.setAttribute(k,a[k]);return x};
 const f=make('filter',{id:L.id,x:0,y:0,width:w,height:h,filterUnits:'userSpaceOnUse',primitiveUnits:'userSpaceOnUse','color-interpolation-filters':'sRGB'});
 f.append(make('feFlood',{'flood-color':'rgb(128,128,128)','flood-opacity':1,result:'neutral'}));
 f.append(make('feGaussianBlur',{in:'SourceGraphic',stdDeviation:.7,result:'pre'}));const disp=make('feDisplacementMap',{in:'pre',in2:'map',xChannelSelector:'R',yChannelSelector:'G'});
-const parts=lensParts(w,h,r),sig=parts.map(p=>p.href.length+p.href.slice(-24)).join();
+const parts=lensParts(w,h,r,n),sig=parts.map(p=>p.href.length+p.href.slice(-24)).join();
 if(L.f&&L.sig===sig&&L.imgs){parts.forEach((p,n)=>{const im=L.imgs[n];im.setAttribute('x',p.x);im.setAttribute('y',p.y);im.setAttribute('width',p.w);im.setAttribute('height',p.h)})}else{
 parts.forEach((p,n)=>f.append(make('feImage',{href:p.href,x:p.x,y:p.y,width:p.w,height:p.h,preserveAspectRatio:'none',result:'m'+n})));
 {const mg=make('feMerge',{result:'map'});mg.append(make('feMergeNode',{in:'neutral'}));parts.forEach((p,n)=>mg.append(make('feMergeNode',{in:'m'+n})));f.append(mg)}
@@ -846,13 +847,13 @@ const T=660,gap=70,bubbles=[];
 const cols=[...new Set(ks.map(col))];
 cell.style.setProperty('--dc',cols.length===1?cols[0]:'#8794a8');cell.classList.add('drop');
 rows.forEach((r,i)=>{
-const rr=r.getBoundingClientRect(),rad=getComputedStyle(r).borderRadius,d=Math.min(i*gap,560),sx=rr.left+rr.width/2,sy=rr.top+rr.height/2;
+const rr=r.getBoundingClientRect(),cs0=getComputedStyle(r),rad=cs0.borderRadius,csh=cs0.cornerShape||'round',d=Math.min(i*gap,560),sx=rr.left+rr.width/2,sy=rr.top+rr.height/2;
 const g=el0('div','tok'),pl=icon('plus');pl.classList.add('tp');
 g.style.setProperty('--cbg',col(r._k));g.append(el0('span','tc'),el0('span','tl',r._k.t),pl);
-g.style.width=rr.width+'px';g.style.height=rr.height+'px';g.style.borderRadius=rad;g.style.transform=at(sx,sy);
+g.style.width=rr.width+'px';g.style.height=rr.height+'px';g.style.borderRadius=rad;g.style.cornerShape=csh;g.style.transform=at(sx,sy);
 $('gn').append(g);bubbles.push(g);
 const o={delay:d,duration:T,fill:'both'};
-g.animate([{width:rr.width+'px',height:rr.height+'px',borderRadius:rad,offset:0},{width:'46px',height:'46px',borderRadius:'50%',offset:.36},{width:'46px',height:'46px',borderRadius:'50%',offset:.78},{width:'16px',height:'16px',borderRadius:'50%',offset:1}],{...o,easing:'cubic-bezier(.22,.9,.28,1)'});
+g.animate([{width:rr.width+'px',height:rr.height+'px',borderRadius:rad,cornerShape:csh,offset:0},{width:'46px',height:'46px',borderRadius:'50%',cornerShape:'round',offset:.36},{width:'46px',height:'46px',borderRadius:'50%',cornerShape:'round',offset:.78},{width:'16px',height:'16px',borderRadius:'50%',cornerShape:'round',offset:1}],{...o,easing:'cubic-bezier(.22,.9,.28,1)'});
 g.animate([{transform:at(sx,sy),offset:0,easing:'cubic-bezier(.3,1.2,.5,1)'},{transform:at(sx,sy-20),offset:.3,easing:'cubic-bezier(.55,0,.25,1)'},{transform:at(tx,ty),offset:1}],o);
 g.animate([{opacity:1,offset:0},{opacity:1,offset:.86},{opacity:.15,offset:1}],o);
 const q=(c,a,b,dur,dl)=>g.querySelector(c).animate([{opacity:a},{opacity:b}],{duration:dur,delay:d+(dl||0),fill:'both',easing:'ease'});
@@ -1151,7 +1152,7 @@ try{getSelection().removeAllRanges()}catch(_){}
 document.documentElement.style.userSelect='none';
 box=document.createElement('div');box.setAttribute('aria-hidden','true');
 const dk=$('gn').classList.contains('dark');
-box.style.cssText='position:fixed;left:0;top:0;width:0;height:0;z-index:2147483000;pointer-events:none;border-radius:7px;contain:strict;background:'+(dk?'rgba(140,170,230,.16)':'rgba(100,140,215,.13)')+';border:1px solid '+(dk?'rgba(160,190,240,.55)':'rgba(90,130,210,.5)')+';box-shadow:inset 0 0 0 .5px rgba(255,255,255,.3);will-change:transform';
+box.style.cssText='position:fixed;left:0;top:0;width:0;height:0;z-index:2147483000;pointer-events:none;border-radius:calc(7px * var(--sq,1));corner-shape:var(--cs,round);contain:strict;background:'+(dk?'rgba(140,170,230,.16)':'rgba(100,140,215,.13)')+';border:1px solid '+(dk?'rgba(160,190,240,.55)':'rgba(90,130,210,.5)')+';box-shadow:inset 0 0 0 .5px rgba(255,255,255,.3);will-change:transform';
 document.body.append(box);if(!still())box.animate([{opacity:0},{opacity:1}],{duration:120});requestAnimationFrame(tick)}
 if(!raf)raf=requestAnimationFrame(frame)};
 const up=ev=>{if(ev.pointerId!==e.pointerId)return;pend=false;
