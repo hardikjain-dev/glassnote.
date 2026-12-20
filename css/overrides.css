@@ -402,3 +402,9 @@ html.nosb #gn #setin{padding-right:var(--sp,16px)}
 #gn .rmenu .rrow input::-webkit-calendar-picker-indicator:hover{opacity:.8}
 #gn .rmenu button.rgo{height:32px;min-height:32px;padding:0 16px;border-radius:999px}
 #gn .rmenu .rlab{min-width:48px}
+/* logo letters bend from their baseline; the light band is one gradient across the word */
+#logo g.lt{transform-box:fill-box;transform-origin:50% 100%}
+#logo text.gl{transition:opacity .25s}
+/* cursor glow: --x/--y don't inherit (so moving the mouse never restyles a panel's contents), and only
+   the glow layer asks for them explicitly */
+#gn .g::after{--x:inherit;--y:inherit}

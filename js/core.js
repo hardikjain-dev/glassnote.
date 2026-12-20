@@ -51,7 +51,7 @@ const haptic=ms=>{try{const v=typeof ms==='string'?HAPTICS[ms]:ms;if(v!=null&&CO
 const icon=n=>{const i=el('i');setIcon(i,n);i.setAttribute('aria-hidden','true');return i};
 const btn=(text,fn,cls)=>{const b=el('button',text,cls);b.onclick=fn;return b};
 const can='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="lid"><path d="M4 7h16M9 7V4h6v3"/></g><path d="M6 10l1 10h10l1-10M10 11v5M14 11v5"/></svg>';
-const ibtn=(n,label,fn,cls)=>{const b=btn(null,fn,'ib '+(cls||''));if(n==='trash'){b.classList.add('trash','ghost');b.innerHTML=can}else b.append(icon(n));b.title=label;b.setAttribute('aria-label',label);return b};
+const ibtn=(n,label,fn,cls)=>{const b=btn(null,fn,'ib '+(cls||''));if(n==='trash'){b.classList.add('trash','ghost');if(!ibtn.can){const h=document.createElement('template');h.innerHTML=can;ibtn.can=h.content.firstChild}b.append(ibtn.can.cloneNode(true))}else b.append(icon(n));b.title=label;b.setAttribute('aria-label',label);return b};
 const animQ=new Map();const anim=(e,a)=>{if(!animQ.size)queueMicrotask(()=>{const q=[...animQ];animQ.clear();q.forEach(([x])=>x.style.animation='none');if(q.length)q[0][0].offsetWidth;q.forEach(([x,y])=>x.style.animation=y+' .3s ease')});animQ.set(e,a)};
 let _ft=-1,_dt=16.667;const fk=k=>{const t=document.timeline.currentTime;if(t!==_ft){_dt=_ft<0?16.667:Math.min(33,Math.max(4,t-_ft));_ft=t}return 1-Math.pow(1-k,_dt/16.667)};
 const RMQ=matchMedia('(prefers-reduced-motion:reduce)'),still=()=>RMQ.matches;
@@ -75,24 +75,45 @@ i._send=fire;i._set=set;
 return i
 }
 const NS='http://www.w3.org/2000/svg';
-function logo(){
+/* ---------- the logo ----------
+   Each letter is glass (the #lg filter). A light sweep is one gradient laid across the whole word, so it
+   glides through the letters as a single band, and the letters ripple like a liquid surface from where
+   the cursor came in. On first load the word rises in, letter by letter, and the light crosses it once. */
+let logoIntro=false;
+function logo(intro){
 const L=$('logo');L.textContent='';
 const s=document.createElementNS(NS,'svg');s.setAttribute('height','62');s.setAttribute('aria-hidden','true');L.append(s);
+const defs=document.createElementNS(NS,'defs'),gr=document.createElementNS(NS,'linearGradient');gr.id='lgsw';gr.setAttribute('gradientUnits','userSpaceOnUse');gr.setAttribute('x1','-90');gr.setAttribute('x2','0');gr.setAttribute('y1','0');gr.setAttribute('y2','18');
+/* a white core with faint blue and violet edges, like light split by glass */
+[[0,0,'#9db7ee'],[.3,.45,'#9db7ee'],[.5,1,'#fff'],[.7,.45,'#c3adf0'],[1,0,'#c3adf0']].forEach(([o,a,c])=>{const st=document.createElementNS(NS,'stop');st.setAttribute('offset',o);st.setAttribute('stop-color',c);st.setAttribute('stop-opacity',a);gr.append(st)});
+defs.append(gr);s.append(defs);
 let x=3;
-[...'glassnote.'].forEach(c=>{const g=document.createElementNS(NS,'g'),w=document.createElementNS(NS,'g'),t=document.createElementNS(NS,'text');t.textContent=c;t.setAttribute('x',x);t.setAttribute('y',43);w.setAttribute('filter','url(#lg)');w.append(t);const glint=t.cloneNode(true);glint.setAttribute('class','gl');g.append(w,glint);s.append(g);x+=(t.getComputedTextLength()||24)+1});
-s.setAttribute('width',x+4);s.setAttribute('viewBox','0 0 '+(x+4)+' 62');
-if(typeof gateLogo==='function')gateLogo()
+[...'glassnote.'].forEach(c=>{const g=document.createElementNS(NS,'g'),w=document.createElementNS(NS,'g'),t=document.createElementNS(NS,'text');t.textContent=c;t.setAttribute('x',x);t.setAttribute('y',43);w.setAttribute('filter','url(#lg)');w.append(t);const glint=t.cloneNode(true);glint.setAttribute('class','gl');glint.style.fill='url(#lgsw)';g.setAttribute('class','lt');g.append(w,glint);s.append(g);x+=(t.getComputedTextLength()||24)+1});
+s.setAttribute('width',x+4);s.setAttribute('viewBox','0 0 '+(x+4)+' 62');s._w=x+4;
+if(typeof gateLogo==='function')gateLogo();
+if(intro&&!logoIntro&&!still()){logoIntro=true;
+[...s.querySelectorAll('g.lt')].forEach((g,n)=>g.animate([{opacity:0,transform:'translateY(14px) scale(.92)'},{opacity:1,offset:.5},{opacity:1,transform:'none'}],{duration:620,delay:60+n*45,easing:'cubic-bezier(.25,1.2,.4,1)',fill:'backwards'}));
+setTimeout(()=>sweep(s,1),60+10*45+180)}
 }
 logo();
-if(document.fonts)document.fonts.load("900 46px 'Playfair Display'").then(logo,logo);
+if(document.fonts)document.fonts.load("900 46px 'Playfair Display'").then(()=>logo(true),()=>logo(true));
+/* glide the light band across the word (dir 1: left to right) */
+function sweep(svg,dir){
+const gr=svg.querySelector('linearGradient');if(!gr||svg._sw)return;svg._sw=1;
+const W=(svg.viewBox&&svg.viewBox.baseVal&&svg.viewBox.baseVal.width)||300,D=dark?620:760,t0=performance.now(),ease=k=>k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
+svg.querySelectorAll('text.gl').forEach(t=>t.style.opacity=dark?.6:1);
+const step=now=>{const k=Math.min(1,(now-t0)/D),p=ease(k),off=dir>0?-80+p*(W+160):W+80-p*(W+160);
+gr.setAttribute('gradientTransform','translate('+off.toFixed(1)+' 0)');
+if(k<1&&svg.isConnected)requestAnimationFrame(step);else{svg._sw=0;svg.querySelectorAll('text.gl').forEach(t=>t.style.opacity='')}};
+requestAnimationFrame(step)}
 function wave(svg,e){
 if(!svg||svg.dataset.busy||still())return;svg.dataset.busy='1';
-const letters=[...svg.children];
+const letters=[...svg.querySelectorAll('g.lt')];
 let from=0,best=Infinity;
 letters.forEach((s,n)=>{const r=s.getBoundingClientRect(),d=Math.abs(e.clientX-(r.left+r.width/2));if(d<best){best=d;from=n}});
-const runs=letters.map((s,n)=>{const delay=Math.abs(n-from)*35;
-s.lastChild.animate([{opacity:0},{opacity:.9,offset:.45},{opacity:0}],{duration:dark?380:520,delay,easing:'ease-in-out'});
-return s.animate([{transform:'translateY(0)'},{transform:'translateY(-3px)',offset:.45},{transform:'translateY(0)'}],{duration:300,delay,easing:'ease-out'}).finished});
+sweep(svg,from<letters.length/2?1:-1);
+const runs=letters.map((s,n)=>{const dist=Math.abs(n-from),delay=dist*32,amp=Math.max(.45,1-dist*.08),side=n<from?-1:n>from?1:0;
+return s.animate([{transform:'none'},{transform:'translateY('+(-4.5*amp).toFixed(2)+'px) rotate('+(side*2.5*amp).toFixed(2)+'deg) scale('+(1+.03*amp).toFixed(3)+','+(1+.07*amp).toFixed(3)+')',offset:.32},{transform:'translateY('+(.8*amp).toFixed(2)+'px) scale('+(1+.015*amp).toFixed(3)+','+(1-.035*amp).toFixed(3)+')',offset:.66},{transform:'none'}],{duration:640,delay,easing:'cubic-bezier(.35,.9,.4,1)'}).finished});
 Promise.all(runs).finally(()=>delete svg.dataset.busy)
 }
 $('logo').addEventListener('mouseenter',e=>wave($('logo').firstChild,e));
@@ -101,6 +122,7 @@ $('logo').addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'){haptic(
 function gateLogo(){
 const old=document.querySelector('#gate svg');if(!old)return;
 const copy=$('logo').firstChild.cloneNode(true);delete copy.dataset.busy;
+const g2=copy.querySelector('linearGradient');if(g2){g2.id='lgsw2';copy.querySelectorAll('text.gl').forEach(t=>t.style.fill='url(#lgsw2)')}
 copy.addEventListener('mouseenter',e=>wave(copy,e));
 old.replaceWith(copy)
 }
