@@ -441,7 +441,7 @@ card.animate([{transform:'scale(.9) translateY(10px)',opacity:0},{transform:'non
 }
 const small=(label,fn)=>{const b=btn(label,fn,'ghost small');b.type='button';return b};
 const skip=()=>{store.set(SKIP,'1');closeGate()};
-const signInGate=()=>{openGate('Sign in to keep your tasks and notes on every device.',[['Sign in with Google',signIn,'on'],['Use email and password',()=>{say('');emailGate(false)}],['Continue without an account',skip]]);const first=$('gatein').querySelector('button');first.prepend(icon('brand-google'));$('gatein').classList.add('choices')};
+const signInGate=()=>{openGate('Sign in to keep your tasks and notes on every device.',[['Continue with Google',signIn,'on'],['Use email and password',()=>{say('');emailGate(false)}],['Continue without an account',skip]]);const first=$('gatein').querySelector('button');first.prepend(icon('brand-google'));$('gatein').classList.add('choices')};
 
 /* glassnote account: email + password (Firebase stores the password, this page never keeps it) */
 const authText=c=>({
