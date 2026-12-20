@@ -1073,12 +1073,7 @@ selItems.clear();nBarOn=false
 }
 function buildNSel(){
 const w=el('div',null,'nsel','display:none'),bar=el('div',null,'selbar');
-const cnt=el('span',null,'cnt'),sp=el('span',null,'sp'),pick=el('select');pick.setAttribute('aria-label','Move selected to');
-pick.onchange=()=>{
-const v=pick.value;if(v==='')return;
-const id=v==='root'?null:Number(v),its=selData();
-if(canMoveTo(its,id))flip2(()=>{applyMove(its,id);files()});else paintNSel()
-};
+const cnt=el('span',null,'cnt'),sp=el('span',null,'sp'),pick=btn(null,()=>moveMenu(pick),'mvto');pick.type='button';pick.setAttribute('aria-label','Move selected to');pick.setAttribute('aria-haspopup','menu');pick.append(el('span','Move to'),icon('chevron-down'));
 const objs=()=>selData().map(i=>i.t==='f'?folders.find(f=>f.id===i.id):notes.find(n=>n.id===i.id)).filter(Boolean);
 /* same actions, in the same order, as on a single note or folder: color, delete, star */
 const col=ibtn('palette','Icon color',()=>{const os=objs();if(os.length)colorMenu(col,os)},'ghost');
@@ -1099,11 +1094,7 @@ if(!nsb||!nsb.isConnected)return;
 nsb._cnt.textContent=n+' selected';
 if(n&&nsb._st){const os=selData().map(i=>i.t==='f'?folders.find(f=>f.id===i.id):notes.find(x=>x.id===i.id)).filter(Boolean),al=os.length&&os.every(o=>o.s),b=nsb._st;if(b.classList.contains('on')!==!!al){b.classList.toggle('on',!!al);b.firstChild.setAttribute('fill',al?'currentColor':'none')}b.title=al?'Remove star from selected':'Star selected';b.setAttribute('aria-label',b.title)}
 if(n){
-const its=selData(),P=nsb._pick;P.textContent='';
-const o0=el('option','Move to…');o0.value='';P.append(o0);
-if(canMoveTo(its,null)){const o=el('option','All files');o.value='root';P.append(o)}
-folders.filter(f=>canMoveTo(its,f.id)).map(f=>({id:f.id,name:pathOf(f)})).sort((a,b)=>a.name.localeCompare(b.name)).forEach(f=>{const o=el('option',f.name||'Untitled');o.value=f.id;P.append(o)});
-P.value=''
+const its=selData();nsb._pick.disabled=!canMoveTo(its,null)&&!folders.some(f=>canMoveTo(its,f.id))
 }
 $('body').classList.toggle('selmode',n>0);
 const hb=nsb.previousElementSibling;
@@ -1303,6 +1294,22 @@ if(touch)st.wait=true,st.timer=setTimeout(()=>{st.wait=false;begin()},280)
 })
 })();
 
+/* the selection bar's Move to: a glass dropdown of the places the selection can go */
+function moveMenu(a){
+const had=cmenu&&cmenu._a===a;closeMenu();if(had)return;
+const its=selData();if(!its.length)return;
+const m=el0('div','g cmenu rmenu mvmenu');m._a=a;m.setAttribute('role','menu');
+const here=id=>its.every(it=>it.t==='n'?(notes.find(n=>n.id===it.id)||{}).f==id:(folders.find(f=>f.id===it.id)||{}).p==id),ok=id=>canMoveTo(its,id)&&!here(id);
+const go=id=>{closeMenu();if(canMoveTo(selData(),id))flip2(()=>{applyMove(selData(),id);files()})};
+if(ok(null))mOpt(m,'home','All files',false,()=>go(null));
+folders.filter(f=>ok(f.id)).map(f=>({f,name:pathOf(f)||'Untitled'})).sort((x,y)=>x.name.localeCompare(y.name)).forEach(({f,name})=>{const b=mOpt(m,'folder',name,false,()=>go(f.id));if(f.col){const i=b.querySelector('.ti');if(i)i.style.setProperty('color',f.col,'important')}});
+if(!m.children.length)return;
+a.classList.add('open');a.setAttribute('aria-expanded','true');
+menuAt(a,m);m.style.transformOrigin='top center';
+const obs=new MutationObserver(()=>{if(!m.isConnected||cmenu!==m){a.classList.remove('open');a.setAttribute('aria-expanded','false');obs.disconnect()}});obs.observe($('gn'),{childList:true});
+/* it unfolds downward from the button */
+if(!still()){const h=m.offsetHeight;m.style.overflow='hidden';m.animate([{height:'0px',opacity:.4},{height:h+'px',opacity:1}],{duration:260,easing:'cubic-bezier(.25,.8,.35,1)'}).onfinish=()=>{m.style.overflow=''}}
+}
 /* ---------- undo and redo for everything you add, move or delete ---------- */
 function histGo(dir){
 hist.check();
