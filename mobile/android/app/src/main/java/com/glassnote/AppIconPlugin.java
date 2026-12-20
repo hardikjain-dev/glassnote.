@@ -1,4 +1,4 @@
-package com.hardikjain.glassnote;
+package com.glassnote;
 
 import android.content.ComponentName;
 import android.content.pm.PackageManager;

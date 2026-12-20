@@ -1,4 +1,4 @@
-package com.hardikjain.glassnote;
+package com.glassnote;
 
 import android.graphics.Color;
 import android.os.Bundle;

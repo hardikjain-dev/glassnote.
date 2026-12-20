@@ -8,10 +8,10 @@ def androidxJunitVersion = rootProject.ext.androidxJunitVersion
 def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
 
 android {
-    namespace = "com.hardikjain.glassnote"
+    namespace = "com.glassnote"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.hardikjain.glassnote"
+        applicationId "com.glassnote"
         minSdkVersion rootProject.ext.minSdkVersion
         // CI sets these for store builds; local builds use 1 / 1.0.0
         versionCode((System.getenv("VERSION_CODE") ?: "1").toInteger())
