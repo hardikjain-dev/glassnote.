@@ -1,16 +1,18 @@
 const PAL=['#e5534b','#f08c35','#e6b422','#4caf7a','#2bb3a3','#4a8df0','#6b6ee0','#a55eea','#e86aa8','#a0785a','#7b8794','#2f3a4a'];
 let cmenu=null,cfmClose=null;
 function closeMenu(){const m=cmenu;if(!m)return;cmenu=null;document.removeEventListener('pointerdown',m._o,true);document.removeEventListener('keydown',m._k,true);if(still()){m.remove();return}m.animate([{opacity:1,transform:'none'},{opacity:0,transform:'scale(.92) translateY(-4px)'}],{duration:140,easing:'ease-in',fill:'forwards'}).onfinish=()=>m.remove()}
-function colorMenu(a,f,after){
+/* f can be one note/folder or a list of them (the selection bar) */
+function colorMenu(a,f0,after){
 const had=cmenu&&cmenu._a===a;closeMenu();if(had)return;
+const fs=Array.isArray(f0)?f0:[f0],f={col:fs.every(x=>x.col===fs[0].col)?fs[0].col:undefined},set=c=>{f.col=c;fs.forEach(x=>{if(c)x.col=c;else delete x.col})};
 const m=el0('div','cmenu');m._a=a;
 const done=()=>{if(after)after();else flip2(files)};
-const pickC=c=>{if(c)f.col=c;else delete f.col;save();closeMenu();done()};
+const pickC=c=>{set(c);save();closeMenu();done()};
 swatches.forEach(c=>{const b=btn(null,()=>pickC(c),'dot'+(f.col===c?' on':''));b.style.setProperty('background',c,'important');b.setAttribute('aria-label','Icon color '+c);m.append(b)});
 const spec=el('label',null,'spec'+(f.col&&!swatches.includes(f.col)?' on':'')),inp=el('input');inp.type='color';inp.value=/^#[0-9a-f]{6}$/i.test(f.col||'')?f.col:'#4f7cac';inp.setAttribute('aria-label','Custom color from spectrum');spec.title='Spectrum';
-inp.oninput=()=>{f.col=inp.value;save();spec.classList.add('on');m.querySelectorAll('.dot.on').forEach(d=>d.classList.remove('on'));done()};
+inp.oninput=()=>{set(inp.value);save();spec.classList.add('on');m.querySelectorAll('.dot.on').forEach(d=>d.classList.remove('on'));done()};
 spec.append(inp);m.append(spec);
-const no=btn(null,()=>pickC(null),'dot none'+(f.col?'':' on'));no.title='No color';no.setAttribute('aria-label','No color');m.append(no);
+const no=btn(null,()=>pickC(null),'dot none'+(fs.every(x=>!x.col)?' on':''));no.title='No color';no.setAttribute('aria-label','No color');m.append(no);
 $('gn').append(m);
 const r=a.getBoundingClientRect(),w=m.offsetWidth;
 m.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+'px';m.style.top=(r.bottom+8)+'px';
@@ -21,18 +23,23 @@ m._k=e=>{if(e.key==='Escape'){e.stopPropagation();closeMenu()}};
 document.addEventListener('pointerdown',m._o,true);document.addEventListener('keydown',m._k,true)
 }
 /* the repeat menu: quick choices for the task's day, plus a custom rule */
-function repeatMenu(a,k){
+/* k can be one task or a list of them; with several, "every week/month/year" keeps each task's own day */
+function repeatMenu(a,k0){
 const had=cmenu&&cmenu._a===a;closeMenu();if(had)return;
-const rp=repOf(k),day=rp?k.rd:k.d,[y,mo,d]=day.split('-').map(Number),dt=new Date(y,mo-1,d),dow=dt.getDay();
+const ks=Array.isArray(k0)?k0:[k0],k=ks[0],many=ks.length>1;
+const rp0=repOf(k),sameRp=ks.every(x=>{const r=repOf(x);return !r===!rp0&&(!r||JSON.stringify(r.r)===JSON.stringify(rp0.r))}),rp=sameRp?rp0:null;
+const day=rp0?k.rd:k.d,[y,mo,d]=day.split('-').map(Number),dt=new Date(y,mo-1,d),dow=dt.getDay();
 const m=el0('div','cmenu rmenu');m._a=a;m.setAttribute('role','menu');
 const same=R=>rp&&JSON.stringify({u:rp.r.u,n:rp.r.n||1,w:(rp.r.w||[]).slice().sort()})===JSON.stringify({u:R.u,n:R.n||1,w:(R.w||[]).slice().sort()});
-const pick=(R,until)=>{closeMenu();setRepeat(k,R,until);if(R)k._pop=true;haptic('select');flipped($('list'),KEYL,draw);save()};
+const dowOf=t=>{const[y2,m2,d2]=(repOf(t)?t.rd:t.d).split('-').map(Number);return new Date(y2,m2-1,d2).getDay()};
+const pick=(R,until)=>{closeMenu();ks.forEach(t=>{let R2=R;if(R&&R._own)R2={u:'w',n:1,w:[dowOf(t)]};setRepeat(t,R2,until);if(R2)t._pop=true});haptic('select');flipped($('list'),KEYL,draw);save()};
 const opts=[['repeat-off',"Doesn't repeat",null],['calendar-repeat','Every day',{u:'d',n:1}],['briefcase','Every weekday',{u:'w',n:1,w:[1,2,3,4,5]}],
-['calendar-week','Every week on '+dt.toLocaleDateString('en-US',{weekday:'long'}),{u:'w',n:1,w:[dow]}],
-['calendar-month','Every month on the '+ordn(d),{u:'m',n:1}],['calendar-event','Every year on '+dt.toLocaleDateString('en-US',{month:'short',day:'numeric'}),{u:'y',n:1}]];
+many?['calendar-week','Every week',{u:'w',n:1,_own:1}]:['calendar-week','Every week on '+dt.toLocaleDateString('en-US',{weekday:'long'}),{u:'w',n:1,w:[dow]}],
+['calendar-month',many?'Every month':'Every month on the '+ordn(d),{u:'m',n:1}],['calendar-event',many?'Every year':'Every year on '+dt.toLocaleDateString('en-US',{month:'short',day:'numeric'}),{u:'y',n:1}]];
 let marked=false;
 m.append(el0('div','rhead','Repeat'));
-opts.forEach(([ic,label,R])=>{const on=R?same(R):!rp;if(on)marked=true;const b=btn(null,()=>pick(R),'ghost ropt'+(on?' on':''));b.setAttribute('role','menuitemradio');b.setAttribute('aria-checked',on);b.append(icon(ic),el('span',label));if(on)b.append(icon('check'));m.append(b)});
+opts.forEach(([ic,label,R])=>{const on=R?!R._own&&same(R):!rp0&&sameRp;if(on)marked=true;const b=btn(null,()=>pick(R),'ghost ropt'+(on?' on':''));b.setAttribute('role','menuitemradio');b.setAttribute('aria-checked',on);b.append(icon(ic),el('span',label));if(on)b.append(icon('check'));m.append(b)});
+if(!sameRp)marked=true;
 const cb=btn(null,()=>openCustom(),'ghost ropt'+(rp&&!marked?' on':''));cb.append(icon('adjustments-horizontal'),el('span',rp&&!marked?repLabel(rp):'Custom\u2026'));m.append(cb);
 const cu=el0('div','rcus');
 const openCustom=()=>{

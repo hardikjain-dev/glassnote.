@@ -15,7 +15,7 @@ obj.s=!obj.s;sb.classList.toggle('on',obj.s);w.classList.toggle('st',obj.s);cons
 if(!still())ic.animate([{transform:'scale(.55) rotate(-30deg)'},{transform:'scale(1.3) rotate(10deg)',offset:.55},{transform:'none'}],{duration:360,easing:'ease-out'});
 save();if(starView&&!obj.s)setTimeout(()=>flip2(files),300)},'ghost act star nstar'+(obj.s?' on':''));
 sb.firstChild.replaceWith(starSvg(!!obj.s));
-ac.append(sb,pb);
+ac.append(pb,sb);
 if(note)ac.append(ibtn('trash','Delete note',()=>ask('Delete "'+(note.title||'Untitled')+'"?','This note will be deleted. You can still undo it right afterwards.','Delete',()=>fadeOut(w,()=>remove(note))),'act'));
 else ac.append(ibtn('trash','Delete folder (its notes and folders move up one level)',()=>ask('Delete "'+(obj.name||'Untitled')+'"?','The notes and folders inside it move up one level.','Delete',()=>fadeOut(w,()=>{deleteFolder(obj);flip2(files)})),'act'));
 w.append(ac)}
@@ -44,7 +44,7 @@ const pb=ibtn('plus','New note',newNote,'ghost');pb.dataset.k='plus';T.append(pb
 pill();requestAnimationFrame(()=>ensureTab(true));
 if(!still())[...T.children].forEach(x=>{const f=firstT.get(x.dataset.k);if(f===undefined)return;const d=f-x.getBoundingClientRect().left;if(Math.abs(d)>1)x.animate([{transform:'translateX('+d+'px)'},{transform:'none'}],{duration:320,easing:spring})});
 if(active===null){
-const bar=el('div',null,null,'display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:12px');
+const bar=el('div',null,'nbar','display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:12px');
 const folder=starView?null:folders.find(f=>f.id===cur);
 if(folder){
 const name=el('input',null,null,'height:30px;padding:0 12px;width:140px');name.type='text';name.value=folder.name;name.setAttribute('aria-label','Folder name');name.oninput=()=>folder.name=name.value;

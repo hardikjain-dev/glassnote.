@@ -174,19 +174,8 @@ document.addEventListener('touchend',finish);document.addEventListener('touchcan
 /* a swipe that turned sideways should never also count as a tap */
 L.addEventListener('click',e=>{const r=e.target.closest&&e.target.closest('.task');if(r&&e.isTrusted&&r.classList.contains('swiping')){e.stopPropagation();e.preventDefault()}},true);
 
-/* ---- phones: rows keep only the checkbox (or event time), the name and its badges; a task's
-        reminder and repeat buttons live in the selection bar when it is the only one selected ---- */
-{const bar=$('sbar').firstChild,del=$('sdel');
-const one=()=>selTasks.size===1?[...selTasks][0]:null;
-const mk=(id,ic,label,fn)=>{const b=ibtn(ic,label,()=>{const k=one();if(k)fn(b,k)},'ghost one');b.id=id;bar.insertBefore(b,del);return b};
-mk('srmd','bell','Remind me',(b,k)=>remindMenu(b,k));
-mk('srpt','repeat','Repeat',(b,k)=>repeatMenu(b,k));
-const upd=()=>{const k=one();bar.classList.toggle('single',!!k);if(!k)return;
-const rb=$('srmd'),pb=$('srpt'),rp=repOf(k);
-rb.classList.toggle('on',k.rm!=null);rb.title=k.rm!=null?'Reminder: '+rmLabel(k):'Remind me';rb.setAttribute('aria-label',rb.title);
-setIcon(rb.firstChild,k.rm!=null?'bell-ringing':'bell');
-pb.classList.toggle('on',!!rp);pb.title=rp?'Repeats: '+repLabel(rp):'Repeat';pb.setAttribute('aria-label',pb.title)};
-const ps=paintSel;paintSel=function(){ps.apply(this,arguments);upd()};upd()}
+/* ---- phones: rows keep only the checkbox (or event time), the name and its badges; reminder and
+        repeat live in the selection bar (main.js), for one task or many ---- */
 
 /* ---- undo toast after deleting tasks by touch ---- */
 let tEl=null,tT=0;
