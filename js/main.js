@@ -386,7 +386,7 @@ showTheme();paint();paintBg();logo();
 requestAnimationFrame(()=>requestAnimationFrame(()=>$('gn').classList.remove('still')))
 }
 try{localStorage.setItem('glassnote-theme-v2','1')}catch(e){}
-draw();files();bgPicker();
+draw();files();bgPicker();$('gn').classList.remove('boot');
 if(!still())[...$('vT').children].forEach((pane,i)=>pane.animate(
 [{opacity:0,transform:'translateY(26px) scale(.97)',clipPath:'inset(0 0 100% 0 round 20px)'},{opacity:1,transform:'none',clipPath:'inset(0 0 0 0 round 20px)'}],
 {duration:600,delay:i*90,easing:'cubic-bezier(.2,.9,.25,1)',fill:'backwards'}));
