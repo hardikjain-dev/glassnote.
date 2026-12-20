@@ -114,8 +114,6 @@ G.setProperty('--lfi','rgba(255,255,255,'+Math.max(dark?.03:.06,mix(...v.lf)-mix
 const blur=lerp(BL).toFixed(1)+'px',ref=mix(.2,.3,1);
 G.setProperty('--blur',blur);
 G.setProperty('--fblur',Math.max(parseFloat(blur),18)+'px');
-G.setProperty('--fp1','rgba(255,255,255,'+Math.max(mix(...v.p1),dark?.16:.6).toFixed(3)+')');
-G.setProperty('--fp2','rgba(255,255,255,'+Math.max(mix(...v.p2),dark?.09:.34).toFixed(3)+')');
 G.setProperty('--sat',mix(180,180,100).toFixed(0)+'%');
 G.setProperty('--bw',mix(1.275,1.275,2.04).toFixed(2)+'px');
 G.setProperty('--ref',ref.toFixed(2));

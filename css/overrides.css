@@ -565,8 +565,8 @@ html.nosb #gn #setin{padding-right:var(--sp,16px)}
 #gn .task>.tacts{cursor:default}
 #gn .gate.leaving{pointer-events:none}
 
-/* floating surfaces keep a minimum tint/blur so clear glass never lets page text compete with them */
-#gn #set,#gn #mv,#gn .cmenu,#gn .gate .g{--blur:var(--fblur,18px);--p1:var(--fp1,rgba(255,255,255,.55));--p2:var(--fp2,rgba(255,255,255,.3))}
+/* popups keep at least 18px of blur; tint, color and refraction stay as the theme sets them */
+#gn #set,#gn #mv,#gn .cmenu,#gn .gate .g{--blur:var(--fblur,18px)}
 /* notes top bar: circular buttons inside the group pills so hover bubbles are concentric with the pill */
 #gn .bgrp button.ghost{width:28px;height:28px;border-radius:50%}
 #gn .bgrp button.ghost.lbl{border-radius:999px}
