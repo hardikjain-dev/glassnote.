@@ -45,9 +45,9 @@ const day=iso(new Date()),c=(cats.find(k=>!k.h)||cats[0]).id;
 x.ls.forEach(t=>tasks.push({t,c,d:day,done:false}));
 save();draw();selDoneKey=x.ls.join('\n');
 selBusy=true;selLabel.textContent=x.ls.length>1?'Added '+x.ls.length+' tasks to Today':'Added to Today';
-const ic=SEL.firstChild;ic.className='ti ti-check';
+const ic=SEL.firstChild;setIcon(ic,'check');
 if(!still())SEL.animate([{transform:'scale(1)'},{transform:'scale(1.12)',offset:.4},{transform:'scale(1)'}],{duration:320,easing:'ease-out'});
-setTimeout(()=>{selBusy=false;ic.className='ti ti-calendar-plus';selHide()},2200)
+setTimeout(()=>{selBusy=false;setIcon(ic,'calendar-plus');selHide()},2200)
 };
 /* clicking anywhere outside the note's panel lets go of highlighted note text */
 document.addEventListener('pointerdown',e=>{

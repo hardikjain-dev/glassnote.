@@ -10,7 +10,7 @@
 #gn#gn input,#gn#gn textarea,#gn#gn select,#gn#gn .rich{font-size:16px}
 #gn button.ib{width:40px;height:40px;font-size:20px}
 #gn button.trash{width:34px;height:34px}
-#gn .task button.ib{width:32px;height:32px;font-size:17px}
+#gn .task button.ib{width:32px;height:32px;font-size:16px}
 #gn .tools button.ib{width:38px;height:38px}
 #gn button.grip{width:32px;height:32px;font-size:18px}
 #gn button.dot{width:24px;height:24px}
@@ -198,7 +198,8 @@
 #gn .gate.pal .hint{justify-content:flex-start;align-items:center;gap:18px;padding:10px 12px 4px;margin-top:4px;border-top:.85px solid var(--line);font-size:12px}
 #gn .gate.pal .hint .hk{display:inline-flex;align-items:center;gap:7px}
 #gn #acct .danger>button:only-child{grid-column:1/-1}
-#gn #acct button.ghost{background:var(--btn)!important;border:.85px solid var(--edge)!important;box-shadow:0 1px 4px rgba(15,23,42,.08)!important;transition:transform .15s,background .15s,opacity .15s}
+#gn #acct button.ghost{background:var(--btn)!important;border:.85px solid var(--edge)!important;box-shadow:0 1px 4px rgba(15,23,42,.08)!important;transition:transform .15s,background .15s,opacity .15s,scale .32s cubic-bezier(.3,1.5,.5,1)}
+#gn #acct button.ghost:active{transition-duration:.15s,.15s,.15s,.07s}
 #gn #acct button.ghost:hover,#gn #acct button.ghost:focus-visible{background:var(--hi)!important;transform:translateY(-2px)}
 #gn .gate form>button{display:flex;align-items:center;justify-content:center;width:240px;max-width:100%;height:38px;min-height:38px;padding:0 18px;box-sizing:border-box}
 #gn .row .acts2,#gn .card .acts2{align-items:center}
@@ -307,7 +308,8 @@ html.zm #gn #setin{max-height:calc((100vh/var(--z) - 90px)*.86 - 2*var(--sp,16px
 @keyframes mktick{0%{transform:translate(-50%,-50%) scale(0) rotate(-40deg);opacity:0}100%{transform:translate(-50%,-50%) scale(1) rotate(0);opacity:1}}
 @keyframes mkring{0%{box-shadow:0 0 0 0 var(--c);opacity:.85}100%{box-shadow:0 0 0 10px var(--c);opacity:0}}
 /* ---------- events and reminders ---------- */
-#gn .chead button.kind{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 9px;border-radius:11px;font-size:12px;font-weight:500;opacity:0;pointer-events:none;transform:translateX(-6px);transition:opacity .2s,transform .25s cubic-bezier(.3,1.4,.5,1),background .2s,color .2s}
+#gn .chead button.kind{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 9px;border-radius:11px;font-size:12px;font-weight:500;opacity:0;pointer-events:none;transform:translateX(-6px);transition:opacity .2s,transform .25s cubic-bezier(.3,1.4,.5,1),background .2s,color .2s,scale .32s cubic-bezier(.3,1.5,.5,1)}
+#gn .chead button.kind:active{transition-duration:.2s,.25s,.2s,.2s,.07s}
 #gn .chead button.kind .ti{font-size:14px}
 #gn .chead:focus-within button.kind{opacity:.85;pointer-events:auto;transform:none}
 #gn .chead button.kind.on{background:rgba(125,159,224,.22)!important;color:var(--ink)}
@@ -334,3 +336,9 @@ html.zm #gn #setin{max-height:calc((100vh/var(--z) - 90px)*.86 - 2*var(--sp,16px
 #gn .task button.trash:hover,#gn .task button.trash:focus-visible{transform:translateY(-1px)}
 /* in dark mode category names are drawn brighter; the color dots match them */
 #gn.dark #ed button.dot:not(.none){filter:brightness(1.55)}
+/* SVG icons (js/icons.js): a 1em box with the drawing filling it, so the icon is centered by geometry, not by a font baseline */
+.ti.tsv::before{content:none!important}
+.ti.tsv{display:inline-block;width:1em;height:1em;line-height:1;vertical-align:-.14em;flex:none}
+.ti.tsv>svg{display:block;width:100%;height:100%;overflow:visible}
+/* a hovered task is outlined like the calendar's Today button (a ring, so the row doesn't change size) */
+@media (hover:hover){#gn .task:hover{box-shadow:inset 0 0 0 1px var(--edge),0 3px 10px rgba(15,23,42,.1)}}

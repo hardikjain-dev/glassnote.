@@ -184,7 +184,7 @@ mk('srpt','repeat','Repeat',(b,k)=>repeatMenu(b,k));
 const upd=()=>{const k=one();bar.classList.toggle('single',!!k);if(!k)return;
 const rb=$('srmd'),pb=$('srpt'),rp=repOf(k);
 rb.classList.toggle('on',k.rm!=null);rb.title=k.rm!=null?'Reminder: '+rmLabel(k):'Remind me';rb.setAttribute('aria-label',rb.title);
-const want=k.rm!=null?'ti-bell-ringing':'ti-bell';if(!rb.firstChild.classList.contains(want))rb.firstChild.className='ti '+want;
+setIcon(rb.firstChild,k.rm!=null?'bell-ringing':'bell');
 pb.classList.toggle('on',!!rp);pb.title=rp?'Repeats: '+repLabel(rp):'Repeat';pb.setAttribute('aria-label',pb.title)};
 const ps=paintSel;paintSel=function(){ps.apply(this,arguments);upd()};upd()}
 
