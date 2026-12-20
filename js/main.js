@@ -59,10 +59,7 @@ e.style.backdropFilter='url(#'+L.id+') blur(var(--bl,var(--blur))) saturate(var(
 /* the filter region reaches past the panel by the blur's reach, so the blur never runs into an empty edge */
 function lensRegion(L,w,h){const b=(parseFloat($('gn').style.getPropertyValue('--blur'))||14)*1.15,M=Math.ceil(b*2.6)+10,f=L.f;f.setAttribute('x',-M);f.setAttribute('y',-M);f.setAttribute('width',w+2*M);f.setAttribute('height',h+2*M)}
 function lensOn(e){if(!canWarp||!lensRef||!lensSvg||lenses.has(e))return;lenses.set(e,{id:'lens'+(++lensId)});lensWatch.observe(e);buildLens(e)}
-/* the refraction is the costliest part of the glass, and the browser redraws it on every frame while something inside a panel scrolls,
-   so it pauses during a panel's scroll (not the page's own, which moves the panels anyway) */
-{let t=0;addEventListener('scroll',e=>{const x=e.target;if(x===document||x===document.documentElement||x===document.body||!lenses.size)return;
-$('gn').classList.add('lensoff');clearTimeout(t);t=setTimeout(()=>$('gn').classList.remove('lensoff'),180)},{capture:true,passive:true})}
+/* (no pause on scroll: switching the refraction off and on was the flicker) */
 function lensOff(e){const L=lenses.get(e);if(!L)return;lensWatch.unobserve(e);clearTimeout(L.t);if(L.f)L.f.remove();lenses.delete(e);e.style.backdropFilter=''}
 let zAnim=false;
 (()=>{try{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),im=x.createImageData(128,128),d=im.data;for(let i=0;i<d.length;i+=4){const v=Math.random()*255|0;d[i]=d[i+1]=d[i+2]=v;d[i+3]=3}x.putImageData(im,0,0);document.getElementById('gn').style.setProperty('--grain','url('+c.toDataURL()+')')}catch(e){}})();
@@ -156,8 +153,8 @@ let bg={type:'default'},wall='';
 try{wall=localStorage.getItem(WALL)||''}catch(e){}
 const mixHex=(a,b,k)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.substr(i,2),16)*k+parseInt(b.substr(i,2),16)*(1-k)).toString(16).padStart(2,'0')).join('');
 const softStop=c=>dark?mixHex(c,'#1a1c22',.5):mixHex(c,'#ffffff',.8),gPrev=a=>a.map(softStop);
-const presetDot=p=>{const c=dark?p.dark:p.light;if(!c)return dark?'linear-gradient(135deg,#5a6e92,#33415c)':'linear-gradient(135deg,#eef4fc,#bcd2ee)';if(c.length<2)return dark?'linear-gradient(135deg,#59606c,#363a44)':'linear-gradient(135deg,#f6f7f9,#d3d7dd)';
-const L=x=>mixHex('#ffffff',x,dark?.42:.38),k=c.map(L);return 'radial-gradient(circle at 20% 22%,'+k[1]+' 0,transparent 62%),radial-gradient(circle at 84% 80%,'+k[3]+' 0,transparent 62%),radial-gradient(circle at 70% 12%,'+k[2]+' 0,transparent 55%),'+L(c[0])};
+const presetDot=p=>{const c=dark?p.dark:p.light;if(!c)return dark?'linear-gradient(135deg,#5a6e92,#33415c)':'linear-gradient(135deg,#dbe8fb,#9fbfe8)';if(c.length<2)return dark?'linear-gradient(135deg,#59606c,#363a44)':'linear-gradient(135deg,#f6f7f9,#d3d7dd)';
+const L=x=>mixHex('#ffffff',x,dark?.15:.1),k=c.map(L);return 'radial-gradient(circle at 20% 22%,'+k[1]+' 0,transparent 62%),radial-gradient(circle at 84% 80%,'+k[3]+' 0,transparent 62%),radial-gradient(circle at 70% 12%,'+k[2]+' 0,transparent 55%),'+L(c[0])};
 let lastBgType='';
 function paintBg(){
 const G=$('gn').style;
@@ -283,8 +280,8 @@ const P=$('set'),B=$('sb');if(o)$('setin').scrollTop=0;B.classList.toggle('on',o
 const from=setAnim?getComputedStyle(P).clipPath:null,fromS=setAnim?getComputedStyle(P).scale:null,fromT=setAnim?getComputedStyle(P).transform:null;
 if(setAnim){setAnim.onfinish=null;setAnim.cancel();setAnim=null}
 const IN=$('setin');IN.getAnimations().forEach(a=>a.cancel());
-P.style.display='block';P.style.pointerEvents=o?'':'none';P.classList.add('lenshold');
-const done=()=>{setAnim=null;P.style.clipPath='';P.classList.remove('lenshold');if(!setOpen){P.style.display='none';document.documentElement.classList.remove('setpage')}};
+P.style.display='block';P.style.pointerEvents=o?'':'none';
+const done=()=>{setAnim=null;P.style.clipPath='';if(!setOpen){P.style.display='none';document.documentElement.classList.remove('setpage')}};
 /* phones: settings is its own page that slides in from the right (transform only, so nothing behind it repaints) */
 if(PAGE.matches){
 if(o)document.documentElement.classList.add('setpage');
@@ -1324,10 +1321,8 @@ if(ok(null))mOpt(m,'home','All files',false,()=>go(null));
 folders.filter(f=>ok(f.id)).map(f=>({f,name:pathOf(f)||'Untitled'})).sort((x,y)=>x.name.localeCompare(y.name)).forEach(({f,name})=>{const b=mOpt(m,'folder',name,false,()=>go(f.id));if(f.col){const i=b.querySelector('.ti');if(i)i.style.setProperty('color',f.col,'important')}});
 if(!m.children.length)return;
 a.classList.add('open');a.setAttribute('aria-expanded','true');
-menuAt(a,m);m.style.transformOrigin='top center';
+menuAt(a,m);
 const obs=new MutationObserver(()=>{if(!m.isConnected||cmenu!==m){a.classList.remove('open');a.setAttribute('aria-expanded','false');obs.disconnect()}});obs.observe($('gn'),{childList:true});
-/* it unfolds downward from the button */
-if(!still()){const h=m.offsetHeight;m.style.overflow='hidden';m.animate([{height:'0px',opacity:.4},{height:h+'px',opacity:1}],{duration:260,easing:'cubic-bezier(.25,.8,.35,1)'}).onfinish=()=>{m.style.overflow=''}}
 }
 /* ---------- undo and redo for everything you add, move or delete ---------- */
 function histGo(dir){
