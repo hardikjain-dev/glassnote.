@@ -573,8 +573,8 @@ html.nosb #gn #setin{padding-right:var(--sp,16px)}
 #gn .nside{display:flex;align-items:center;gap:6px;flex:1 1 0;min-width:0}
 #gn .nside.nr{justify-content:flex-end}
 /* expanding + (same spring as the add-a-task bubble) */
-#gn .cplus{overflow:hidden;gap:0}
-#gn .cplus .cx{display:flex;align-items:center;gap:2px;width:0;overflow:hidden;opacity:0;transition:width .45s cubic-bezier(.3,1.15,.5,1),opacity .2s}
+#gn .cplus{gap:0}
+#gn .cplus .cx{display:flex;align-items:center;gap:2px;width:0;overflow:hidden;padding:6px 0;margin:-6px 0;box-sizing:content-box;opacity:0;transition:width .45s cubic-bezier(.3,1.15,.5,1),opacity .2s}
 #gn .cplus.open .cx{opacity:1}
 #gn .cplus .cpb .ti{transition:transform .45s cubic-bezier(.3,1.15,.5,1)}
 #gn .cplus.open .cpb .ti{transform:rotate(90deg)}
@@ -582,3 +582,9 @@ html.nosb #gn #setin{padding-right:var(--sp,16px)}
 #gn button.vbtn{position:relative}
 #gn button.vbtn .vi{position:absolute;left:50%;top:50%;margin:-9px 0 0 -9px;display:flex;align-items:center;justify-content:center;width:18px;height:18px}
 @media (pointer:coarse){#gn .bgrp button.ghost{width:34px;height:34px}}
+/* the + itself is not the thing being pressed: no lift or highlight */
+#gn#gn .cplus button.cpb,#gn#gn .cplus button.cpb:hover{transform:none;background:transparent!important;border-color:transparent!important;box-shadow:none!important}
+#gn#gn .cplus button.cpb:focus-visible{background:var(--hov)!important;border-color:var(--edge)!important}
+/* hover lift moves a button up 2px: a bridge keeps the pointer on it so presses near the lower edge still land */
+#gn .nbar button.ib{position:relative}
+#gn .nbar button.ib::before{content:"";position:absolute;left:-2px;right:-2px;top:-3px;bottom:-5px;border-radius:inherit}

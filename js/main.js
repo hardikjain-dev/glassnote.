@@ -1061,7 +1061,7 @@ old.slice(0,14).forEach((x,i)=>x.animate([{opacity:1,transform:'none'},{opacity:
 const ob=B.firstElementChild,oc=ob&&ob.querySelector('[aria-label=Create]'),ocx=oc?oc.getBoundingClientRect().left:0;
 if(ob)[...ob.children].forEach(c=>{if(c===oc||c.style.flex||c.matches('.star,.ib'))return;c.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateX(-8px) scale(.96)'}],{duration:150,easing:'ease-in',fill:'forwards'})});
 setTimeout(()=>{
-starView=!starView;files();
+try{starView=!starView;files();
 const h1=B.offsetHeight;
 if(h0&&h1&&Math.abs(h0-h1)>1){const a=slide(B,h0,h1,300);if(a)a.onfinish=()=>B.style.overflow=''}
 const nb=B.firstElementChild,nc=nb&&nb.querySelector('[aria-label=Create]');
@@ -1069,7 +1069,7 @@ if(nb){[...nb.children].forEach(c=>{if(c===nc||c.style.flex||c.matches('.star,.i
 if(nc&&ocx){const d=ocx-nc.getBoundingClientRect().left;if(Math.abs(d)>1)nc.animate([{transform:'translateX('+d+'px)'},{transform:'none'}],{duration:340,easing:spring})}}
 const nw=[...B.querySelectorAll('.card,.row')];
 nw.slice(0,14).forEach((x,i)=>x.animate([{opacity:0,transform:'translateY(14px) scale(.96)'},{opacity:1,transform:'none'}],{duration:380,delay:i*38,easing:spring,fill:'backwards'}));
-swapBusy=false
+}finally{swapBusy=false}
 },150+Math.min(old.length,14)*14)
 }
 function flip2(fn){
