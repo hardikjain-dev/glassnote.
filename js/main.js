@@ -89,6 +89,17 @@ v.style.display='none';v.style.visibility=''
 }
 const T=[0,.25,.4,.55,.7,.85,1],BL=[36,22,13,7,4,2.4,1.5];
 let pos=1,level=1,raf=0;
+/* the logo's shimmer is a specular highlight, and its shape follows the glass like real light does:
+   smooth, clear glass gives a thin, hard, bright streak (with faint warm and cool dispersion fringes and a weaker second streak);
+   frosted glass scatters the same light into a broad, soft, dimmer lobe. t: 0 frosted ... 1 clear */
+function glintFor(t){
+const G=document.getElementById('glint');if(!G)return;
+const r=Math.max(0,Math.min(1,1-(t-.25)/.75)),L=(a,b)=>a+(b-a)*r,pk=dark?L(.95,.4):L(1,.5);
+const w=L(.05,.22),f=w*L(.9,.4),fo=L(.5,0),c=.5,s=c+w+f+.05,sw=L(.012,.05),sp=pk*L(.45,0);
+const st=[[c-w-f,'#fff',0],[c-w,'#ffe2b8',Math.max(fo,pk*r*.5)],[c-w*.35,'#fff',pk*L(.92,.8)],[c,'#fff',pk],[c+w*.35,'#fff',pk*L(.92,.8)],[c+w,'#bfe0ff',Math.max(fo,pk*r*.5)],[c+w+f,'#fff',0],[s-sw,'#fff',0],[s,'#fff',sp],[s+sw,'#fff',0]];
+if(G.children.length!==st.length){G.textContent='';st.forEach(()=>G.append(document.createElementNS(NS,'stop')))}
+st.forEach(([o,col,op],i)=>{const e=G.children[i];e.removeAttribute('class');e.setAttribute('offset',Math.max(0,Math.min(1,o)).toFixed(3));e.style.stopColor=col;e.style.stopOpacity=Math.max(0,Math.min(1,op)).toFixed(3)})
+}
 function paint(){
 const i=Math.min(5,Math.floor(pos)),f=pos-i,lerp=a=>a[i]+(a[i+1]-a[i])*f,t=lerp(T),G=$('gn').style;
 const mix=(a,b,c)=>t<=.25?a+(b-a)*(t/.25):b+(c-b)*((t-.25)/.75);
@@ -105,11 +116,7 @@ G.setProperty('--s1',(ref*(dark?.06:.34)).toFixed(3));
 G.setProperty('--s2',(ref*(dark?.035:.22)).toFixed(3));
 G.setProperty('--ol',(ref*(dark?0:.24)).toFixed(3));
 G.setProperty('--halo',(dark?'rgba(20,22,28,':'rgba(255,255,255,')+ref.toFixed(2)+')');
-/* the logo's shimmer follows the glass: clear glass gives a sharp, bright glint with a cool prismatic edge, frosted glass a broad, soft, milky sheen */
-{const st=document.querySelectorAll('#glint stop');if(st.length===5){const sp=mix(.34,.16,.12);st[0].setAttribute('offset',(.42-sp).toFixed(3));st[4].setAttribute('offset',(.56+sp).toFixed(3));st[1].setAttribute('offset',(.47-sp*.3).toFixed(3));st[3].setAttribute('offset',(.56+sp*.4).toFixed(3));
-st[1].style.stopOpacity=(dark?mix(.35,.7,.85):mix(.4,.65,.9)).toFixed(2);
-const cl=Math.max(0,(t-.6)/.4),c=[Math.round(255-(255-185)*cl),Math.round(255-(255-222)*cl),255];st[3].style.stopColor='rgb('+c.join(',')+')';st[3].style.stopOpacity=(dark?mix(.1,.15,.45):mix(.25,.5,.7)).toFixed(2)}
-window.glintPk=dark?mix(.38,.6,.8):mix(.55,.95,1)}
+glintFor(t);
 $('lgt').style.floodOpacity=(dark?mix(.35,.07,0):mix(.8,.28,0)).toFixed(3);
 warp(ref);
 $('thumb').style.left='calc((100% - 18px) * '+(pos/6)+')';
@@ -445,7 +452,7 @@ lock(true);gateLogo();sizer.observe(inner);
 if(!inner.contains(document.activeElement)){card.tabIndex=-1;card.style.outline='none';card.focus({preventScroll:true})}
 if(old){
 /* the old screen is pinned exactly where it stood, so nothing in it shifts while it fades */
-{const [ol,ot,ow]=old._at;old.classList.add('ghosted');old.style.cssText+=';left:'+ol+'px;top:'+ot+'px;width:'+ow+'px;right:auto'}old.inert=true;card.append(old);
+{const [ol,ot,ow]=old._at;old.classList.add('ghosted');{const lg=old.querySelector('svg');if(lg)lg.style.visibility='hidden'}/* the new logo already stands in the same spot: two at once would glow brighter */old.style.cssText+=';left:'+ol+'px;top:'+ot+'px;width:'+ow+'px;right:auto'}old.inert=true;card.append(old);
 if(still())old.remove();else{
 /* like switching starred files: the old buttons and fields lift away one after another,
    then the new ones drop into place in a quick cascade */

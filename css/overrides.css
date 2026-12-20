@@ -116,7 +116,7 @@
 #gn .card .acts2 .act{position:static}
 #gn .row .acts2{display:flex;gap:2px;flex:none}
 #gn button.nstar.on:not(:hover):not(:focus-visible){background:transparent!important;border-color:transparent!important;box-shadow:none!important}
-#gn .card small{padding-right:26px}
+#gn .card.st small{padding-left:22px}
 #gn .row .act.star.on{opacity:1}
 #gn#gn .fc>button.main .ti{color:var(--fc)!important}
 /* menus (color, reminder, repeat, filter, time) are glass panels like Move unfinished tasks: they follow the glass setting */
@@ -484,8 +484,8 @@ html.nosb #gn #setin{padding-right:var(--sp,16px)}
 #gn .ngh{contain:layout style}
 /* task rows: the text uses the whole row; the buttons float over its end and the text fades out under them while they show (like tiled notes) */
 #gn .task .tbody{flex:1;min-width:0;--aw:0px;-webkit-mask-image:linear-gradient(to right,#000 calc(100% - var(--fd) - var(--fk)),transparent calc(100% - var(--fd)));mask-image:linear-gradient(to right,#000 calc(100% - var(--fd) - var(--fk)),transparent calc(100% - var(--fd)));transition:--fd .22s ease,--fk .22s ease}
-#gn .task>.tacts{position:absolute;right:6px;top:50%;translate:0 -50%;display:flex;align-items:center;gap:8px;z-index:1}
-#gn .task:has(>.tacts .star.on){padding-right:38px}
+#gn .task>.tacts{position:absolute;right:6px;top:50%;translate:0 -50%;display:flex;align-items:center;gap:3px;z-index:1}
+#gn .task:has(>.tacts .star.on){padding-right:36px}
 @media (hover:hover){#gn .task:hover .tbody{--fd:var(--aw);--fk:14px}#gn .task[data-kids]:hover::after{opacity:0}}
 #gn .task:has(:focus-visible) .tbody{--fd:var(--aw);--fk:14px}
 #gn .task:has(input.ren)>.tacts{display:none}
@@ -497,7 +497,7 @@ html.nosb #gn #setin{padding-right:var(--sp,16px)}
 @media (pointer:coarse) and (min-width:601px){#gn .task:has(>.tacts .star.on){padding-right:46px}}
 #gn .g:has(#ed.none[style*="flow-root"]) [data-k=msg-none] button{display:none}
 /* tiles: the star sits in the bottom corner beside the item count, so the name gets the whole top line; color and delete float over its end on hover */
-#gn .card>.star{position:absolute;top:auto;bottom:6px;right:6px;z-index:1}
+#gn .card>.star{position:absolute;top:auto;bottom:6px;left:6px;right:auto;z-index:1}
 #gn .card.picked>.star:not(.on){visibility:hidden}
 #gn #body.selmode .card>.star{pointer-events:none}
 #gn .task:has(input.ren){padding-right:var(--rp,2px)!important}
@@ -509,10 +509,10 @@ html.nosb #gn #setin{padding-right:var(--sp,16px)}
 #gn .task:has(:focus-visible) .tbody{--fk:20px}
 #gn .card>.star{width:28px;height:28px;font-size:16px}
 /* color and delete join the star on the bottom line, so the name is never covered; the item count fades under them instead */
-#gn .card .acts2{top:auto;bottom:6px;right:34px}
+#gn .card .acts2{top:auto;bottom:6px;left:34px;right:auto;flex-direction:row-reverse}
 #gn#gn .card .ct{--fd:0px!important;--fk:0px!important;-webkit-mask-image:none;mask-image:none}
-#gn .card small{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - var(--fd) - var(--fk)),transparent calc(100% - var(--fd)));mask-image:linear-gradient(to right,#000 calc(100% - var(--fd) - var(--fk)),transparent calc(100% - var(--fd)));transition:--fd .22s ease,--fk .22s ease}
-#gn .card:hover small,#gn .card:has(:focus-visible) small{--fd:86px;--fk:14px}
+#gn .card small{-webkit-mask-image:linear-gradient(to right,transparent var(--fd),#000 calc(var(--fd) + var(--fk)));mask-image:linear-gradient(to right,transparent var(--fd),#000 calc(var(--fd) + var(--fk)));transition:--fd .22s ease,--fk .22s ease}
+#gn .card:hover small,#gn .card:has(:focus-visible) small{--fd:78px;--fk:14px}
 #gn #body.selmode .card:hover small{--fd:0px;--fk:0px}
 /* .hov: the hover look kept on a row redrawn under the pointer */
 @media (hover:hover){#gn .task.hov{transform:translateY(-1px);background:var(--btn);box-shadow:inset 0 0 0 1px var(--edge),0 3px 10px rgba(15,23,42,.1)}
@@ -522,5 +522,10 @@ html.nosb #gn #setin{padding-right:var(--sp,16px)}
 /* password boxes: an eye at the right end shows or hides the password */
 #gn .pw{position:relative;display:block;width:100%}
 #gn .pw>input{padding-right:44px!important}
-#gn .pw>button.peye{position:absolute;right:5px;top:50%;translate:0 -50%;width:30px;height:30px;min-width:0;padding:0;margin:0;font-size:17px;color:var(--soft)}
+#gn#gn .pw>button.peye{position:absolute;right:5px;top:50%;translate:0 -50%;width:30px;height:30px;min-width:0;min-height:0;padding:0;margin:0;font-size:17px;color:var(--soft)}
 #gn#gn .gate label.fl>span.pw{padding-left:0;font-size:inherit}
+/* the note box: its glass sits on a wrapper, so the scroll fade only fades the text, never the box's edge */
+#gn .richbox{border-radius:var(--r);background:var(--btn);border:.85px solid var(--edge);box-shadow:0 1px 4px rgba(15,23,42,.08)}
+#gn#gn .richbox>.rich{display:block;background:transparent;border:0;box-shadow:none}
+#gn #sbar .bar2{gap:3px}
+#gn #sbar .bar2>#sx{margin-right:5px}

@@ -117,9 +117,9 @@ requestAnimationFrame(step)}
 function logoPlay(svg,x){
 if(still()||!svg||svg._busy)return;svg._busy=1;
 const gs=[...svg.querySelectorAll('g.lt')],R=svg.getBoundingClientRect(),W=(svg.viewBox.baseVal&&svg.viewBox.baseVal.width)||R.width;
-const mx=x==null?0:(x-R.left)*W/R.width,D=620;let end=0;
-const pk=window.glintPk||(dark?.6:.95);
-gs.forEach(g=>{const b=g.getBBox(),d=Math.abs(b.x+b.width/2-mx)*1.55,gl=g.querySelector('text.gl');end=Math.max(end,d);
+const mx=x==null?0:(x-R.left)*W/R.width,D=460;let end=0;
+const pk=1,step=W/gs.length;/* each letter starts about 55ms after its neighbour, so the lift travels as a clear wave */
+gs.forEach(g=>{const b=g.getBBox(),d=Math.abs(b.x+b.width/2-mx)/step*55,gl=g.querySelector('text.gl');end=Math.max(end,d);
 g.animate([{transform:'none'},{transform:'translateY(-4px)',offset:.4},{transform:'none'}],{duration:D,delay:d,easing:'cubic-bezier(.45,0,.25,1)'});
 /* each letter's own shimmer flashes as the ripple passes it */
 if(gl){gl._f=gl._f||gl.style.fill;gl.style.fill='url(#glint)';gl.animate([{opacity:0},{opacity:pk,offset:.35},{opacity:0}],{duration:D,delay:d,easing:'ease-in-out',fill:'backwards'})}});

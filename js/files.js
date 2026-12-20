@@ -99,7 +99,7 @@ const a=tw.animate([{height:(v?h:0)+'px',opacity:v?1:0},{height:(v?0:h)+'px',opa
 a.onfinish=()=>{done();a.cancel()}
 };
 fmt(fmtHide,false);
-B.append(th,tw,text);if(text._grow)text._grow()
+{const box=el0('div','richbox');box.append(text);B.append(th,tw,box)}if(text._grow)text._grow()
 }
 
 /* drag an open tab sideways to reorder it ("My files" always stays first) */
