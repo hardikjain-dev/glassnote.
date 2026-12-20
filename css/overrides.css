@@ -417,7 +417,7 @@ html.nosb #gn #setin{padding-right:var(--sp,16px)}
 /* the header's Search button is for phones; computers have Ctrl+K and the Search button in settings */
 #gn #srb{display:none}
 @media (max-width:600px){#gn #srb{display:inline-flex}}
-/* the closed add bubble draws its "+" as two bars instead of the font glyph, which sits low in its line box: exactly centered in every font */
+/* the closed add bubble draws its "+" as an image the size of a typed "+" (Inter: .48em wide, .07em strokes) instead of the glyph, which sits low in its line box */
 #gn input.add:not(.open):placeholder-shown::placeholder{color:transparent}
-#gn input.add:not(.open):placeholder-shown{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 19v62M19 50h62' stroke='%235b6472' stroke-width='10'/%3E%3C/svg%3E");background-size:100% 100%;background-repeat:no-repeat}
-#gn.dark input.add:not(.open):placeholder-shown{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 19v62M19 50h62' stroke='%23b6bdca' stroke-width='10'/%3E%3C/svg%3E")}
+#gn input.add:not(.open):placeholder-shown{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M24 0v48M0 24h48' stroke='%235b6472' stroke-width='7'/%3E%3C/svg%3E");background-size:.48em .48em;background-position:center;background-repeat:no-repeat}
+#gn.dark input.add:not(.open):placeholder-shown{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M24 0v48M0 24h48' stroke='%23b6bdca' stroke-width='7'/%3E%3C/svg%3E")}
