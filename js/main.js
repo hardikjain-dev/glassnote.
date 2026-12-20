@@ -251,6 +251,8 @@ let theme='system',autoMove=true,simple=false,stab='all';
 const selTasks=new Set(),selItems=new Set(),cutSet=new Set();let barOn=false,nBarOn=false,nsb=null;
 const mq=matchMedia('(prefers-color-scheme: dark)');
 function showTheme(){
+/* remembered in a tiny key, so the page can start in the right theme before anything else loads (see index.html) */
+try{localStorage.setItem('glassnote-mode',theme)}catch(e){}
 const w=$('sw');w.dataset.theme=theme;
 w.querySelectorAll('.opt').forEach(b=>b.setAttribute('aria-checked',b.dataset.v===theme))
 }
@@ -441,7 +443,7 @@ const g=$('gate');if(!g)return;
 lock(false);g.removeAttribute('id');g.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));g.classList.add('leaving');g.inert=true;
 if(still()){g.remove();return}
 g.firstChild.animate([{transform:'scale(1)',opacity:1},{transform:'scale(.92)',opacity:0}],{duration:200,easing:'ease-in',fill:'forwards'});
-g.animate([{opacity:1},{opacity:0}],{duration:220,easing:'ease-in',fill:'forwards',pseudoElement:'::before'}).onfinish=()=>g.remove()
+g.animate([{opacity:1},{opacity:0}],{duration:300,easing:'cubic-bezier(.45,0,.4,1)',fill:'forwards',pseudoElement:'::before'}).onfinish=()=>g.remove()
 }
 const sizer=new ResizeObserver(list=>list.forEach(({target})=>{const card=target.parentNode;if(card&&target.offsetHeight){const cs=getComputedStyle(card);card.style.height=(target.offsetHeight+parseFloat(cs.paddingTop)+parseFloat(cs.paddingBottom))+'px'}}));
 function openGate(text,actions){
@@ -629,7 +631,7 @@ location.reload()
 }
 
 /* this device's own settings (size, scroll bars, app icon, filters, note toolbar, reminder state): a reset clears them too */
-const PREFS=[ZKEY,'glassnote-kind','glassnote-logo','glassnote-nosb','glassnote-icon','glassnote-filter','glassnote-fmt','glassnote-rung','glassnote-snooze'];
+const PREFS=[ZKEY,'glassnote-kind','glassnote-mode','glassnote-logo','glassnote-nosb','glassnote-icon','glassnote-filter','glassnote-fmt','glassnote-rung','glassnote-snooze'];
 function wipeDevice(keys){wiping=true;keys.forEach(store.del);Promise.race([mediaWipe(),new Promise(r=>setTimeout(r,800))]).finally(()=>location.reload())}
 function confirmGate(kind){
 const del=kind==='delete',signed=!!user;
@@ -1406,6 +1408,11 @@ if(set.has(r._k)&&!still())r.animate([{scale:'1'},{scale:'.97'},{scale:'1'}],{du
 });
 try{navigator.clipboard.writeText(clip.text).catch(()=>{})}catch(_){}
 }
+/* the category you last clicked in (anywhere in its part of the list) is where pasted tasks go; nothing is shown for it */
+var pasteCat=null;
+document.addEventListener('pointerdown',e=>{const L=$('list'),g=L&&L.closest('.g');if(!g||!g.contains(e.target))return;
+let c=null;for(const h of L.querySelectorAll('.chead[data-cid]')){const pr=h.previousElementSibling,top=h.getBoundingClientRect().top,edge=pr?(pr.getBoundingClientRect().bottom+top)/2:top;if(edge<=e.clientY)c=Number(h.dataset.cid);else break}
+if(c!=null)pasteCat=c},true);
 function pasteTasks(items,cut){
 const made=[],ids=new Map();
 if(cut){
@@ -1418,7 +1425,7 @@ items.forEach(it=>{if(hasKid(it))ids.set(it.o,uid++)});
 const byO=new Map(),merged=[];
 items.forEach(it=>{
 const par=it.p!=null?byO.get(it.p)||null:null;
-const k={t:it.t,c:par?par.c:(cats.some(c=>c.id===it.c)?it.c:cat0().id),d:sel,done:!!it.done};if(it.x)Object.assign(k,it.x);
+const k={t:it.t,c:par?par.c:cats.some(c=>c.id===pasteCat)?pasteCat:(cats.some(c=>c.id===it.c)?it.c:cat0().id),d:sel,done:!!it.done};if(it.x)Object.assign(k,it.x);
 if(it.s)k.s=true;
 /* a repeating task stays repeating. On a day its own series already lands on, it becomes (or merges into) that day's copy;
    elsewhere a cut one keeps its series and just changes day, and a copy starts its own series from here */
