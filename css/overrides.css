@@ -131,7 +131,11 @@
 #gn .cmenu .sw.on{box-shadow:0 0 0 2px var(--ink)!important}
 #gn .cmenu .sw.none{background:var(--btn)}
 #gn .cmenu.rmenu{display:flex;flex-direction:column;align-items:stretch;gap:1px;padding:6px;min-width:236px;max-width:min(300px,calc(100vw - 16px))}
-#gn .rmenu .rhead{font-size:12px;font-weight:600;opacity:.55;padding:4px 10px 6px;letter-spacing:.02em}
+#gn .rmenu .rhead{font-size:12px;font-weight:600;opacity:.55;padding:4px 10px 6px;letter-spacing:.06em;text-transform:uppercase}
+/* settings section headers share the popup header style */
+#gn #set .sech{font-size:12px;font-weight:600;opacity:.55;letter-spacing:.06em;text-transform:uppercase;color:var(--soft);margin-bottom:8px}
+/* background swatches: no rim, a touch more vibrant */
+#gn #bgs button.dot{border:0;filter:saturate(1.2)}
 #gn .rmenu button.ropt{display:flex;align-items:center;gap:9px;justify-content:flex-start;text-align:left;width:100%;padding:7px 10px;border-radius:calc(var(--rs) * var(--sq,1));corner-shape:var(--cs,round);font-size:13.5px;line-height:1.25}
 #gn .rmenu button.ropt span{flex:1;min-width:0}
 #gn .rmenu button.ropt .ti{font-size:16px;opacity:.75;flex:none}
@@ -593,7 +597,7 @@ html.nosb #gn #setin{padding-right:var(--sp,16px)}
 #gn .nbar button.ib{position:relative}
 #gn .nbar button.ib::before{content:"";position:absolute;left:-2px;right:-2px;top:-3px;bottom:-5px;border-radius:inherit;corner-shape:inherit}
 /* glass popups lift off the page: a soft contact shadow plus a wide, gentle one (blur, tint and color untouched) */
-#gn #set,#gn #mv,#gn .g.cmenu,#gn .gate .g,#gn .wn>.g{box-shadow:0 0 0 1px rgba(90,120,175,var(--ol)),0 2px 6px rgba(15,23,42,.1),0 12px 32px rgba(15,23,42,.17),0 28px 64px rgba(15,23,42,.1)}
-#gn.dark #set,#gn.dark #mv,#gn.dark .g.cmenu,#gn.dark .gate .g,#gn.dark .wn>.g{box-shadow:0 0 0 1px rgba(90,120,175,var(--ol)),0 2px 6px rgba(0,0,0,.28),0 12px 32px rgba(0,0,0,.36),0 28px 64px rgba(0,0,0,.24)}
+#gn #set,#gn #mv,#gn .g.cmenu,#gn .gate .g,#gn .wn>.g{box-shadow:0 0 0 1px rgba(90,120,175,var(--ol)),0 2px 6px rgba(15,23,42,.025),0 12px 32px rgba(15,23,42,.043),0 28px 64px rgba(15,23,42,.025)}
+#gn.dark #set,#gn.dark #mv,#gn.dark .g.cmenu,#gn.dark .gate .g,#gn.dark .wn>.g{box-shadow:0 0 0 1px rgba(90,120,175,var(--ol)),0 2px 6px rgba(0,0,0,.07),0 12px 32px rgba(0,0,0,.09),0 28px 64px rgba(0,0,0,.06)}
 
 #gn .card{cursor:pointer}
