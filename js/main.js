@@ -340,7 +340,13 @@ reset(){this.u.length=0;this.r.length=0;this.snap=null}
 };
 function snapshot(){return JSON.stringify({cats,tasks,reps,notes,folders,uid,nextColor,theme,level,grid,bg,autoMove,simple})}
 let lastSaved='',wiping=false,onSaved=null;
-function save(){
+/* saving (and the undo snapshot) runs just after an action, not inside it, so several changes in one go are written once
+   and taps and animations aren't held up; anything pending is written at once when the page is hidden or closed */
+let saveT=0;
+function save(){if(wiping||saveT)return;saveT=setTimeout(saveNow,80)}
+addEventListener('pagehide',()=>saveNow());document.addEventListener('visibilitychange',()=>{if(document.hidden)saveNow()});
+function saveNow(){
+clearTimeout(saveT);saveT=0;
 if(wiping)return;
 hist.check();
 const s=snapshot();if(s===lastSaved)return;
@@ -987,8 +993,8 @@ ks.forEach(k=>k.s=to);
 const pop=(ic,on)=>{if(still())return;ic.animate(on?[{transform:'scale(.55) rotate(-30deg)'},{transform:'scale(1.3) rotate(10deg)',offset:.55},{transform:'none'}]:[{transform:'scale(1.15)'},{transform:'scale(.6) rotate(20deg)',opacity:.6},{transform:'none'}],{duration:360,easing:'ease-out'})};
 sb.classList.toggle('on',to);sb.firstChild.replaceWith(starSvg(to));pop(sb.firstChild,to);
 rows.forEach((r,i)=>{const go=()=>{const b=r.querySelector('button.star');if(!b)return;const ic=b.firstChild;
-if(to){b.classList.add('on');b.title='Remove star';b.setAttribute('aria-label',b.title);ic.setAttribute('fill','currentColor');pop(ic,true)}
-else{r.classList.add('flash');const fin=()=>{b.classList.remove('on');b.title='Star task';b.setAttribute('aria-label',b.title);ic.setAttribute('fill','none');r.classList.remove('flash')};
+if(to){b.classList.add('on');r.classList.add('son');b.title='Remove star';b.setAttribute('aria-label',b.title);ic.setAttribute('fill','currentColor');pop(ic,true)}
+else{r.classList.add('flash');const fin=()=>{b.classList.remove('on');r.classList.remove('son');b.title='Star task';b.setAttribute('aria-label',b.title);ic.setAttribute('fill','none');r.classList.remove('flash')};
 if(still())fin();else{const a=ic.animate([{transform:'none',opacity:1},{transform:'scale(.3) rotate(30deg)',opacity:0}],{duration:240,easing:'ease-in',fill:'forwards'});a.onfinish=()=>{fin();a.cancel()}}}};
 if(still())go();else setTimeout(go,Math.min(i*18,160))});
 if(simple&&stab==='starred'&&!to)setTimeout(draw,Math.min(rows.length*18,160)+380);

@@ -117,10 +117,10 @@ requestAnimationFrame(step)}
 function logoPlay(svg,x){
 if(still()||!svg||svg._busy)return;svg._busy=1;
 const gs=[...svg.querySelectorAll('g.lt')],R=svg.getBoundingClientRect(),W=(svg.viewBox.baseVal&&svg.viewBox.baseVal.width)||R.width;
-const mx=x==null?0:(x-R.left)*W/R.width,D=460;let end=0;
-const pk=1,step=W/gs.length;/* each letter starts about 55ms after its neighbour, so the lift travels as a clear wave */
-gs.forEach(g=>{const b=g.getBBox(),d=Math.abs(b.x+b.width/2-mx)/step*55,gl=g.querySelector('text.gl');end=Math.max(end,d);
-g.animate([{transform:'none'},{transform:'translateY(-4px)',offset:.4},{transform:'none'}],{duration:D,delay:d,easing:'cubic-bezier(.45,0,.25,1)'});
+const mx=x==null?0:(x-R.left)*W/R.width,D=380;let end=0;
+const step=W/gs.length;/* a wave: each letter starts about 32ms after its neighbour, and the lift falls off like a bell curve away from where it began, so far letters still move, just much less */
+gs.forEach(g=>{const b=g.getBBox(),n=Math.abs(b.x+b.width/2-mx)/step,d=n*32,a=Math.max(.12,Math.exp(-(n*n)/(2*3.2*3.2))),pk=Math.max(.25,a),gl=g.querySelector('text.gl');end=Math.max(end,d);
+g.animate([{transform:'none'},{transform:'translateY('+(-4.5*a).toFixed(2)+'px)',offset:.4},{transform:'none'}],{duration:D,delay:d,easing:'cubic-bezier(.45,0,.25,1)'});
 /* each letter's own shimmer flashes as the ripple passes it */
 if(gl){gl._f=gl._f||gl.style.fill;gl.style.fill='url(#glint)';gl.animate([{opacity:0},{opacity:pk,offset:.35},{opacity:0}],{duration:D,delay:d,easing:'ease-in-out',fill:'backwards'})}});
 setTimeout(()=>{svg._busy=0;gs.forEach(g=>{const gl=g.querySelector('text.gl');if(gl&&gl._f!=null)gl.style.fill=gl._f})},end+D+20)}

@@ -272,7 +272,6 @@
 @property --fk{syntax:'<length>';inherits:false;initial-value:0px}
 #gn .card .ct{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - var(--fd) - var(--fk)),transparent calc(100% - var(--fd)));mask-image:linear-gradient(to right,#000 calc(100% - var(--fd) - var(--fk)),transparent calc(100% - var(--fd)));transition:--fd .22s ease,--fk .22s ease}
 #gn .card:hover .ct,#gn .card:has(:focus-visible) .ct{--fd:64px;--fk:14px}
-#gn .card:has(.trash):hover .ct,#gn .card:has(.trash):has(:focus-visible) .ct{--fd:64px;--fk:14px}
 #gn>.px{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:inherit;border-radius:inherit}
 #gn>.px>.pxi{position:absolute;inset:0;background:inherit;border-radius:inherit}
 #gn>.px>.pxi::after{content:'';position:absolute;inset:0;background:var(--grain,none);pointer-events:none}
@@ -396,7 +395,7 @@ html.nosb #gn #setin{padding-right:var(--sp,16px)}
 /* filter menu: ticks fade in on the right, the button shows a dot while a filter is on */
 #gn .fmenu .rsep2{margin-top:6px;padding-top:10px;border-top:.85px solid var(--edge)}
 #gn .fmenu .fck{margin-left:auto}
-#gn .fmenu button.fclr{margin-top:6px;height:32px}
+#gn#gn .fmenu button.fclr{align-self:stretch;margin:6px 0 0;height:32px;justify-content:center;text-align:center}
 #gn .fmenu button.fclr:disabled{opacity:.45;cursor:default}
 #gn #flb{position:relative}
 #gn #flb.on::after{content:'';position:absolute;top:6px;right:6px;width:6px;height:6px;border-radius:50%;background:#7d9fe0;box-shadow:0 0 0 1.5px var(--hi,#fff)}
@@ -483,35 +482,38 @@ html.nosb #gn #setin{padding-right:var(--sp,16px)}
 #gn .ngh.back .ngc{backdrop-filter:none;-webkit-backdrop-filter:none;background:color-mix(in srgb,var(--lfi,var(--lf,var(--hi))) 80%,transparent)}
 #gn .ngh{contain:layout style}
 /* task rows: the text uses the whole row; the buttons float over its end and the text fades out under them while they show (like tiled notes) */
-#gn .task .tbody{flex:1;min-width:0;--aw:0px;-webkit-mask-image:linear-gradient(to right,#000 calc(100% - var(--fd) - var(--fk)),transparent calc(100% - var(--fd)));mask-image:linear-gradient(to right,#000 calc(100% - var(--fd) - var(--fk)),transparent calc(100% - var(--fd)));transition:--fd .22s ease,--fk .22s ease}
+#gn .task .tbody{flex:1;min-width:0;--aw:0px;transition:--fd .22s ease,--fk .22s ease,-webkit-mask-image 0s linear .22s,mask-image 0s linear .22s;transition-behavior:allow-discrete}
+/* the fade mask only exists while the buttons show (a mask on every row slows scrolling and redraws); it stays on until the fade has run back */
+#gn .task:is(:hover,.hov,:focus-within) .tbody{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - var(--fd) - var(--fk)),transparent calc(100% - var(--fd)));mask-image:linear-gradient(to right,#000 calc(100% - var(--fd) - var(--fk)),transparent calc(100% - var(--fd)));transition:--fd .22s ease,--fk .22s ease,-webkit-mask-image 0s,mask-image 0s}
 #gn .task>.tacts{position:absolute;right:6px;top:50%;translate:0 -50%;display:flex;align-items:center;gap:3px;z-index:1}
-#gn .task:has(>.tacts .star.on){padding-right:36px}
+#gn .task.son{padding-right:36px}
 @media (hover:hover){#gn .task:hover .tbody{--fd:var(--aw);--fk:14px}#gn .task[data-kids]:hover::after{opacity:0}}
 #gn .task:has(:focus-visible) .tbody{--fd:var(--aw);--fk:14px}
-#gn .task:has(input.ren)>.tacts{display:none}
-#gn .task:has(input.ren) .tbody{-webkit-mask-image:none;mask-image:none}
+#gn .task.ren>.tacts{display:none}
+#gn .task.ren .tbody{-webkit-mask-image:none;mask-image:none}
 #gn #list.selmode .task .tbody,#gn .task.picked .tbody{--fd:0px!important;--fk:0px!important}
-@media (max-width:600px){#gn .task>.tacts{display:contents}#gn .task:has(>.tacts .star.on){padding-right:6px}}
+@media (max-width:600px){#gn .task>.tacts{display:contents}#gn .task.son{padding-right:6px}}
 /* at rest only a lit star shows (it sits last, at the row's end); the hidden buttons don't catch clicks */
-#gn .task:not(:hover):not(:has(:focus-visible))>.tacts>.act:not(.star.on){pointer-events:none}
-@media (pointer:coarse) and (min-width:601px){#gn .task:has(>.tacts .star.on){padding-right:46px}}
-#gn .g:has(#ed.none[style*="flow-root"]) [data-k=msg-none] button{display:none}
+#gn .task:not(:hover):not(:focus-within):not(.hov)>.tacts>.act:not(.star.on){pointer-events:none}
+@media (pointer:coarse) and (min-width:601px){#gn .task.son{padding-right:46px}}
+#gn .edon [data-k=msg-none] button{display:none}
 /* tiles: the star sits in the bottom corner beside the item count, so the name gets the whole top line; color and delete float over its end on hover */
 #gn .card>.star{position:absolute;top:auto;bottom:6px;left:6px;right:auto;z-index:1}
 #gn .card.picked>.star:not(.on){visibility:hidden}
 #gn #body.selmode .card>.star{pointer-events:none}
-#gn .task:has(input.ren){padding-right:var(--rp,2px)!important}
-#gn .task:has(input.ren) .more,#gn .task:has(input.ren)::after{display:none}
+#gn .task.ren{padding-right:var(--rp,2px)!important}
+#gn .task.ren .more,#gn .task.ren::after{display:none}
 /* long names that wrap get the same breathing room between rows as one-line tasks */
 #gn .task .tbody{padding:4px 0}
-#gn .task:has(input.ren) .tbody{padding:0}
+#gn .task.ren .tbody{padding:0}
 @media (hover:hover){#gn .task:hover .tbody{--fk:20px}}
 #gn .task:has(:focus-visible) .tbody{--fk:20px}
 #gn .card>.star{width:28px;height:28px;font-size:16px}
 /* color and delete join the star on the bottom line, so the name is never covered; the item count fades under them instead */
 #gn .card .acts2{top:auto;bottom:6px;left:34px;right:auto;flex-direction:row-reverse}
 #gn#gn .card .ct{--fd:0px!important;--fk:0px!important;-webkit-mask-image:none;mask-image:none}
-#gn .card small{-webkit-mask-image:linear-gradient(to right,transparent var(--fd),#000 calc(var(--fd) + var(--fk)));mask-image:linear-gradient(to right,transparent var(--fd),#000 calc(var(--fd) + var(--fk)));transition:--fd .22s ease,--fk .22s ease}
+#gn .card small{transition:--fd .22s ease,--fk .22s ease,-webkit-mask-image 0s linear .22s,mask-image 0s linear .22s;transition-behavior:allow-discrete}
+#gn .card:is(:hover,:focus-within) small{-webkit-mask-image:linear-gradient(to right,transparent var(--fd),#000 calc(var(--fd) + var(--fk)));mask-image:linear-gradient(to right,transparent var(--fd),#000 calc(var(--fd) + var(--fk)));transition:--fd .22s ease,--fk .22s ease,-webkit-mask-image 0s,mask-image 0s}
 #gn .card:hover small,#gn .card:has(:focus-visible) small{--fd:78px;--fk:14px}
 #gn #body.selmode .card:hover small{--fd:0px;--fk:0px}
 /* .hov: the hover look kept on a row redrawn under the pointer */
