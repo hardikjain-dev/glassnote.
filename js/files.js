@@ -88,11 +88,12 @@ const vb=ibtn('layout-grid','',()=>setView(!grid),'ghost vbtn');vb.firstChild.re
 const vg=icon('layout-grid'),vl=icon('list');vg.className+=' vi';vl.className+=' vi';vb.append(vg,vl);
 const vset=an=>{const t=grid?'Switch to list view':'Switch to tile view';vb.title=t;vb.setAttribute('aria-label',t);
 const show=grid?vl:vg,hide=grid?vg:vl;
-if(!an||still()){show.style.cssText='opacity:1;transform:none';hide.style.cssText='opacity:0;transform:scale(.4) rotate(-90deg)';return}
+if(!an||still()){show.style.cssText='opacity:1;transform:none';hide.style.cssText='opacity:0;transform:scale(.4) rotate('+(grid?-90:90)+'deg)';return}
 show.getAnimations().forEach(x=>x.cancel());hide.getAnimations().forEach(x=>x.cancel());
-const o={duration:380,easing:'cubic-bezier(.3,1.15,.5,1)',fill:'forwards'};
-hide.animate([{opacity:1,transform:'none'},{opacity:0,transform:'scale(.4) rotate(-90deg)'}],{...o,duration:220,easing:'ease-in'});
-show.animate([{opacity:0,transform:'scale(.4) rotate(90deg)'},{opacity:1,transform:'none'}],{...o,delay:60})};
+/* each way turns the opposite way, so list-to-tile is the tile-to-list motion played in reverse */
+const d=grid?1:-1,o={duration:380,easing:'cubic-bezier(.3,1.15,.5,1)',fill:'forwards'};
+hide.animate([{opacity:1,transform:'none'},{opacity:0,transform:'scale(.4) rotate('+(-90*d)+'deg)'}],{...o,duration:220,easing:'ease-in'});
+show.animate([{opacity:0,transform:'scale(.4) rotate('+(90*d)+'deg)'},{opacity:1,transform:'none'}],{...o,delay:60})};
 vset(false);
 const sv=ibtn('star','Show only starred',()=>starSwap(),'ghost star'+(starView?' on':''));sv.firstChild.replaceWith(starSvg(starView));
 /* which kind of note to show: everything, written notes only, or voice notes only (the last two list every folder at once) */
