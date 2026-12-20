@@ -106,7 +106,7 @@ ff=folders.map(f=>({f,s:scoreOf(f.name||'',ws)})).filter(x=>x.s>=0).sort((a,b)=>
 if(cShow.length){head(ws.length?'Commands':'Quick commands');cShow.forEach(c=>addRow(rs,{ic:c.ic,col:c.col,title:hlFrag(c.l,ws),sc:c.sc,run:c.run}))}
 if(nn.length){head(ws.length?'Notes':'Recent notes');nn.forEach(({n,pl})=>{let sn='';if(ws.length){const lo=pl.toLowerCase();let i=-1;for(const w of ws){i=lo.indexOf(w);if(i>=0)break}sn=i<0?'':(i>30?'…':'')+pl.slice(Math.max(0,i-30),i+70)+(pl.length>i+70?'…':'')}else sn=pl.slice(0,80);
 const fo=folders.find(x=>x.id===n.f);
-addRow(rs,{ic:'file-text',col:n.col,title:hlFrag(n.title||'Untitled',ws),sub:sn?hlFrag(sn,ws):(fo?fo.name:'My files'),kind:fo?fo.name:'Note',run:()=>showNote(n,ws)})})}
+addRow(rs,{ic:isVoice(n)?'microphone':'file-text',col:n.col,title:hlFrag(n.title||(isVoice(n)?'Voice note':'Untitled'),ws),sub:sn?hlFrag(sn,ws):(fo?fo.name:'My files'),kind:fo?fo.name:isVoice(n)?'Voice note':'Note',run:()=>showNote(n,ws)})})}
 if(ff.length){head('Folders');ff.forEach(({f})=>addRow(rs,{ic:'folder',col:f.col,title:hlFrag(f.name||'Untitled',ws),sub:pathOf(f),kind:'Folder',run:()=>{if($('tT').classList.contains('on'))tab(false);go(f.id)}}))}
 if(tt.length){head('Tasks');tt.forEach(({t})=>{const c=cats.find(x=>x.id===t.c);addRow(rs,{col:c&&c.color,ic:t.e?'calendar-event':'checkbox',title:hlFrag(t.t||'',ws),sub:[c&&!simple?c.name:'',dayLabel(t.d),t.e?evLabel(t):'',t.done&&!t.e?'done':''].filter(Boolean).join(' · '),kind:t.e?'Event':'Task',run:()=>showTask(t)})})}
 if(!rows.length)rs.append(el('div','No matches for “'+q+'”.','none'));
