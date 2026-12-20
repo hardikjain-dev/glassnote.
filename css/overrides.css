@@ -549,3 +549,6 @@ html.nosb #gn #setin{padding-right:var(--sp,16px)}
 #gn:has(>.gate:not(.leaving))>:not(.gate):not(svg){filter:blur(max(6px,calc(var(--blur,14px)*.35)))}
 /* while a panel or dialog is being scrolled, glass keeps its blur but drops the edge refraction (it comes back as soon as scrolling stops) */
 #gn.lensoff [style*="url(#lens"]{backdrop-filter:blur(var(--bl,var(--blur))) saturate(var(--sat))!important;-webkit-backdrop-filter:blur(var(--bl,var(--blur))) saturate(var(--sat))!important}
+/* a hidden logo keeps its place and can be clicked anywhere in its box to bring it back */
+#logo svg{pointer-events:bounding-box}
+#logo svg.off g.lt{opacity:0}
