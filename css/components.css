@@ -18,9 +18,10 @@
 .tools{display:flex;flex-wrap:wrap;align-items:center;gap:2px;margin-bottom:8px}
 #gn .tools button.ib{width:30px;height:30px;font-size:16px}
 .tools{position:relative}
-#gn .tools button.al.on{background:transparent!important;border-color:transparent!important;box-shadow:none!important}
-#gn .tools button.al:hover{background:var(--hov)!important}
-.tools .albub{position:absolute;left:0;top:0;border-radius:var(--rs);background:var(--hov);border:.85px solid var(--edge);box-shadow:0 3px 10px rgba(15,23,42,.1);pointer-events:none;opacity:0;transition:transform .26s cubic-bezier(.3,1.35,.5,1),opacity .14s}
+#gn .tools button.al.on,#gn .tools button.ls.on,#gn .tools button.al.on:hover,#gn .tools button.ls.on:hover{background:transparent!important;border-color:transparent!important;box-shadow:none!important;transform:none}
+#gn .tools button.al:not(.on):hover,#gn .tools button.ls:not(.on):hover{background:var(--hov)!important}
+#gn .tools>button{position:relative;z-index:1}
+.tools .albub{position:absolute;left:0;top:0;z-index:0;border-radius:999px;background:var(--hov);border:.85px solid var(--edge);box-shadow:0 3px 10px rgba(15,23,42,.1);pointer-events:none;opacity:0;transition:transform .26s cubic-bezier(.3,1.35,.5,1),opacity .14s}
 .tools .sep{width:1px;height:18px;margin:0 5px;background:var(--line)}
 .rich{min-height:250px;height:auto;resize:vertical;overflow:auto;padding:14px;font-size:13px;line-height:1.6;background:var(--btn);color:var(--ink);border:.85px solid var(--edge);border-radius:var(--r);box-shadow:0 1px 4px rgba(15,23,42,.08);overflow-wrap:anywhere;cursor:text}
 .rich.empty::before{content:'Start writing...';position:absolute;color:var(--soft);pointer-events:none}

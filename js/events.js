@@ -81,6 +81,8 @@ if(tm)o.tm=tm;else delete o.tm;if(tm&&te&&te>tm)o.te=te;else delete o.te});
 placeEvent(k)
 }
 function setKind(ks,toEv){
+/* remember how wide the checkbox or time pill was, so the redrawn row can morph from it */
+const L=$('list');if(L)L.querySelectorAll('.task').forEach(r=>{if(ks.includes(r._k)){const x=r.querySelector('input.ck,.evt');r._k._kind=x?x.offsetWidth:0}});
 ks.forEach(k=>evSync(k,o=>{if(toEv){o.e=1;if('done' in o)o.done=false}else{if(o.tm&&o.rm!=null)o.rm-=hm(o.tm);delete o.e;delete o.tm;delete o.te}}));
 if(toEv)ks.forEach(placeEvent)
 }
@@ -219,3 +221,37 @@ plain()
 setInterval(checkRem,15000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkRem()});
 addEventListener('load',()=>setTimeout(checkRem,900));
+
+/* ---------- filter the day's tasks ----------
+   Ticks in one group widen it (Tasks + Events shows both); ticks in different groups narrow it
+   (Starred + Events shows starred events). Kept per device. */
+const TF={ty:new Set(),st:new Set(),fl:new Set(),cs:new Set()};
+try{const v=JSON.parse(localStorage.getItem('glassnote-filter')||'null');if(v)['ty','st','fl','cs'].forEach(g=>(v[g]||[]).forEach(x=>TF[g].add(x)))}catch(e){}
+const tfOn=()=>TF.ty.size+TF.st.size+TF.fl.size+TF.cs.size>0;
+function passF(k){
+if(!tfOn())return true;
+if(TF.ty.size&&!TF.ty.has(k.e?'e':'t'))return false;
+if(TF.st.size&&!TF.st.has(k.done&&!k.e?'done':'open'))return false;
+if(TF.fl.has('s')&&!k.s)return false;
+if(TF.fl.has('r')&&k.rid==null)return false;
+if(TF.fl.has('m')&&k.rm==null)return false;
+if(TF.cs.size&&!TF.cs.has(k.c))return false;
+return true}
+function paintF(){const b=$('flb');if(!b)return;b.classList.toggle('on',tfOn());b.title=tfOn()?'Filter tasks (on)':'Filter tasks';b.setAttribute('aria-label',b.title)}
+function filterMenu(a){
+const had=cmenu&&cmenu._a===a;closeMenu();if(had)return;
+const m=el0('div','cmenu rmenu fmenu');m._a=a;m.setAttribute('role','menu');
+const store=()=>{try{localStorage.setItem('glassnote-filter',JSON.stringify({ty:[...TF.ty],st:[...TF.st],fl:[...TF.fl],cs:[...TF.cs]}))}catch(e){}};
+const apply=()=>{store();paintF();clr.disabled=!tfOn();flipped($('list'),KEYL,draw)};
+const opt=(g,v,ic,label,col)=>{const on=TF[g].has(v),b=btn(null,()=>{const now=!TF[g].has(v);if(now)TF[g].add(v);else TF[g].delete(v);b.classList.toggle('on',now);b.setAttribute('aria-checked',now);
+if(!still())ck.animate(now?[{transform:'scale(.4)',opacity:0},{transform:'none',opacity:1}]:[{transform:'none',opacity:1},{transform:'scale(.4)',opacity:0}],{duration:200,easing:'cubic-bezier(.3,1.4,.5,1)',fill:'forwards'});else ck.style.opacity=now?1:0;haptic('select');apply()},'ghost ropt fopt'+(on?' on':''));
+b.setAttribute('role','menuitemcheckbox');b.setAttribute('aria-checked',on);const i=icon(ic);if(col)i.style.setProperty('color',col,'important');const ck=icon('check');ck.classList.add('fck');ck.style.opacity=on?1:0;b.append(i,el('span',label),ck);m.append(b)};
+m.append(el0('div','rhead','Show'));
+opt('ty','t','checkbox','Tasks');opt('ty','e','calendar-event','Events');
+m.append(el0('div','rhead rsep2','Status'));
+opt('st','open','square','Not done');opt('st','done','checks','Done');
+opt('fl','s','star','Starred');opt('fl','r','repeat','Repeating');opt('fl','m','bell','With a reminder');
+if(!simple&&cats.length>1){m.append(el0('div','rhead rsep2','Categories'));cats.forEach(c=>opt('cs',c.id,'tag',c.name||'Untitled',c.color))}
+const clr=btn('Clear filters',()=>{['ty','st','fl','cs'].forEach(g=>TF[g].clear());m.querySelectorAll('.fopt').forEach(b=>{b.classList.remove('on');b.setAttribute('aria-checked',false);const c=b.querySelector('.fck');if(c){c.getAnimations().forEach(x=>x.cancel());c.style.opacity=0}});apply()},'rgo fclr');clr.disabled=!tfOn();m.append(clr);
+menuAt(a,m)
+}

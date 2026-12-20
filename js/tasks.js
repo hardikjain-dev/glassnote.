@@ -64,9 +64,9 @@ reps.push(nr);k.rid=nr.id;k.rd=day
 const KEY='glassnote-v1';
 let saved=null;
 try{saved=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-let calPrev=new Map();
+let calPrev=new Map(),evPrev=new Map();
 function cal(){
-const nxt=new Map(),C=$('cal'),W=$('calwrap'),h0=W.offsetHeight;W.getAnimations().forEach(a=>a.cancel());C.textContent='';
+const nxt=new Map(),evNext=new Map(),C=$('cal'),W=$('calwrap'),h0=W.offsetHeight;W.getAnimations().forEach(a=>a.cancel());C.textContent='';
 const y=view.getFullYear(),m=view.getMonth();
 $('mon').textContent=view.toLocaleDateString('en-US',{month:'short'})+" '"+String(y).slice(-2);
 $('tod').classList.toggle('off',sel!==iso(now));
@@ -81,11 +81,17 @@ if(done){const cols=cats.filter(c=>all.some(k=>k.c===c.id)).map(c=>c.color);if(!
 nxt.set(d,done?mk.style.getPropertyValue('--c'):false);
 if(!done&&typeof prevC==='string'){mk.style.setProperty('--c',prevC);if(!still())mk.animate([{background:prevC,transform:'scale(1.18)'},{background:'rgba(148,163,184,.28)',transform:'scale(1)'}],{duration:420,easing:'cubic-bezier(.3,1.4,.5,1)'})}
 b.append(mk,el('span',date.getDate(),d===iso(now)?'today':''));
-{const ev=evs[0]||(haveR?repDue(d,haveR,true):null);if(ev){const dt=el0('span','evd');dt.style.setProperty('--c',(cats.find(c=>c.id===ev.c)||cats[0]).color);b.append(dt);b.setAttribute('aria-label',b.getAttribute('aria-label')+', has events')}}
+/* the event dot: one category's color, or a swirl of all of them; a change cross-fades from the old look */
+{const rv=haveR?repDue(d,haveR,true):null,list0=rv?evs.concat(rv):evs,cols=[...new Set(list0.map(ev=>(cats.find(c=>c.id===ev.c)||cats[0]).color))];
+const bg=!cols.length?'':cols.length>1?'conic-gradient(from 210deg,'+cols.concat(cols[0]).join(',')+')':cols[0],was=evPrev.get(d);evNext.set(d,bg);
+if(bg){const dt=el0('span','evd');dt.style.setProperty('--c',cols[0]);dt.style.background=bg;b.append(dt);b.setAttribute('aria-label',b.getAttribute('aria-label')+', has events');
+if(!still()&&was!==undefined&&was!==bg){if(was){const o=el0('span','evd');o.style.background=was;b.append(o);o.animate([{opacity:1},{opacity:0}],{duration:420,easing:'ease-out',fill:'forwards'}).onfinish=()=>o.remove();dt.animate([{opacity:0},{opacity:1}],{duration:420,easing:'ease-out'})}
+else dt.animate([{transform:'scale(0)'},{transform:'scale(1.3)',offset:.6},{transform:'none'}],{duration:380,easing:'cubic-bezier(.3,1.2,.5,1)'})}}
+else if(was&&!still()){const o=el0('span','evd');o.style.background=was;b.append(o);o.animate([{opacity:1,transform:'none'},{opacity:0,transform:'scale(0)'}],{duration:300,easing:'ease-in',fill:'forwards'}).onfinish=()=>o.remove()}}
 b.onclick=()=>{if(mvOn){mvSelect(d);return}haptic('tick');if(sel===d)return;const s=date<view?-1:1;sel=d;if(out){view=new Date(date.getFullYear(),date.getMonth(),1);draw();anim(C,s>0?'fromB':'fromT');anim($('list'),'up');return}
 C.querySelectorAll('button.sel').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');$('tod').classList.toggle('off',sel!==iso(new Date()));list();anim($('list'),'up');if(mvOn&&window.mvRefresh)mvRefresh()};
 C.append(b)}
-calPrev=nxt;
+calPrev=nxt;evPrev=evNext;
 if(window.calWeek)calWeek(C);
 const h1=W.offsetHeight;
 if(h0&&h1)slide(W,h0,h1,220)
@@ -146,6 +152,9 @@ vanish(r,()=>{dropAhead(rq,k.rd,true);tasks=tasks.filter(t=>t!==k&&!kids.include
 [...r.parentNode.children].filter(q=>q._k&&kids.includes(q._k)).forEach(q=>vanish(q,()=>{}));
 vanish(r,()=>{goneRep([k,...kids]);tasks=tasks.filter(t=>t!==k&&!kids.includes(t));selTasks.delete(k);draw();save()})},'act');
 r.append(x,s);
+if(k._kind!=null){const w0=k._kind;delete k._kind;if(!still()){
+x.animate([{transform:'scale(.3) rotateY(90deg)',opacity:0},{transform:'scale(1.08)',opacity:1,offset:.6},{transform:'none',opacity:1}],{duration:380,easing:'cubic-bezier(.3,1.2,.5,1)'});
+requestAnimationFrame(()=>{const dw=x.offsetWidth-w0;if(Math.abs(dw)>1)s.animate([{transform:'translateX('+(-dw)+'px)'},{transform:'none'}],{duration:360,easing:'cubic-bezier(.3,1.15,.45,1)'})})}}
 {
 const st=ibtn('star',k.s?'Remove star':'Star task',()=>{
 haptic('toggle');k.s=!k.s;st.classList.toggle('on',k.s);const ic=st.firstChild;ic.setAttribute('fill',k.s?'currentColor':'none');st.title=k.s?'Remove star':'Star task';st.setAttribute('aria-label',st.title);
@@ -168,14 +177,14 @@ spawnReps(sel);
 const L=$('list'),h0=L.offsetHeight,oldK=new Set([...L.children].map(c=>KEYL(c)||c.dataset.k).filter(Boolean)),sameDay=listDay===sel;listDay=sel;
 /* what is about to leave the list is remembered where it stood, so it can fade out instead of blinking away */
 const leaving=sameDay&&!still()&&!sorting&&L.parentElement?(()=>{const pr=L.parentElement.getBoundingClientRect();return [...L.children].map(c=>{const k=KEYL(c)||c.dataset.k,q=c.getBoundingClientRect();return k&&q.height>2?{k,c,x:q.left-pr.left,y:q.top-pr.top,w:q.width,h:q.height}:null}).filter(Boolean)})():[];L.getAnimations().filter(a=>!a.animationName).forEach(a=>a.cancel());L.style.overflow='';L.textContent='';
-const today=tasks.filter(k=>k.d===sel);
+const today=tasks.filter(k=>k.d===sel&&passF(k));
 if(simple){
 const head=el('div',null,'chead');
 const i=bubble('add a task...','Add task or event',v=>{const nk=newItem(v,cats[0].id,stab==='starred'?{s:true}:null);flipped(L,KEYL,draw);const made=[...L.querySelectorAll('.task')].find(x=>x._k===nk);if(made)anim(made,'up');const b=L.querySelector('input.add');if(b)b.focus({preventScroll:true})},true);
 head.append(i,kindToggle(i));L.append(head);
 const cof=k=>cats.find(c=>c.id===k.c)||cats[0];
 const shown=stab==='starred'?today.filter(k=>k.s):today.filter(k=>!isSub(k));
-shown.forEach(k=>{L.append(taskRow(k,cof(k)));if(stab!=='starred')subsOf(k).forEach(q=>L.append(taskRow(q,cof(k),true)))});
+shown.forEach(k=>{L.append(taskRow(k,cof(k)));if(stab!=='starred')subsOf(k).filter(passF).forEach(q=>L.append(taskRow(q,cof(k),true)))});
 if(stab==='starred'&&!shown.length){const m=el('div','Nothing starred on this day yet.',null,'font-size:13px;color:var(--soft);padding:4px 6px');m.dataset.k='msg-star';L.append(m)}
 }else cats.forEach(c=>{
 if(c.h)return;
@@ -183,9 +192,10 @@ const head=el('div',null,'chead');head.dataset.cid=c.id;
 const i=bubble('add a task...','Add '+c.name+' task or event',v=>{const nk=newItem(v,c.id);flipped(L,KEYL,draw);const made=[...L.querySelectorAll('.task')].find(x=>x._k===nk);if(made)anim(made,'up');L.querySelector('input[data-c="'+c.id+'"]').focus({preventScroll:true})},true);
 i.dataset.c=c.id;
 head.append(el('span',c.name||'Untitled','cat','font-size:13px;font-weight:500;color:'+c.color),i,kindToggle(i));L.append(head);
-today.filter(k=>k.c===c.id&&!isSub(k)).forEach(k=>{L.append(taskRow(k,c));subsOf(k).forEach(q=>L.append(taskRow(q,c,true)))})
+today.filter(k=>k.c===c.id&&!isSub(k)).forEach(k=>{L.append(taskRow(k,c));subsOf(k).filter(passF).forEach(q=>L.append(taskRow(q,c,true)))})
 });
 if(!simple&&cats.every(c=>c.h)){const m=el('div','All categories are hidden. Show them again from the category editor.',null,'font-size:13px;color:var(--soft);padding:10px 6px');m.dataset.k='msg-hid';L.append(m)}
+if(tfOn()&&!L.querySelector('.task')&&tasks.some(k=>k.d===sel)){const m=el('div','Nothing on this day matches the filter.',null,'font-size:13px;color:var(--soft);padding:6px 6px 0');m.dataset.k='msg-flt';L.append(m)}
 selSync();
 const h1=L.offsetHeight;
 if(h0&&h1){const a=slide(L,h0,h1,220);if(a)a.onfinish=()=>L.style.overflow=''}
