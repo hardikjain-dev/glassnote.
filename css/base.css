@@ -6,3 +6,6 @@ body{font-family:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;fo
 button,input,select,textarea{font-family:inherit;line-height:normal}
 textarea{line-height:1.6}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* until the app has drawn its content, the header and panels stay hidden (no light, empty glass boxes on refresh); they then slide in as usual */
+#gn.boot>:not(svg){opacity:0!important}

@@ -9,7 +9,8 @@ const split=s=>{const out=[];let d=0,cur='';for(const ch of s){if(ch==='('||ch==
 const strip=rules=>{for(let i=rules.length-1;i>=0;i--){const r=rules[i];
 if(r.cssRules&&!(r instanceof CSSStyleRule)){strip(r.cssRules);continue}
 if(!(r instanceof CSSStyleRule)||!r.selectorText.includes(':hover'))continue;
-const keep=split(r.selectorText).filter(x=>!x.includes(':hover'));
+/* nothing is ever hovered here, so :not(:hover) always holds: drop just that part and keep the rule (the at-rest looks, e.g. a lit star with no circle) */
+const keep=split(r.selectorText.replace(/:not\(:hover\)/g,'')).filter(x=>x.trim()&&!x.includes(':hover'));
 try{if(keep.length)r.selectorText=keep.join(',');else r.parentRule?r.parentRule.deleteRule(i):r.parentStyleSheet.deleteRule(i)}catch(e){}}};
 [...document.styleSheets].forEach(s=>{try{if(s.href&&new URL(s.href).origin===location.origin)strip(s.cssRules)}catch(e){}})
 }
