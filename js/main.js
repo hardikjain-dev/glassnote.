@@ -374,7 +374,9 @@ addEventListener('storage',e=>{if(e.key===KEY)location.reload()});
 /* ---------- account sign-in and syncing (Firebase) ---------- */
 const firebaseConfig={
 apiKey:'AIzaSyC21dasqP0Rh8L0kafzG00Ukc5R5brP3mE',
-authDomain:'glassnote-dev.firebaseapp.com',
+/* on the live site, Google sign-in runs through glassnote's own address (vercel.json passes /__/auth on to Firebase),
+   so browsers that block third-party storage still finish signing in, and Google names glassnote-web.vercel.app */
+authDomain:location.hostname==='glassnote-web.vercel.app'?location.hostname:'glassnote-dev.firebaseapp.com',
 projectId:'glassnote-dev',
 storageBucket:'glassnote-dev.firebasestorage.app',
 messagingSenderId:'95055732779',
