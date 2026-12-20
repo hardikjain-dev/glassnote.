@@ -77,10 +77,10 @@ if(still()){const next=items();G.replaceWith(next);G=next;return}
 const old=[...G.querySelectorAll('.card,.row')],h0=B.offsetHeight,G0=G;swapBusy=true;
 old.slice(0,14).forEach((x,i)=>x.animate([{opacity:1,transform:'none'},{opacity:0,transform:'scale(.96) translateY(-6px)'}],{duration:150,delay:i*14,easing:'ease-in',fill:'forwards'}));
 setTimeout(()=>{
-swapBusy=false;if(!G0.isConnected||G!==G0)return;
+swapBusy=false;try{if(!G0.isConnected||G!==G0)return;
 const next=items();G.replaceWith(next);G=next;
 const h1=B.offsetHeight;if(h0&&h1&&Math.abs(h0-h1)>1){const a=slide(B,h0,h1,300);if(a)a.onfinish=()=>B.style.overflow=''}
-[...G.querySelectorAll('.card,.row')].slice(0,14).forEach((x,i)=>x.animate([{opacity:0,transform:'translateY(14px) scale(.96)'},{opacity:1,transform:'none'}],{duration:380,delay:i*38,easing:spring,fill:'backwards'}))
+[...G.querySelectorAll('.card,.row')].slice(0,14).forEach((x,i)=>x.animate([{opacity:0,transform:'translateY(14px) scale(.96)'},{opacity:1,transform:'none'}],{duration:380,delay:i*38,easing:spring,fill:'backwards'}))}catch(e){console.error(e)}
 },150+Math.min(old.length,14)*14)
 };
 /* one button flips between tiles and list; the icon shown is the view a press switches to, and the two turn into each other */
