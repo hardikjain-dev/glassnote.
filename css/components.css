@@ -190,3 +190,6 @@ html.dragging,html.dragging *{cursor:grabbing!important;user-select:none!importa
 #gn#gn .seg.kseg.kfull{flex:0 0 100%;width:100%;grid-template-columns:repeat(3,minmax(0,1fr));height:40px;margin-top:4px}
 #gn#gn .seg.kseg.kfull .kn{width:calc((100% - 6px) / 3)}
 #gn#gn .seg.kseg.kfull button.opt{width:auto;height:auto;gap:6px;font-size:14px}
+/* the note type icons are the same size as the other icons in My files */
+#gn#gn .seg.kseg button.opt .ti{font-size:18px}
+@media (pointer:coarse){#gn#gn .seg.kseg:not(.kfull) button.opt .ti{font-size:20px}}
