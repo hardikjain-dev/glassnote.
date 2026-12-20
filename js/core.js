@@ -139,13 +139,13 @@ const g2=copy.querySelector('linearGradient');if(g2){g2.id='lgsw2';copy.querySel
 logoBind(copy);
 old.replaceWith(copy)
 }
-let cats=[{id:1,name:'School',color:'#5988c4'},{id:2,name:'Work',color:'#3b9a76'},{id:3,name:'Personal',color:'#a271ad'}];
-/* one palette for categories, notes and folders: twelve hues around the wheel at the same lightness and strength (OKLCH 62%, 0.105), plus slate */
-const swatches=['#5988c4','#3291b9','#03999f','#3b9a76','#6a9452','#9a8532','#ae7a38','#bb6f54','#b56b8f','#a271ad','#857bc1','#7d8696'];
+let cats=[{id:1,name:'School',color:'#7898c0'},{id:2,name:'Work',color:'#6ba38b'},{id:3,name:'Personal',color:'#a988b0'}];
+/* one palette for categories, notes and folders: soft pastel hues around the wheel at the same lightness and strength (OKLCH 67%, 0.07), plus slate */
+const swatches=['#7898c0','#679eb8','#5ea3a6','#6ba38b','#839f74','#a39563','#b18e66','#bb8775','#b7849b','#a988b0','#948ebe','#8b939f'];
 /* new categories take colors in this order, so neighbours never look alike */
 const pickOrder=[0,3,9,5,2,8,1,7,10,4,6,11],nextSwatch=()=>swatches[pickOrder[nextColor++%pickOrder.length]];
 /* the old palette's colors move to their nearest new ones */
-const OLDPAL={'#4f7cac':'#5988c4','#4d8f83':'#3b9a76','#9a6d92':'#a271ad','#8fa8cf':'#3291b9','#8dbfae':'#03999f','#b7a4d6':'#857bc1','#d79bb0':'#b56b8f','#d9a089':'#bb6f54','#c9ae72':'#9a8532','#9bb58a':'#6a9452','#8e9aaf':'#7d8696','#b08f8f':'#ae7a38'};
+const OLDPAL={'#5988c4':'#7898c0','#3291b9':'#679eb8','#03999f':'#5ea3a6','#3b9a76':'#6ba38b','#6a9452':'#839f74','#9a8532':'#a39563','#ae7a38':'#b18e66','#bb6f54':'#bb8775','#b56b8f':'#b7849b','#a271ad':'#a988b0','#857bc1':'#948ebe','#7d8696':'#8b939f','#4f7cac':'#7898c0','#4d8f83':'#6ba38b','#9a6d92':'#a988b0','#8fa8cf':'#679eb8','#8dbfae':'#5ea3a6','#b7a4d6':'#948ebe','#d79bb0':'#b7849b','#d9a089':'#bb8775','#c9ae72':'#a39563','#9bb58a':'#839f74','#8e9aaf':'#8b939f','#b08f8f':'#b18e66'};
 function newPalette(){const m=c=>c&&OLDPAL[String(c).toLowerCase()];cats.forEach(c=>{const n=m(c.color);if(n)c.color=n});[...notes,...folders].forEach(o=>{const n=m(o.col);if(n)o.col=n})}
 const now=new Date();
 let uid=10,nextColor=3,sel=iso(now),view=new Date(now.getFullYear(),now.getMonth(),1),last=0,startY=0,picking=null,editing=false,dark=false;
