@@ -73,8 +73,8 @@
 /* the selection bar sits over the day header instead of pushing the list down, so nothing under the cursor moves while you click or drag-select */
 #gn #sbar{position:absolute;left:12px;right:12px;top:12px;z-index:5;margin:0;transform-origin:50% 0}
 /* the selection bar pushes the day header up and out, and the header slides back down when it leaves */
-#gn #dhead{transition:opacity .2s,transform .3s cubic-bezier(.3,1.15,.45,1)}
-#gn #dhead.hid{opacity:0;transform:translateY(-16px);visibility:hidden;transition:opacity .16s,transform .26s cubic-bezier(.5,0,.75,.4),visibility 0s .26s}
+#gn #dhead{transition:opacity .22s,transform .3s cubic-bezier(.2,.8,.2,1),filter .22s}
+#gn #dhead.hid{opacity:0;transform:translateY(8px);filter:blur(2px);visibility:hidden;transition:opacity .18s,transform .28s cubic-bezier(.4,0,.2,1),filter .2s,visibility 0s .28s}
 #gn #sbar .bar2{display:flex;align-items:center;gap:2px;padding:3px 6px 3px 14px;border-radius:999px;border:.85px solid var(--edge);background:var(--btn);font-size:13px;color:var(--ink)}
 #gn #sbar .bar2 .sp{flex:1}
 #gn .task.sub{margin-left:22px;min-height:22px;font-size:12.5px}
@@ -349,8 +349,8 @@ html.zm #gn #setin{max-height:calc((100vh/var(--z) - 90px)*.86 - 2*var(--sp,16px
 #gn #body{position:relative}
 #gn #body>.nsel{position:absolute;left:5px;right:5px;top:5px;z-index:5}
 #gn #body>.nsel .selbar{margin-bottom:0;min-height:34px;box-sizing:border-box}
-#gn #body>.nbar{transition:opacity .2s,transform .3s cubic-bezier(.3,1.15,.45,1)}
-#gn #body>.nbar.hid{opacity:0;transform:translateY(-16px);visibility:hidden;pointer-events:none;transition:opacity .16s,transform .26s cubic-bezier(.5,0,.75,.4),visibility 0s .26s}
+#gn #body>.nbar{margin-top:0;transition:opacity .22s,transform .3s cubic-bezier(.2,.8,.2,1),filter .22s}
+#gn #body>.nbar.hid{opacity:0;transform:translateY(8px);filter:blur(2px);visibility:hidden;pointer-events:none;transition:opacity .18s,transform .28s cubic-bezier(.4,0,.2,1),filter .2s,visibility 0s .28s}
 /* while things are selected, single items don't show their own buttons or hover effects */
 #gn #list.selmode .task .act,#gn #body.selmode .card .act,#gn #body.selmode .row .act{opacity:0!important;pointer-events:none}
 #gn #body.selmode .card:hover .acts2 .act:not(.star){width:0}
@@ -370,9 +370,11 @@ html.zm #gn #setin{max-height:calc((100vh/var(--z) - 90px)*.86 - 2*var(--sp,16px
 #gn #list>.chead:last-child{padding-bottom:0;min-height:36px}
 /* settings: a slim scrollbar that takes the place of the right padding, so content sits 16px from both sides */
 #gn #setin{scrollbar-gutter:stable;padding-right:calc(var(--sp,16px) - 8px)}
-#gn #setin::-webkit-scrollbar{width:8px}
-#gn #setin::-webkit-scrollbar-track{background:transparent}
-#gn #setin::-webkit-scrollbar-thumb{background:rgba(120,130,150,.35);border-radius:8px;border:2px solid transparent;background-clip:padding-box}
+/* every scroll bar (the page, settings, menus, lists) is the same slim rounded one */
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(120,130,150,.35);border-radius:8px;border:2px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-thumb:hover{background-color:rgba(120,130,150,.55)}
 html.nosb #gn #setin{padding-right:var(--sp,16px)}
 /* keyboard shortcuts sheet */
 #gn .wnrow{display:flex;flex-wrap:wrap;gap:8px}
@@ -415,14 +417,23 @@ html.nosb #gn #setin{padding-right:var(--sp,16px)}
 /* What's new and Keyboard shortcuts sit at the top of settings, under Search */
 #gn #setin>.wnrow{margin:0 0 12px}
 /* the header's Search button is for phones; computers have Ctrl+K and the Search button in settings */
-#gn #srb{display:none}
-@media (max-width:600px){#gn #srb{display:inline-flex}}
+/* search lives in the header: a search pill on computers, an icon on phones (it used to sit at the top of settings) */
+#gn #palb{display:none!important}
+#gn #srb .srl,#gn #srb .kb{display:none}
+@media (min-width:601px){
+#gn #srb{width:auto;min-width:0;border-radius:999px;padding:0 8px 0 12px;gap:8px;justify-content:flex-start;margin-right:4px;background:var(--btn)!important;border:.85px solid var(--edge)!important;box-shadow:0 1px 4px rgba(15,23,42,.06)!important;font-size:16px}
+#gn #srb:hover{background:var(--hi)!important}
+#gn #srb .srl{display:inline;width:110px;text-align:left;font-size:13px;color:var(--soft)!important}
+#gn #srb .kb{display:inline-flex;gap:3px}
+#gn #srb .kb kbd{color:var(--soft)!important}
+}
 /* the closed add bubble draws its "+" as an image the size of a typed "+" (Inter: .48em wide, .07em strokes) instead of the glyph, which sits low in its line box */
 #gn input.add:not(.open):placeholder-shown::placeholder{color:transparent}
 #gn input.add:not(.open):placeholder-shown{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M24 0v48M0 24h48' stroke='%235b6472' stroke-width='7'/%3E%3C/svg%3E");background-size:.48em .48em;background-position:center;background-repeat:no-repeat}
 #gn.dark input.add:not(.open):placeholder-shown{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M24 0v48M0 24h48' stroke='%23b6bdca' stroke-width='7'/%3E%3C/svg%3E")}
-/* the category editor's add pill matches the category name pills above it */
-#gn #ed>input.add{width:30px;height:30px;font-size:13px}
+/* the category editor's add pill matches the category name pills above it: same height and text, starts where the names start, never wider than a name */
+#gn #ed>input.add{width:30px;height:30px;font-size:13px;margin-left:56px;max-width:calc(100% - 134px)}
+@media (pointer:coarse){#gn #ed>input.add{margin-left:72px;max-width:calc(100% - 162px)}}
 #gn #ed>input.add.open{padding:0 12px}
 
 /* sign-in card: calmer proportions. A smaller logo with room under it, a title, slimmer fields,
@@ -445,5 +456,19 @@ html.nosb #gn #setin{padding-right:var(--sp,16px)}
 #gn .gate .links{gap:4px 18px;margin-top:2px}
 @media (max-width:420px){#gn .gate .g.gcard{padding:26px 20px 22px}}
 /* day bubbles sit 2px inside their cell, so a lifted (hovered) day never touches the selected one above or below it */
-#gn #cal button{margin:2px;padding:2px 0}
-@media (pointer:coarse){#gn #cal button{padding:4px 0}}
+#gn #cal button{margin:1.5px 2px;padding:5px 0 3px}
+@media (pointer:coarse){#gn #cal button{padding:6px 0 5px}}
+/* selection bars (tasks and notes): slimmer pill, buttons the size and spacing of a task's own buttons (24px, 16px icons, 8px apart) */
+#gn #sbar .bar2,#gn .selbar{gap:8px;padding:4px 9px 4px 6px;min-height:34px;box-sizing:border-box;font-size:12.5px}
+#gn #sbar .bar2 button,#gn .selbar button{width:24px;height:24px;min-width:0;font-size:16px;padding:0}
+#gn #sbar .bar2 .ti,#gn .selbar .ti{font-size:16px}
+#gn .selbar select{height:24px;font-size:12px;padding:0 8px}
+/* What's new and Keyboard shortcuts: small pills, so they don't bulk up the top of settings */
+#gn #setin>.wnrow{gap:6px}
+#gn #setin>.wnrow button{height:26px;padding:0 10px;font-size:12px;gap:5px}
+#gn #setin>.wnrow button .ti{font-size:13px}
+/* the notes bar uses the notes' own button size and spacing (28px, side by side) */
+#gn .selbar{gap:0;padding:2px 6px 2px 4px}
+#gn .selbar button{width:28px;height:28px}
+#gn .selbar .cnt{margin-left:6px}
+#gn .selbar select{margin-right:6px}

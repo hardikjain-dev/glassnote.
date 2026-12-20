@@ -943,9 +943,12 @@ if((n>0)===barOn)return;
 barOn=n>0;
 /* the bar floats over the day header, so the list never shifts under the cursor */
 B.getAnimations().forEach(a=>a.cancel());$('dhead').classList.toggle('hid',barOn);
-if(barOn){B.style.display='block';if(!still())B.animate([{opacity:0,transform:'translateY(18px)'},{opacity:1,offset:.45},{opacity:1,transform:'none'}],{duration:320,easing:'cubic-bezier(.3,1.15,.45,1)'})}
-else{const end=()=>{if(!barOn)B.style.display='none'};if(still())end();else B.animate([{opacity:1,transform:'none'},{opacity:1,offset:.5},{opacity:0,transform:'translateY(18px)'}],{duration:220,easing:'cubic-bezier(.5,0,.75,.4)'}).onfinish=end}
+if(barOn){B.style.display='block';if(!still())selIn(B)}
+else{const end=()=>{if(!barOn)B.style.display='none'};if(still())end();else selOut(B).onfinish=end}
 }
+/* selection bars drop in from above while the header under them sinks away, and rise back out */
+function selIn(B){return B.animate([{opacity:0,transform:'translateY(-10px) scale(.985)',filter:'blur(3px)'},{opacity:1,transform:'none',filter:'blur(0px)'}],{duration:300,easing:'cubic-bezier(.2,.8,.2,1)'})}
+function selOut(B){return B.animate([{opacity:1,transform:'none',filter:'blur(0px)'},{opacity:0,transform:'translateY(-8px) scale(.985)',filter:'blur(3px)'}],{duration:200,easing:'cubic-bezier(.4,0,1,1)'})}
 function clearSel(){rsT.reset();selTasks.clear();$('list').querySelectorAll('.task.picked').forEach(r=>r.classList.remove('picked'));paintSel()}
 function toggleSel(r){haptic('select');const k=r._k;if(selTasks.has(k))selTasks.delete(k);else selTasks.add(k);r.classList.toggle('picked',selTasks.has(k));if(selTasks.has(k))rsT.pick(k);paintSel()}
 (()=>{
@@ -1079,8 +1082,8 @@ if((n>0)===nBarOn&&(nsb.style.display!=='none')===(n>0))return;
 nBarOn=n>0;
 /* like the tasks bar: it floats over the notes toolbar and pushes it out, so nothing below moves */
 nsb.getAnimations().forEach(a=>a.cancel());if(hb&&hb.classList.contains('nbar'))hb.classList.toggle('hid',nBarOn);
-if(n>0){nsb.style.display='block';if(!still())nsb.animate([{opacity:0,transform:'translateY(18px)'},{opacity:1,offset:.45},{opacity:1,transform:'none'}],{duration:320,easing:'cubic-bezier(.3,1.15,.45,1)'})}
-else{const end=()=>{if(!nBarOn)nsb.style.display='none'};if(still())end();else nsb.animate([{opacity:1,transform:'none'},{opacity:1,offset:.5},{opacity:0,transform:'translateY(18px)'}],{duration:220,easing:'cubic-bezier(.5,0,.75,.4)'}).onfinish=end}
+if(n>0){nsb.style.display='block';if(!still())selIn(nsb)}
+else{const end=()=>{if(!nBarOn)nsb.style.display='none'};if(still())end();else selOut(nsb).onfinish=end}
 }
 function clearNSel(){rsN.reset();selItems.clear();paintNSel()}
 /* ---------- drag to select: sweep a box from anywhere on the page, like Notion ---------- */

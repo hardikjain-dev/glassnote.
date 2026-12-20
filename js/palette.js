@@ -141,4 +141,4 @@ document.addEventListener('keydown',e=>{
 if((e.ctrlKey||e.metaKey)&&!e.altKey&&!e.shiftKey&&e.key.toLowerCase()==='k'&&!palOpen){if($('gate')||$('gn').querySelector('.cfm'))return;e.preventDefault();e.stopPropagation();openPalette()}
 },true);
 $('palb').onclick=()=>{settings(false);setTimeout(openPalette,200)};
-$('srb').onclick=()=>openPalette();
+$('srb').onclick=()=>openPalette();{const k=$('srb').querySelector('kbd');if(k&&typeof MOD==='string')k.textContent=MOD}
