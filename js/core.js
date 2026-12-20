@@ -110,15 +110,18 @@ if(still()||!svg)return;e=e||0;
 const gs=[...svg.querySelectorAll('g.lt')],n=gs.length,D=800,G=40;svg._busy=1;
 gs.forEach((g,i)=>{g.style.transform='';
 g.animate([{opacity:0,filter:'blur(8px)',transform:'translateY(10px) scale(.96)'},{opacity:1,filter:'blur(0px)',transform:'none'}],{duration:D,delay:100+i*G-e,easing:'cubic-bezier(.16,1,.3,1)',fill:'backwards'})});
-const at=100+(n-1)*G+D*.5-e;if(at>-200)setTimeout(()=>{svg._busy=0;if(svg.isConnected)sweep(svg,1,1100)},Math.max(0,at));else svg._busy=0}
+const at=100+(n-1)*G+D*.5-e;if(at>-200)setTimeout(()=>{if(svg.isConnected)sweep(svg,1,1100,()=>logoDone(svg));else logoDone(svg)},Math.max(0,at));else logoDone(svg)}
+/* only one logo animation at a time: the opening (with its light), the ripple and the fade never overlap.
+   A click that lands while one is playing waits for it to end */
+function logoDone(svg){svg._busy=0;if(svg._pend){svg._pend=0;logoToggle()}}
 /* a band of light glides across the word (dir 1: left to right) */
-function sweep(svg,dir,ms){
-const gr=svg.querySelector('linearGradient');if(!gr||svg._sw||still())return;svg._sw=1;
+function sweep(svg,dir,ms,end){
+const gr=svg.querySelector('linearGradient');if(!gr||svg._sw||still()){if(end)end();return}svg._sw=1;
 const W=(svg.viewBox&&svg.viewBox.baseVal&&svg.viewBox.baseVal.width)||300,D=ms||900,t0=performance.now(),ease=k=>-(Math.cos(Math.PI*k)-1)/2;
 svg.querySelectorAll('text.gl').forEach(t=>t.style.opacity=dark?.6:1);
 const step=now=>{const k=Math.min(1,(now-t0)/D),p=ease(k),off=dir>0?-80+p*(W+160):W+80-p*(W+160);
 gr.setAttribute('gradientTransform','translate('+off.toFixed(1)+' 0)');
-if(k<1&&svg.isConnected)requestAnimationFrame(step);else{svg._sw=0;if(!svg._hov)svg.querySelectorAll('text.gl').forEach(t=>t.style.opacity='')}};
+if(k<1&&svg.isConnected)requestAnimationFrame(step);else{svg._sw=0;if(!svg._hov)svg.querySelectorAll('text.gl').forEach(t=>t.style.opacity='');if(end)end()}};
 requestAnimationFrame(step)}
 /* hovering, clicking or tapping plays one quick ripple that starts where the pointer touches the word:
    the letter under it rises and brightens first, and the lift travels out to both ends of the word. */
@@ -133,7 +136,7 @@ gs.forEach(g=>{const b=g.getBBox(),d=Math.abs(b.x+b.width/2-mx)/step*LAG,gl=g.qu
 g.animate(BELL.map(k=>({offset:k.offset,transform:'translateY('+(-4.5*k.v).toFixed(2)+'px)'})),{duration:D,delay:d,easing:'linear'});
 /* each letter's own shimmer brightens with the crest */
 if(gl){gl._f=gl._f||gl.style.fill;gl.style.fill='url(#glint)';gl.animate(BELL.map(k=>({offset:k.offset,opacity:k.v.toFixed(3)})),{duration:D,delay:d,easing:'linear',fill:'backwards'})}});
-setTimeout(()=>{svg._busy=0;gs.forEach(g=>{const gl=g.querySelector('text.gl');if(gl&&gl._f!=null)gl.style.fill=gl._f})},end+D+20)}
+setTimeout(()=>{gs.forEach(g=>{const gl=g.querySelector('text.gl');if(gl&&gl._f!=null)gl.style.fill=gl._f});logoDone(svg)},end+D+20)}
 function logoBind(svg){
 svg.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')logoPlay(svg,e.clientX)});
 /* a click or tap fades the word away, and another brings it back with the opening (remembered on this device) */
@@ -141,14 +144,15 @@ svg.addEventListener('click',()=>{if(e2(svg))return;haptic('thwip');logoToggle()
 const e2=svg=>!!(svg.closest&&svg.closest('.gate'));
 function logoToggle(){
 const svg=$('logo').querySelector('svg');if(!svg)return;
+if(svg._busy){svg._pend=!svg._pend;return}
 logoHidden=!logoHidden;try{if(logoHidden)localStorage.setItem(LOGOKEY,'off');else localStorage.removeItem(LOGOKEY)}catch(e){}
-const gs=[...svg.querySelectorAll('g.lt')];gs.forEach(g=>g.getAnimations().forEach(a=>a.cancel()));svg._busy=0;
+const gs=[...svg.querySelectorAll('g.lt')];
 if(!logoHidden){svg.classList.remove('off');logoForm(svg,0);return}
 if(still()){svg.classList.add('off');return}
 /* the opening played backwards: letters sink into frosted blur, from the last one to the first */
 svg._busy=1;const n=gs.length,D=420,G=30;
 gs.forEach((g,i)=>g.animate([{opacity:1,filter:'blur(0px)',transform:'none'},{opacity:0,filter:'blur(8px)',transform:'translateY(10px) scale(.96)'}],{duration:D,delay:(n-1-i)*G,easing:'cubic-bezier(.5,0,.75,0)',fill:'forwards'}));
-setTimeout(()=>{if(!logoHidden){return}svg.classList.add('off');gs.forEach(g=>g.getAnimations().forEach(a=>a.cancel()));svg._busy=0},D+(n-1)*G+20)}
+setTimeout(()=>{svg.classList.add('off');gs.forEach(g=>g.getAnimations().forEach(a=>a.cancel()));logoDone(svg)},D+(n-1)*G+20)}
 function gateLogo(){
 const old=document.querySelector('#gate svg');if(!old)return;
 const copy=$('logo').firstChild.cloneNode(true);delete copy.dataset.busy;copy.classList.remove('off');
