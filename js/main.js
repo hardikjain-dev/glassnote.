@@ -56,7 +56,7 @@ lensRegion(L,w,h);
 e.style.backdropFilter='url(#'+L.id+') blur(var(--bl,var(--blur))) saturate(var(--sat))'
 }
 /* the filter region reaches past the panel by the blur's reach, so the blur never runs into an empty edge */
-function lensRegion(L,w,h){const b=parseFloat($('gn').style.getPropertyValue('--blur'))||14,M=Math.ceil(b*2.6)+10,f=L.f;f.setAttribute('x',-M);f.setAttribute('y',-M);f.setAttribute('width',w+2*M);f.setAttribute('height',h+2*M)}
+function lensRegion(L,w,h){const b=Math.max(parseFloat($('gn').style.getPropertyValue('--blur'))||14,18),M=Math.ceil(b*2.6)+10,f=L.f;f.setAttribute('x',-M);f.setAttribute('y',-M);f.setAttribute('width',w+2*M);f.setAttribute('height',h+2*M)}
 function lensOn(e){if(!canWarp||!lensRef||!lensSvg||lenses.has(e))return;lenses.set(e,{id:'lens'+(++lensId)});lensWatch.observe(e);buildLens(e)}
 /* the refraction is the costliest part of the glass, and the browser redraws it on every frame while something inside a panel scrolls,
    so it pauses during a panel's scroll (not the page's own, which moves the panels anyway) */
@@ -113,6 +113,9 @@ for(const k in v)G.setProperty('--'+k,'rgba(255,255,255,'+mix(...v[k]).toFixed(3
 G.setProperty('--lfi','rgba(255,255,255,'+Math.max(dark?.03:.06,mix(...v.lf)-mix(...v.p1)*.9).toFixed(3)+')');
 const blur=lerp(BL).toFixed(1)+'px',ref=mix(.2,.3,1);
 G.setProperty('--blur',blur);
+G.setProperty('--fblur',Math.max(parseFloat(blur),18)+'px');
+G.setProperty('--fp1','rgba(255,255,255,'+Math.max(mix(...v.p1),dark?.16:.6).toFixed(3)+')');
+G.setProperty('--fp2','rgba(255,255,255,'+Math.max(mix(...v.p2),dark?.09:.34).toFixed(3)+')');
 G.setProperty('--sat',mix(180,180,100).toFixed(0)+'%');
 G.setProperty('--bw',mix(1.275,1.275,2.04).toFixed(2)+'px');
 G.setProperty('--ref',ref.toFixed(2));
@@ -151,6 +154,8 @@ const PRESETS=[
 let bg={type:'default'},wall='';
 try{wall=localStorage.getItem(WALL)||''}catch(e){}
 const mixHex=(a,b,k)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.substr(i,2),16)*k+parseInt(b.substr(i,2),16)*(1-k)).toString(16).padStart(2,'0')).join('');
+const softStop=c=>dark?mixHex(c,'#1a1c22',.5):mixHex(c,'#ffffff',.8),gPrev=a=>a.map(softStop);
+const presetDot=p=>dark?(p.dark?mixHex(p.dark[1],p.dark[0],.85):'#27344a'):p.dot;
 let lastBgType='';
 function paintBg(){
 const G=$('gn').style;
@@ -164,7 +169,7 @@ if(c){base=c[0];G.backgroundImage=c.length>1?'radial-gradient(circle at 12% 18%,
 base=dark?mixHex(bg.color,'#1a1c22',.28):mixHex(bg.color,'#ffffff',.55);G.backgroundImage='none'
 }else if(bg.type==='grad'&&Array.isArray(bg.stops)&&bg.stops.length>=2){
 const ok=bg.stops.filter(c=>/^#[0-9a-f]{6}$/i.test(c)).slice(0,3);
-if(ok.length>=2){const soft=c=>dark?mixHex(c,'#1a1c22',.5):mixHex(c,'#ffffff',.8),st=ok.map(soft);base=st[0];const fresh=lastBgType!=='grad';
+if(ok.length>=2){const st=ok.map(softStop);base=st[0];const fresh=lastBgType!=='grad';
 if(fresh)G.transition='none';
 G.setProperty('--ga',st[0]);G.setProperty('--gb',st[1]);G.setProperty('--gc',st[2]||st[1]);G.setProperty('--gang',((+bg.ang)%360||0)+'deg');
 G.backgroundImage='linear-gradient(var(--gang),var(--ga),var(--gb),var(--gc))';
@@ -190,14 +195,14 @@ function setBg(next){fadeBg();bg=next;$('bgmsg').textContent='';paintBg();bgPick
 function bgPicker(){
 const P=$('bgs'),h0=P.offsetHeight;queueMicrotask(()=>{if(h0)slide(P,h0,P.offsetHeight,220)});P.textContent='';
 const swatch=(label,fill,on,fn)=>{const b=btn(null,fn,'dot'+(on?' on':''));b.style.setProperty('background',fill,'important');b.title=label;b.setAttribute('aria-label',label+' background');b.setAttribute('aria-pressed',on);P.append(b)};
-PRESETS.forEach(p=>swatch(p.name,p.dot,p.id==='default'?bg.type==='default':bg.type==='preset'&&bg.id===p.id,()=>setBg(p.id==='default'?{type:'default'}:{type:'preset',id:p.id})));
+PRESETS.forEach(p=>swatch(p.name,presetDot(p),p.id==='default'?bg.type==='default':bg.type==='preset'&&bg.id===p.id,()=>setBg(p.id==='default'?{type:'default'}:{type:'preset',id:p.id})));
 const spec=el('label',null,'spec'+(bg.type==='color'?' on':'')),inp=el('input');inp.type='color';inp.value=bg.color||'#b9cdea';inp.setAttribute('aria-label','Custom background color');spec.title='Custom color';
 inp.oninput=()=>{bg={type:'color',color:inp.value};paintBg();spec.classList.add('on');P.querySelectorAll('.dot').forEach(d=>d.classList.remove('on'))};
 inp.onchange=()=>bgPicker();
 spec.append(inp);P.append(spec);
 const GR=[['#f2b8d2','#b8cdf2'],['#ffd8a8','#f4a6c6'],['#a8e6cf','#a8c8f0'],['#c9b6f2','#f2b8d2'],['#fbe3a1','#f6a5a5'],['#9ec5f0','#c6f0e0','#f0d9f6']];
 const gk=Array.isArray(bg.stops)?bg.stops:GR[0];
-swatch('Gradient','linear-gradient(135deg,'+gk.slice(0,3).join(',')+')',bg.type==='grad',()=>setBg({type:'grad',stops:gk.slice(0,3),ang:bg.ang==null?135:bg.ang}));
+swatch('Gradient','linear-gradient(135deg,'+gPrev(gk.slice(0,3)).join(',')+')',bg.type==='grad',()=>setBg({type:'grad',stops:gk.slice(0,3),ang:bg.ang==null?135:bg.ang}));
 if(wall)swatch('Your picture','url("'+wall+'") center/cover',bg.type==='image',()=>setBg({type:'image',t:bg.t||1}));
 P.append(ibtn('photo-plus','Upload a picture',()=>$('file').click(),'ghost'));
 if(wall)P.append(ibtn('trash','Remove your picture',()=>{wall='';try{localStorage.removeItem(WALL)}catch(e){}setBg(bg.type==='image'?{type:'default'}:bg)}));
@@ -216,7 +221,7 @@ inp.oninput=()=>{bg.stops[i]=inp.value;g.style.background=inp.value;paintBg();pa
 if(bg.stops.length<3){const a=ibtn('plus','Add a third color',()=>{bg.stops.splice(1,0,mixHex(bg.stops[0],bg.stops[1],.5));gradEditor(GR);paintBg();save()},'ghost');stops.append(a)}
 else{const r=ibtn('minus','Remove the middle color',()=>{bg.stops.splice(1,1);gradEditor(GR);paintBg();save()},'ghost');stops.append(r)}
 const gp=el0('div','gp');
-GR.forEach(p=>{const d=btn(null,()=>{bg.stops=p.slice();gradEditor(GR);paintBg();save();paintGrad(host)},'dot');d.style.setProperty('background','linear-gradient(135deg,'+p.join(',')+')','important');d.title='Preset';d.setAttribute('aria-label','Gradient preset');gp.append(d)});
+GR.forEach(p=>{const d=btn(null,()=>{bg.stops=p.slice();gradEditor(GR);paintBg();save();paintGrad(host)},'dot');d.style.setProperty('background','linear-gradient(135deg,'+gPrev(p).join(',')+')','important');d.title='Preset';d.setAttribute('aria-label','Gradient preset');gp.append(d)});
 const ang=el0('label','ang'),rg=el('input');rg.type='range';rg.min=0;rg.max=360;rg.step=5;rg.value=bg.ang==null?135:bg.ang;rg.setAttribute('aria-label','Gradient angle');
 const av=el('span',rg.value+'°',null,'min-width:34px;text-align:right');
 rg.oninput=()=>{bg.ang=+rg.value;av.textContent=rg.value+'°';paintBg();paintGrad(host)};rg.onchange=()=>save();
@@ -227,7 +232,7 @@ paintGrad(host)
 }
 function paintGrad(host){
 const sw=document.querySelector('#bgs button.dot[aria-label="Gradient background"]');
-if(sw)sw.style.setProperty('background','linear-gradient('+(bg.ang==null?135:bg.ang)+'deg,'+bg.stops.join(',')+')','important')
+if(sw)sw.style.setProperty('background','linear-gradient('+(bg.ang==null?135:bg.ang)+'deg,'+gPrev(bg.stops).join(',')+')','important')
 }
 $('file').onchange=()=>{
 const file=$('file').files[0];$('file').value='';if(!file)return;
@@ -260,7 +265,7 @@ function applyTheme(){
 const next=theme==='dark'||(theme==='system'&&mq.matches);
 showTheme();
 if(next===dark)return;dark=next;
-requestAnimationFrame(()=>requestAnimationFrame(()=>{fadeBg();$('gn').classList.toggle('dark',dark);document.documentElement.classList.toggle('dark',dark);paint();paintBg();logo()}))
+requestAnimationFrame(()=>requestAnimationFrame(()=>{fadeBg();$('gn').classList.toggle('dark',dark);document.documentElement.classList.toggle('dark',dark);paint();paintBg();bgPicker();logo()}))
 }
 $('sw').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
 theme=b.dataset.v;applyTheme();

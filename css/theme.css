@@ -89,7 +89,8 @@
 #gn .act{opacity:0}
 #gn .task:hover .act,#gn .task:has(:focus-visible) .act,#gn .card:hover .act,#gn .card:has(:focus-visible) .act,#gn .row:hover .act,#gn .row:has(:focus-visible) .act{opacity:1}
 @media (hover:none){#gn .act{opacity:1}}
-#gn.dark .cat{filter:brightness(1.55)}
+#gn .cat{color:color-mix(in oklab,var(--cc),#000 40%)}
+#gn.dark .cat{color:var(--cc);filter:brightness(1.55)}
 #gn.dark .fc>button.main .ti,#gn.dark #body .bar>button[aria-label='Icon color'] .ti{filter:brightness(1.55)}
 .chead{display:flex;align-items:center;gap:6px;margin:0;padding:12px 0 5px;min-height:41px}
 #gn button.dot{width:18px;height:18px;padding:0;flex:none;border-radius:50%;border:1.7px solid var(--edge);margin:0 3px}
@@ -134,4 +135,4 @@
 @keyframes fromB{from{opacity:0;transform:translateY(40px)}}
 @keyframes fromT{from{opacity:0;transform:translateY(-40px)}}
 @keyframes up{from{opacity:0;transform:translateY(8px)}}
-@media (prefers-reduced-motion:reduce){#gn *{animation:none!important;transition:none!important}}
+@media (prefers-reduced-motion:reduce){#gn,#gn *,#gn *::before,#gn *::after{animation:none!important;transition:none!important}}
