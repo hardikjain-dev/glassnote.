@@ -90,9 +90,8 @@ if(toEv)ks.forEach(placeEvent)
 /* menus for an event's time and for reminders, in the same style as the repeat menu */
 function menuAt(a,m,onEnter){
 $('gn').append(m);
-const place=()=>{const r=a.getBoundingClientRect(),w=m.offsetWidth,h=m.offsetHeight;m.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+'px';m.style.top=(r.bottom+8+h>innerHeight-8&&r.top-8-h>8?r.top-8-h:r.bottom+8)+'px'};
-place();cmenu=m;m._place=place;
-if(!still()){m.animate([{opacity:0,transform:'scale(.9) translateY(-6px)'},{opacity:1,transform:'none'}],{duration:240,easing:'cubic-bezier(.3,1.3,.5,1)'});[...m.children].forEach((c,i)=>c.animate([{opacity:0,transform:'translateY(-4px)'},{opacity:getComputedStyle(c).opacity,transform:'none'}],{duration:220,delay:20+i*18,easing:'ease-out',fill:'backwards'}))}
+const place=()=>popPlace(m,a);
+place();cmenu=m;m._place=place;popIn(m);
 m._o=e=>{if(!m.contains(e.target)&&!a.contains(e.target))closeMenu()};
 m._k=e=>{if(e.key==='Escape'){e.stopPropagation();closeMenu()}else if(e.key==='Enter'&&onEnter&&m.contains(document.activeElement)&&document.activeElement.tagName!=='BUTTON'){e.preventDefault();onEnter()}};
 document.addEventListener('pointerdown',m._o,true);document.addEventListener('keydown',m._k,true)

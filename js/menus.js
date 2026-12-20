@@ -1,5 +1,16 @@
 const PAL=['#e5534b','#f08c35','#e6b422','#4caf7a','#2bb3a3','#4a8df0','#6b6ee0','#a55eea','#e86aa8','#a0785a','#7b8794','#2f3a4a'];
 let cmenu=null,cfmClose=null;
+/* every dropdown popup opens the same way: right edge a fixed overhang past its button (like settings, so it sits left of the button),
+   below it (above if there is no room), springing out from the button */
+const POP_OVER=36;
+function popPlace(m,a){const r=a.getBoundingClientRect(),w=m.offsetWidth,h=m.offsetHeight;
+const x=Math.max(8,Math.min(innerWidth-w-8,r.right+POP_OVER-w));
+m.style.left=x+'px';m.style.top=(r.bottom+8+h>innerHeight-8&&r.top-8-h>8?r.top-8-h:r.bottom+8)+'px';
+m.style.transformOrigin=Math.round(r.left+r.width/2-x)+'px '+(r.top>parseFloat(m.style.top)?'100%':'0')}
+function popIn(m){if(still())return;
+m.animate([{opacity:0,transform:'scale(.9) translateY(-6px)'},{opacity:1,transform:'none'}],{duration:240,easing:'cubic-bezier(.3,1.3,.5,1)'});
+[...m.children].forEach((c,i)=>c.animate([{opacity:0,transform:'translateY(-4px)'},{opacity:getComputedStyle(c).opacity,transform:'none'}],{duration:220,delay:20+i*18,easing:'ease-out',fill:'backwards'}))}
+
 function closeMenu(){const m=cmenu;if(!m)return;cmenu=null;document.removeEventListener('pointerdown',m._o,true);document.removeEventListener('keydown',m._k,true);if(still()){m.remove();return}m.animate([{opacity:1,transform:'none'},{opacity:0,transform:'scale(.92) translateY(-4px)'}],{duration:140,easing:'ease-in',fill:'forwards'}).onfinish=()=>m.remove()}
 /* f can be one note/folder or a list of them (the selection bar) */
 function colorMenu(a,f0,after){
@@ -14,10 +25,7 @@ inp.oninput=()=>{set(inp.value);save();spec.classList.add('on');m.querySelectorA
 spec.append(inp);m.append(spec);
 const no=btn(null,()=>pickC(null),'dot none'+(fs.every(x=>!x.col)?' on':''));no.title='No color';no.setAttribute('aria-label','No color');m.append(no);
 $('gn').append(m);
-const r=a.getBoundingClientRect(),w=m.offsetWidth;
-m.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+'px';m.style.top=(r.bottom+8)+'px';
-cmenu=m;
-if(!still()){m.animate([{opacity:0,transform:'scale(.9) translateY(-6px)'},{opacity:1,transform:'none'}],{duration:220,easing:'cubic-bezier(.3,1.4,.5,1)'});[...m.children].forEach((c,i)=>c.animate([{transform:'scale(.3)',opacity:0},{transform:'none',opacity:1}],{duration:260,delay:30+i*16,easing:'cubic-bezier(.3,1.5,.5,1)',fill:'backwards'}))}
+popPlace(m,a);cmenu=m;popIn(m);
 m._o=e=>{if(!m.contains(e.target)&&!a.contains(e.target))closeMenu()};
 m._k=e=>{if(e.key==='Escape'){e.stopPropagation();closeMenu()}};
 document.addEventListener('pointerdown',m._o,true);document.addEventListener('keydown',m._k,true)
@@ -65,9 +73,8 @@ const h0=m.offsetHeight;m.append(cu);place();
 if(!still()){m.animate([{height:h0+'px'},{height:m.offsetHeight+'px'}],{duration:260,easing:'cubic-bezier(.3,1.1,.4,1)'});cu.animate([{opacity:0,transform:'translateY(-6px)'},{opacity:1,transform:'none'}],{duration:240,delay:40,easing:'ease-out',fill:'backwards'})}
 num.focus({preventScroll:true});num.select()};
 $('gn').append(m);
-const place=()=>{const r=a.getBoundingClientRect(),w=m.offsetWidth,h=m.offsetHeight;m.style.left=Math.max(8,Math.min(innerWidth-w-8,r.right-w))+'px';m.style.top=(r.bottom+8+h>innerHeight-8&&r.top-8-h>8?r.top-8-h:r.bottom+8)+'px'};
-place();cmenu=m;
-if(!still()){m.style.transformOrigin='top right';m.animate([{opacity:0,transform:'scale(.9) translateY(-6px)'},{opacity:1,transform:'none'}],{duration:240,easing:'cubic-bezier(.3,1.3,.5,1)'});[...m.children].forEach((c,i)=>c.animate([{opacity:0,transform:'translateY(-4px)'},{opacity:getComputedStyle(c).opacity,transform:'none'}],{duration:220,delay:20+i*18,easing:'ease-out',fill:'backwards'}))}
+const place=()=>popPlace(m,a);
+place();cmenu=m;popIn(m);
 m._o=e=>{if(!m.contains(e.target)&&!a.contains(e.target))closeMenu()};
 m._k=e=>{if(e.key==='Escape'){e.stopPropagation();closeMenu()}else if(e.key==='Enter'&&cu.isConnected&&cu.contains(document.activeElement)&&document.activeElement.tagName!=='BUTTON'){e.preventDefault();cu.querySelector('.rgo').click()}};
 document.addEventListener('pointerdown',m._o,true);document.addEventListener('keydown',m._k,true)
