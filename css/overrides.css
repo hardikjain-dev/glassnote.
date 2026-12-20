@@ -567,3 +567,18 @@ html.nosb #gn #setin{padding-right:var(--sp,16px)}
 
 /* floating surfaces keep a minimum tint/blur so clear glass never lets page text compete with them */
 #gn #set,#gn #mv,#gn .cmenu,#gn .gate .g{--blur:var(--fblur,18px);--p1:var(--fp1,rgba(255,255,255,.55));--p2:var(--fp2,rgba(255,255,255,.3))}
+/* notes top bar: circular buttons inside the group pills so hover bubbles are concentric with the pill */
+#gn .bgrp button.ghost{width:28px;height:28px;border-radius:50%}
+#gn .bgrp button.ghost.lbl{border-radius:999px}
+#gn .nside{display:flex;align-items:center;gap:6px;flex:1 1 0;min-width:0}
+#gn .nside.nr{justify-content:flex-end}
+/* expanding + (same spring as the add-a-task bubble) */
+#gn .cplus{overflow:hidden;gap:0}
+#gn .cplus .cx{display:flex;align-items:center;gap:2px;width:0;overflow:hidden;opacity:0;transition:width .45s cubic-bezier(.3,1.15,.5,1),opacity .2s}
+#gn .cplus.open .cx{opacity:1}
+#gn .cplus .cpb .ti{transition:transform .45s cubic-bezier(.3,1.15,.5,1)}
+#gn .cplus.open .cpb .ti{transform:rotate(90deg)}
+/* tiles/list toggle: both icons stacked, they turn into each other */
+#gn button.vbtn{position:relative}
+#gn button.vbtn .vi{position:absolute;left:50%;top:50%;margin:-9px 0 0 -9px;display:flex;align-items:center;justify-content:center;width:18px;height:18px}
+@media (pointer:coarse){#gn .bgrp button.ghost{width:34px;height:34px}}

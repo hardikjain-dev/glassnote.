@@ -56,19 +56,23 @@ if(folder){
 const name=el('input',null,null,'height:30px;padding:0 12px;width:140px');name.type='text';name.value=folder.name;name.setAttribute('aria-label','Folder name');name.oninput=()=>folder.name=name.value;
 const up=folders.find(f=>f.id===parentOf(folder));
 const bk=btn('‹ '+(up?(up.name||'Untitled'):'All files'),()=>go(up?up.id:null));bk.dataset.drop=up?String(up.id):'';
-const fs=ibtn('star',folder.s?'Remove star':'Star folder',()=>{folder.s=!folder.s;fs.classList.toggle('on',folder.s);fs.firstChild.replaceWith(starSvg(!!folder.s));fs.title=folder.s?'Remove star':'Star folder';if(!still())fs.firstChild.animate([{transform:'scale(.55) rotate(-30deg)'},{transform:'scale(1.3) rotate(10deg)',offset:.55},{transform:'none'}],{duration:360,easing:'ease-out'});save()},'ghost star nstar'+(folder.s?' on':''));
-fs.firstChild.replaceWith(starSvg(!!folder.s));
-const pal=ibtn('palette','Icon color',()=>colorMenu(pal,folder,()=>{pal.style.color=folder.col||''}),'ghost');if(folder.col)pal.style.color=folder.col;
-const dl=ibtn('trash','Delete folder (its notes and folders move up one level)',()=>ask('Delete "'+(folder.name||'Untitled')+'"?','The notes and folders inside it move up one level.','Delete',()=>{const to=parentOf(folder);deleteFolder(folder);go(to)}));
-const fa=el('span',null,'bgrp');fa.setAttribute('role','group');fa.setAttribute('aria-label','This folder');fa.append(fs,pal,dl);
-bar.append(bk,name,fa)
+bar.append(bk,name)
 }
-const cg=el('span',null,'bgrp');cg.setAttribute('role','group');cg.setAttribute('aria-label','Create');
-{const nn=ibtn('file-plus','New note',newNote,'ghost'),nv=ibtn('microphone','New voice note',newVoice,'ghost'),nf=ibtn('folder-plus','New folder',()=>{const f={id:uid++,name:'New folder',p:cur};folders.push(f);go(f.id)},'ghost');cg.append(nn,nv,nf)}
+/* one + that opens into folder, note and voice note (the add-a-task bubble's spring) */
+const cg=el('span',null,'bgrp cplus');cg.setAttribute('role','group');cg.setAttribute('aria-label','Create');
+{const cx=el('span',null,'cx'),pl=ibtn('plus','Create',()=>{if(!COARSE.matches&&!cg.classList.contains('open'))return;cset(!cg.classList.contains('open'))},'ghost cpb');
+const nf=ibtn('folder-plus','New folder',()=>{const f={id:uid++,name:'New folder',p:cur};folders.push(f);go(f.id)},'ghost'),nn=ibtn('file-plus','New note',newNote,'ghost'),nv=ibtn('microphone-plus','New voice note',newVoice,'ghost');
+cx.append(nf,nn,nv);cg.append(pl,cx);
+let out=null;const cset=o=>{cg.classList.toggle('open',o);cx.style.width=o?cx.scrollWidth+'px':'';pl.setAttribute('aria-expanded',String(o));cx.querySelectorAll('button').forEach(b=>b.tabIndex=o?0:-1);if(out){document.removeEventListener('pointerdown',out);out=null}if(o&&COARSE.matches){out=e=>{if(!cg.contains(e.target))cset(false)};document.addEventListener('pointerdown',out)}};
+pl.setAttribute('aria-expanded','false');cx.querySelectorAll('button').forEach(b=>b.tabIndex=-1);
+cx.style.setProperty('--n','3');
+if(!COARSE.matches){cg.onmouseenter=()=>cset(true);cg.onmouseleave=()=>{if(!cg.contains(document.activeElement)||!document.activeElement.matches(':focus-visible'))cset(false)}}
+cg.addEventListener('focusin',e=>{if(e.target.matches(':focus-visible'))cset(true)});cg.addEventListener('focusout',e=>{if(!cg.contains(e.relatedTarget)&&!cg.matches(':hover'))cset(false)})}
 bar.append(cg);
+
 let G=items();
 const setView=g=>{
-if(grid===g||swapBusy)return;grid=g;gb.classList.toggle('on',g);lb.classList.toggle('on',!g);
+if(grid===g||swapBusy)return;grid=g;vset(true);
 if(still()){const next=items();G.replaceWith(next);G=next;return}
 const old=[...G.querySelectorAll('.card,.row')],h0=B.offsetHeight,G0=G;swapBusy=true;
 old.slice(0,14).forEach((x,i)=>x.animate([{opacity:1,transform:'none'},{opacity:0,transform:'scale(.96) translateY(-6px)'}],{duration:150,delay:i*14,easing:'ease-in',fill:'forwards'}));
@@ -79,13 +83,23 @@ const h1=B.offsetHeight;if(h0&&h1&&Math.abs(h0-h1)>1){const a=slide(B,h0,h1,300)
 [...G.querySelectorAll('.card,.row')].slice(0,14).forEach((x,i)=>x.animate([{opacity:0,transform:'translateY(14px) scale(.96)'},{opacity:1,transform:'none'}],{duration:380,delay:i*38,easing:spring,fill:'backwards'}))
 },150+Math.min(old.length,14)*14)
 };
-const gb=ibtn('layout-grid','Grid view',()=>setView(true),grid?'ghost on':'ghost'),lb=ibtn('list','List view',()=>setView(false),grid?'ghost':'ghost on');
+/* one button flips between tiles and list; the icon shown is the view a press switches to, and the two turn into each other */
+const vb=ibtn('layout-grid','',()=>setView(!grid),'ghost vbtn');vb.firstChild.remove();
+const vg=icon('layout-grid'),vl=icon('list');vg.className+=' vi';vl.className+=' vi';vb.append(vg,vl);
+const vset=an=>{const t=grid?'Switch to list view':'Switch to tile view';vb.title=t;vb.setAttribute('aria-label',t);
+const show=grid?vl:vg,hide=grid?vg:vl;
+if(!an||still()){show.style.cssText='opacity:1;transform:none';hide.style.cssText='opacity:0;transform:scale(.4) rotate(-90deg)';return}
+show.getAnimations().forEach(x=>x.cancel());hide.getAnimations().forEach(x=>x.cancel());
+const o={duration:380,easing:'cubic-bezier(.3,1.15,.5,1)',fill:'forwards'};
+hide.animate([{opacity:1,transform:'none'},{opacity:0,transform:'scale(.4) rotate(-90deg)'}],{...o,duration:220,easing:'ease-in'});
+show.animate([{opacity:0,transform:'scale(.4) rotate(90deg)'},{opacity:1,transform:'none'}],{...o,delay:60})};
+vset(false);
 const sv=ibtn('star','Show only starred',()=>starSwap(),'ghost star'+(starView?' on':''));sv.firstChild.replaceWith(starSvg(starView));
 /* which kind of note to show: everything, written notes only, or voice notes only (the last two list every folder at once) */
 const ks=el('div',null,'seg kseg');ks.setAttribute('role','radiogroup');ks.setAttribute('aria-label','Show');ks.dataset.v={all:'a',n:'b',v:'c'}[kindView];ks.append(el('span',null,'kn'));
 [['all','a','files','All notes and folders'],['n','b','file-text','Written notes'],['v','c','microphone','Voice notes']].forEach(([k,v,ic,lab])=>{const o=btn(null,()=>{if(kindView===k)return;haptic('toggle');ks.dataset.v=v;ks.querySelectorAll('.opt').forEach(x=>x.setAttribute('aria-checked',String(x===o)));setTimeout(()=>kindSwap(k),still()?0:140)},'opt');o.setAttribute('role','radio');o.dataset.v=v;o.setAttribute('aria-checked',String(kindView===k));o.title=lab;o.setAttribute('aria-label',lab);o.append(icon(ic));if(PAGE.matches)o.append(' '+{all:'All',n:'Notes',v:'Voice'}[k]);ks.append(o)});
 /* phones: the switch gets its own full-width row under the buttons, with words */
-if(PAGE.matches){ks.classList.add('kfull');bar.append(el('span',null,null,'flex:1'),sv,gb,lb,ks)}else bar.append(el('span',null,null,'flex:1'),ks,sv,gb,lb);
+if(PAGE.matches){ks.classList.add('kfull');bar.append(el('span',null,null,'flex:1'),sv,vb,ks)}else{const L=el('span',null,'nside');while(bar.firstChild)L.append(bar.firstChild);const Rr=el('span',null,'nside nr');Rr.append(sv,vb);bar.append(L,ks,Rr)}
 nsb=buildNSel();B.append(bar,nsb,G);
 return}
 const n=notes.find(x=>x.id===active);
