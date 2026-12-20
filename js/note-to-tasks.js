@@ -41,7 +41,7 @@ document.addEventListener('pointerup',()=>{if(selDown){selDown=false;setTimeout(
 document.addEventListener('pointercancel',()=>{selDown=false;selQueue()},true);
 SEL.onclick=()=>{
 const x=selLines();if(!x||selBusy)return;
-const day=iso(new Date()),c=(cats.find(k=>!k.h)||cats[0]).id;
+const day=iso(new Date()),c=(cats.find(k=>!k.h)||cat0()).id;
 x.ls.forEach(t=>tasks.push({t,c,d:day,done:false}));
 save();draw();selDoneKey=x.ls.join('\n');
 selBusy=true;selLabel.textContent=x.ls.length>1?'Added '+x.ls.length+' tasks to Today':'Added to Today';

@@ -336,7 +336,7 @@ try{localStorage.setItem(KEY,s);lastSaved=s}catch(e){}
 if(onSaved)onSaved()
 }
 const FACTORY=snapshot();
-if(saved&&Array.isArray(saved.tasks)&&Array.isArray(saved.cats)&&saved.cats.length&&Array.isArray(saved.notes)&&Array.isArray(saved.folders)){
+if(saved&&Array.isArray(saved.tasks)&&Array.isArray(saved.cats)&&Array.isArray(saved.notes)&&Array.isArray(saved.folders)){
 ({cats,tasks,notes,folders,uid,nextColor,grid}=saved);reps=cleanReps(saved.reps);
 autoMove=saved.autoMove===true;simple=saved.simple===true;
 theme=['light','dark','system'].includes(saved.theme)?saved.theme:saved.dark?'dark':'system';
@@ -456,6 +456,8 @@ card.animate([{transform:'scale(.9) translateY(10px)',opacity:0},{transform:'non
 }
 }
 const small=(label,fn)=>{const b=btn(label,fn,'ghost small');b.type='button';return b};
+/* a back arrow in the card's top-left corner, like the calendar's arrows */
+const gateBack=fn=>{const b=ibtn('chevron-left','Back',()=>{say('');fn()},'ghost gback');b.type='button';$('gatein').append(b);return b};
 const skip=()=>{store.set(SKIP,'1');closeGate()};
 const signInGate=()=>{openGate('Sign in to keep your tasks and notes on every device.',[['Continue with Google',signIn,'on'],['Use email and password',()=>{say('');emailGate(false)}],['Continue without an account',skip]]);const first=$('gatein').querySelector('button');first.prepend(icon('brand-google'));$('gatein').classList.add('choices')};
 
@@ -476,7 +478,7 @@ function field(form,type,label,auto){const w=el('label',null,'fl'),i=el('input')
 function gateForm(){const form=el('form');form.noValidate=true;$('gatein').insertBefore(form,$('gatemsg'));return form}
 function submit(form,label,cls){const b=el('button',label,cls||'on');b.type='submit';form.append(b);return b}
 function emailGate(create,typed){
-openGate(create?'Create your account':'Sign in with email',[]);
+openGate(create?'Create your account':'',[]);
 const form=gateForm();
 const email=field(form,'email','Email','email'),pass=field(form,'password',create?'Password (8+ characters)':'Password',create?'new-password':'current-password');
 const again=create?field(form,'password','Repeat password','new-password'):null;
@@ -485,7 +487,7 @@ if(!create){const f=small('Forgot password?',()=>{say('');forgotGate(email.value
 const go=submit(form,create?'Create account':'Sign in');
 const links=el('div',null,'links');
 links.append(small(create?'I already have an account':'Create an account',()=>{say('');emailGate(!create,email.value)}));
-links.append(small('Back',()=>{say('');signInGate()}));
+gateBack(()=>signInGate());
 form.append(links);
 form.onsubmit=async e=>{
 e.preventDefault();
@@ -505,7 +507,7 @@ function forgotGate(typed){
 openGate("Reset your password. We'll email you a link to choose a new one.",[]);
 const form=gateForm(),email=field(form,'email','Email','email');email.value=typed||'';
 const go=submit(form,'Send reset link');
-form.append(small('Back to sign in',()=>{say('');emailGate(false,email.value)}));
+gateBack(()=>emailGate(false,email.value));
 form.onsubmit=async e=>{
 e.preventDefault();
 const to=email.value.trim();if(!to){say('Type your email first.');return}
@@ -657,7 +659,7 @@ $('gatein').insertBefore(form,$('gatemsg'));if(input)input.focus({preventScroll:
 /* load account data into the page without reloading it */
 function apply(json){
 let d;try{d=JSON.parse(json)}catch(e){return}
-if(!d||!Array.isArray(d.tasks)||!Array.isArray(d.cats)||!d.cats.length||!Array.isArray(d.notes)||!Array.isArray(d.folders))return;
+if(!d||!Array.isArray(d.tasks)||!Array.isArray(d.cats)||!Array.isArray(d.notes)||!Array.isArray(d.folders))return;
 ({cats,tasks,notes,folders,uid,nextColor,grid}=d);reps=cleanReps(d.reps);
 autoMove=d.autoMove===true;simple=d.simple===true;stab='all';rollOver();paintMove();paintMode(true);
 open=open.filter(id=>notes.some(n=>n.id===id));if(!open.includes(active))active=null;
@@ -801,7 +803,7 @@ const rows=[...$('list').querySelectorAll('.task')].filter(r=>ks.includes(r._k))
 const cell=$('cal').querySelector('button[data-d="'+to+'"]')||$('tod');
 if(still()||!rows.length||!cell){done();return}
 const cr=cell.getBoundingClientRect(),tx=cr.left+cr.width/2,ty=cr.top+cr.height/2;
-const at=(x,y)=>'translate('+x+'px,'+y+'px) translate(-50%,-50%)',col=k=>(cats.find(x=>x.id===k.c)||cats[0]).color;
+const at=(x,y)=>'translate('+x+'px,'+y+'px) translate(-50%,-50%)',col=k=>(cats.find(x=>x.id===k.c)||cat0()).color;
 const T=660,gap=70,bubbles=[];
 const cols=[...new Set(ks.map(col))];
 cell.style.setProperty('--dc',cols.length===1?cols[0]:'#8794a8');cell.classList.add('drop');
@@ -1169,7 +1171,7 @@ B.addEventListener('pointerdown',e=>{
 if(sorting||e.button!==0||!e.isPrimary||active!==null)return;
 const w=e.target.closest('.card,.row');if(!w||!w._it||e.target.closest('.act'))return;
 const touch=e.pointerType!=='mouse';
-const st={x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,px:e.clientX,on:false,wait:false,timer:0,tgt:null,hot:null,L:[],raf:0};
+const st={x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,px:e.clientX,on:false,wait:false,timer:0,tgt:null,hot:null,L:[],raf:0,v:0};
 let els=[w];sorting=true;
 const all=()=>[...B.querySelectorAll('.card,.row')].filter(x=>x._it);
 const hot=t=>{const c=t&&t.el;if(st.hot&&st.hot!==c)st.hot.classList.remove('dropin');if(c)c.classList.add('dropin');st.hot=c||null;st.tgt=t||null};
@@ -1177,9 +1179,11 @@ const its=()=>els.map(x=>x._it);
 const ctr=r=>[r.left+r.width/2,r.top+r.height/2];
 const tf=(x,y,r,k)=>'translate('+x+'px,'+y+'px) translate(-50%,-50%) rotate('+r+'deg) scale('+k+')';
 const frame=()=>{
-st.L.forEach(l=>{
-{const a=fk(l.k);l.x+=(st.x+l.ox-l.x)*a;l.y+=(st.y+l.oy-l.y)*a}
-const lag=l.x-(st.x+l.ox),rot=l.rot+Math.max(-14,Math.min(14,-lag*.22));
+/* the front card stays under the pointer and only leans with its speed; the cards behind follow on stiff springs */
+const vx=st.x-st.px;st.px=st.x;st.v+=(Math.max(-4,Math.min(4,vx*.2))-st.v)*fk(.18);
+st.L.forEach((l,i)=>{
+if(!i){l.x=st.x;l.y=st.y}else{const a=fk(l.k);l.x+=(st.x+l.ox-l.x)*a;l.y+=(st.y+l.oy-l.y)*a}
+const lag=l.x-(st.x+l.ox),rot=l.rot+st.v+Math.max(-6,Math.min(6,-lag*.1));
 l.s+=((st.tgt?.88:1)-l.s)*fk(.2);
 l.e.style.transform=tf(l.x,l.y,rot,l.s)
 });
@@ -1195,7 +1199,7 @@ const h=el0('div','ngh'+(i?' back':'')),c=el0('div','ngc');
 c.append(icon(isF?'folder':'file-text'),el0('span','nl',label));h.append(c);
 if(!i&&n>1){const b=el0('span','ngn',n);h.append(b);if(!still())b.animate([{transform:'scale(.3)',opacity:0},{transform:'scale(1.25)',opacity:1,offset:.6},{transform:'scale(1)',opacity:1}],{duration:320,delay:60,easing:'ease-out',fill:'backwards'})}
 h.style.transform=tf(st.x,st.y,0,1);$('gn').append(h);
-st.L[i]={e:h,x:st.x,y:st.y,ox:i*7,oy:i*7,k:[.4,.27,.19][i],rot:[0,3.5,-3][i],s:1};
+st.L[i]={e:h,x:st.x,y:st.y,ox:i*7,oy:i*7,k:[1,.5,.36][i],rot:[0,3,-2.5][i],s:1};
 if(!still())c.animate([{transform:'scale(.6)',opacity:0},{transform:'none',opacity:1}],{duration:240,easing:'cubic-bezier(.3,1.5,.5,1)'})
 }
 els.forEach(x=>{x.style.transition='opacity .2s';x.style.opacity='.35'});
@@ -1329,7 +1333,7 @@ items.forEach(it=>{if(hasKid(it))ids.set(it.o,uid++)});
 const byO=new Map(),merged=[];
 items.forEach(it=>{
 const par=it.p!=null?byO.get(it.p)||null:null;
-const k={t:it.t,c:par?par.c:(cats.some(c=>c.id===it.c)?it.c:cats[0].id),d:sel,done:!!it.done};if(it.x)Object.assign(k,it.x);
+const k={t:it.t,c:par?par.c:(cats.some(c=>c.id===it.c)?it.c:cat0().id),d:sel,done:!!it.done};if(it.x)Object.assign(k,it.x);
 if(it.s)k.s=true;
 /* a repeating task stays repeating. On a day its own series already lands on, it becomes (or merges into) that day's copy;
    elsewhere a cut one keeps its series and just changes day, and a copy starts its own series from here */
@@ -1431,7 +1435,7 @@ if(Array.isArray(items)&&items.every(i=>i&&typeof i.t==='string')){if(clip&&clip
 else{
 items=null;
 if(clip&&(!text||text===clip.text)){items=clip.items;cut=clip.cut}
-else if(text){const vis=cats.find(c=>!c.h)||cats[0];items=text.split(/\r?\n/).map(x=>x.trim()).filter(Boolean).slice(0,30).map(t=>({t:t.slice(0,300),c:vis.id,done:false,s:false,o:null,p:null}))}
+else if(text){const vis=cats.find(c=>!c.h)||cat0();items=text.split(/\r?\n/).map(x=>x.trim()).filter(Boolean).slice(0,30).map(t=>({t:t.slice(0,300),c:vis.id,done:false,s:false,o:null,p:null}))}
 }
 if(!items||!items.length)return;
 e.preventDefault();pasteTasks(items,cut)
@@ -1448,7 +1452,7 @@ $('bkfile').onchange=async()=>{
 const file=$('bkfile').files[0];$('bkfile').value='';if(!file)return;
 let text='',d=null;
 try{text=await file.text();d=JSON.parse(text)}catch(e){}
-if(!d||!Array.isArray(d.tasks)||!Array.isArray(d.cats)||!d.cats.length||!Array.isArray(d.notes)||!Array.isArray(d.folders)){bkSay("That file isn't a glassnote backup.");return}
+if(!d||!Array.isArray(d.tasks)||!Array.isArray(d.cats)||!Array.isArray(d.notes)||!Array.isArray(d.folders)){bkSay("That file isn't a glassnote backup.");return}
 settings(false);
 ask('Import this backup?','This replaces everything in glassnote on this device with the backup ('+d.tasks.length+' task'+(d.tasks.length===1?'':'s')+', '+d.notes.length+' note'+(d.notes.length===1?'':'s')+'). A safety copy of your current data is kept on this device.','Import',()=>{store.set(BACKUP,snapshot());apply(text);bkSay('Backup imported.')})
 };

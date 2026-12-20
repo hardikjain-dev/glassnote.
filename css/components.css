@@ -3,12 +3,12 @@
 #gn #set{right:max(16px,calc((100% - 760px) / 2));top:74px}
 #gn.still *{transition:none!important}
 /* press bounce, the same one the calendar days use, on every standalone button (uses "scale" so it stacks with the hover lift).
-   Pressing dips in .07s, letting go springs back in .32s. Tabs and switches keep their own. */
-#gn button{transition:transform .15s,background .15s,opacity .15s,scale .32s cubic-bezier(.3,1.5,.5,1)}
-#gn button.ghost{transition:background .2s,border-color .2s,box-shadow .2s,transform .15s,opacity .15s,scale .32s cubic-bezier(.3,1.5,.5,1)}
+   Pressing dips to 94% in .08s, letting go eases back in .22s with a hint of spring. Tabs and switches keep their own. */
+#gn button{transition:transform .15s,background .15s,opacity .15s,scale .22s cubic-bezier(.25,1.2,.5,1)}
+#gn button.ghost{transition:background .2s,border-color .2s,box-shadow .2s,transform .15s,opacity .15s,scale .22s cubic-bezier(.25,1.2,.5,1)}
 #gn #tT,#gn #tN{transition:background .2s,border-color .2s,box-shadow .2s,transform .15s,opacity .15s,scale .3s cubic-bezier(.3,2.2,.5,1)}
-#gn button:active{scale:.9;transition-duration:.15s,.15s,.15s,.07s}
-#gn button.ghost:active{scale:.9;transition-duration:.2s,.2s,.2s,.15s,.15s,.07s}
+#gn button:active{scale:.94;transition-duration:.15s,.15s,.15s,.08s}
+#gn button.ghost:active{scale:.94;transition-duration:.2s,.2s,.2s,.15s,.15s,.08s}
 #gn .row>button.main:active,#gn .card>button.main:active{scale:.97}
 /* no outline around text fields while typing */
 #gn input[type=text]:focus,#gn input[type=text]:focus-visible,#gn textarea:focus,#gn select:focus,#gn .rich:focus{outline:0}
@@ -44,7 +44,7 @@
 #bgmsg:not(:empty){font-size:12px;color:var(--soft);margin-top:6px}
 /* sign-in screen */
 .gate{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:16px}
-.gate::before{content:'';position:fixed;inset:0;background:rgba(150,165,190,.18);backdrop-filter:blur(max(2px,calc(var(--blur,14px)*.35)));-webkit-backdrop-filter:blur(max(2px,calc(var(--blur,14px)*.35)));pointer-events:none}
+.gate::before{content:'';position:fixed;inset:0;background:rgba(150,165,190,.18);backdrop-filter:blur(max(6px,calc(var(--blur,14px)*.35)));-webkit-backdrop-filter:blur(max(6px,calc(var(--blur,14px)*.35)));pointer-events:none}
 #gn .gate .g{display:flex;flex-direction:column;align-items:center;gap:10px;width:340px;max-width:100%;padding:28px 24px;text-align:center}
 .gate svg{overflow:visible;flex:none}
 .gate svg text{font-family:'Playfair Display',Georgia,serif;font-size:46px;font-weight:900;fill:#000;stroke:#000;stroke-width:.8px;stroke-linejoin:round}

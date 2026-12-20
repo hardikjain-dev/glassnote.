@@ -5,7 +5,7 @@ function closeMenu(){const m=cmenu;if(!m)return;cmenu=null;document.removeEventL
 function colorMenu(a,f0,after){
 const had=cmenu&&cmenu._a===a;closeMenu();if(had)return;
 const fs=Array.isArray(f0)?f0:[f0],f={col:fs.every(x=>x.col===fs[0].col)?fs[0].col:undefined},set=c=>{f.col=c;fs.forEach(x=>{if(c)x.col=c;else delete x.col})};
-const m=el0('div','cmenu');m._a=a;
+const m=el0('div','g cmenu');m._a=a;
 const done=()=>{if(after)after();else flip2(files)};
 const pickC=c=>{set(c);save();closeMenu();done()};
 swatches.forEach(c=>{const b=btn(null,()=>pickC(c),'dot'+(f.col===c?' on':''));b.style.setProperty('background',c,'important');b.setAttribute('aria-label','Icon color '+c);m.append(b)});
@@ -29,7 +29,7 @@ const had=cmenu&&cmenu._a===a;closeMenu();if(had)return;
 const ks=Array.isArray(k0)?k0:[k0],k=ks[0],many=ks.length>1;
 const rp0=repOf(k),sameRp=ks.every(x=>{const r=repOf(x);return !r===!rp0&&(!r||JSON.stringify(r.r)===JSON.stringify(rp0.r))}),rp=sameRp?rp0:null;
 const day=rp0?k.rd:k.d,[y,mo,d]=day.split('-').map(Number),dt=new Date(y,mo-1,d),dow=dt.getDay();
-const m=el0('div','cmenu rmenu');m._a=a;m.setAttribute('role','menu');
+const m=el0('div','g cmenu rmenu');m._a=a;m.setAttribute('role','menu');
 const same=R=>rp&&JSON.stringify({u:rp.r.u,n:rp.r.n||1,w:(rp.r.w||[]).slice().sort()})===JSON.stringify({u:R.u,n:R.n||1,w:(R.w||[]).slice().sort()});
 const dowOf=t=>{const[y2,m2,d2]=(repOf(t)?t.rd:t.d).split('-').map(Number);return new Date(y2,m2-1,d2).getDay()};
 const pick=(R,until)=>{closeMenu();ks.forEach(t=>{let R2=R;if(R&&R._own)R2={u:'w',n:1,w:[dowOf(t)]};setRepeat(t,R2,until);if(R2)t._pop=true});haptic('select');flipped($('list'),KEYL,draw);save()};

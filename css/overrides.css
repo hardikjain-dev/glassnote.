@@ -91,7 +91,7 @@
 #gn .selbar select{height:28px;padding:0 10px;font-size:12.5px;max-width:170px}
 .card[data-kids]::after,.row[data-kids]::after{content:attr(data-kids);position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;border-radius:10px;background:#7d9fe0;color:#fff;font-size:11px;font-weight:600;line-height:20px;text-align:center}
 /* calendar highlight fades instead of snapping */
-#gn #cal button{transition:transform .2s cubic-bezier(.3,1.2,.5,1),background .2s,opacity .15s,scale .32s cubic-bezier(.3,1.5,.5,1),border-color .2s,box-shadow .2s}
+#gn #cal button{transition:transform .2s cubic-bezier(.3,1.2,.5,1),background .2s,opacity .15s,scale .22s cubic-bezier(.25,1.2,.5,1),border-color .2s,box-shadow .2s}
 #gn #cal button:active{transition-duration:.15s,.15s,.15s,.07s,.2s,.2s}
 #gn .task.cut,#gn .card.cut,#gn .row.cut{opacity:.5;transition:opacity .2s}
 #gn .tok,#gn .lifting,#gn .ngc{backdrop-filter:blur(var(--blur)) saturate(var(--sat));-webkit-backdrop-filter:blur(var(--blur)) saturate(var(--sat))}
@@ -119,7 +119,10 @@
 #gn .card.st .ct{padding-right:34px}
 #gn .row .act.star.on{opacity:1}
 #gn#gn .fc>button.main .ti{color:var(--fc)!important}
-#gn .cmenu{position:fixed;z-index:70;display:grid;grid-template-columns:repeat(7,auto);gap:4px;align-items:center;justify-items:center;padding:8px;border-radius:var(--r);background:var(--mf,var(--hi));border:.85px solid var(--edge);backdrop-filter:blur(var(--blur)) saturate(var(--sat));-webkit-backdrop-filter:blur(var(--blur)) saturate(var(--sat));box-shadow:0 14px 34px rgba(15,23,42,.25)}
+/* menus (color, reminder, repeat, filter, time) are glass panels like Move unfinished tasks: they follow the glass setting */
+#gn .cmenu{position:fixed;z-index:70;display:grid;grid-template-columns:repeat(7,auto);gap:4px;align-items:center;justify-items:center;border-radius:var(--r);text-shadow:0 0 6px var(--halo),0 0 3px var(--halo)}
+#gn .g.cmenu{padding:8px}
+#gn .g.cmenu:hover{transform:none}
 #gn .cmenu .sw{width:26px;height:26px;min-width:0;padding:0!important;border-radius:50%!important;border:1.7px solid rgba(255,255,255,.7)!important;box-shadow:0 1px 3px rgba(15,23,42,.25)!important;display:grid;place-items:center;font-size:13px;transition:transform .15s cubic-bezier(.3,1.7,.5,1)}
 #gn .cmenu .sw:hover{transform:scale(1.18)}
 #gn .cmenu .sw.on{box-shadow:0 0 0 2px var(--ink)!important}
@@ -199,7 +202,7 @@
 #gn .gate.pal .hint{justify-content:flex-start;align-items:center;gap:18px;padding:10px 12px 4px;margin-top:4px;border-top:.85px solid var(--line);font-size:12px}
 #gn .gate.pal .hint .hk{display:inline-flex;align-items:center;gap:7px}
 #gn #acct .danger>button:only-child{grid-column:1/-1}
-#gn #acct button.ghost{background:var(--btn)!important;border:.85px solid var(--edge)!important;box-shadow:0 1px 4px rgba(15,23,42,.08)!important;transition:transform .15s,background .15s,opacity .15s,scale .32s cubic-bezier(.3,1.5,.5,1)}
+#gn #acct button.ghost{background:var(--btn)!important;border:.85px solid var(--edge)!important;box-shadow:0 1px 4px rgba(15,23,42,.08)!important;transition:transform .15s,background .15s,opacity .15s,scale .22s cubic-bezier(.25,1.2,.5,1)}
 #gn #acct button.ghost:active{transition-duration:.15s,.15s,.15s,.07s}
 #gn #acct button.ghost:hover,#gn #acct button.ghost:focus-visible{background:var(--hi)!important;transform:translateY(-2px)}
 #gn .gate form>button{display:flex;align-items:center;justify-content:center;width:240px;max-width:100%;height:38px;min-height:38px;padding:0 18px;box-sizing:border-box}
@@ -309,7 +312,7 @@ html.zm #gn #setin{max-height:calc((100vh/var(--z) - 90px)*.86 - 2*var(--sp,16px
 @keyframes mktick{0%{transform:translate(-50%,-50%) scale(0) rotate(-40deg);opacity:0}100%{transform:translate(-50%,-50%) scale(1) rotate(0);opacity:1}}
 @keyframes mkring{0%{box-shadow:0 0 0 0 var(--c);opacity:.85}100%{box-shadow:0 0 0 10px var(--c);opacity:0}}
 /* ---------- events and reminders ---------- */
-#gn .chead button.kind{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 9px;border-radius:11px;font-size:12px;font-weight:500;opacity:0;pointer-events:none;transform:translateX(-6px);transition:opacity .2s,transform .25s cubic-bezier(.3,1.4,.5,1),background .2s,color .2s,scale .32s cubic-bezier(.3,1.5,.5,1)}
+#gn .chead button.kind{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 9px;border-radius:11px;font-size:12px;font-weight:500;opacity:0;pointer-events:none;transform:translateX(-6px);transition:opacity .2s,transform .25s cubic-bezier(.3,1.4,.5,1),background .2s,color .2s,scale .22s cubic-bezier(.25,1.2,.5,1)}
 #gn .chead button.kind:active{transition-duration:.2s,.25s,.2s,.2s,.07s}
 #gn .chead button.kind .ti{font-size:14px}
 #gn .chead:focus-within button.kind{opacity:.85;pointer-events:auto;transform:none}
@@ -433,15 +436,15 @@ html.nosb #gn #setin{padding-right:var(--sp,16px)}
    one look for every button until you hover or focus it, and plain text links for the small actions */
 #gn .gate .g.gcard{width:360px;padding:30px 30px 26px}
 #gn .gate .gatein{gap:12px}
-#gn .gate .gatein>svg{height:46px!important;width:auto;margin-bottom:6px}
+#gn .gate .gatein>svg{height:62px!important;width:auto;margin-bottom:4px}
 #gn .gate .gatein>p{margin:0 0 4px;font-size:15px;font-weight:500;color:var(--ink)}
 #gn .gate form{gap:12px}
 #gn .gate label.fl{gap:5px}
-#gn .gate label.fl>span{padding-left:4px;font-size:12px;font-weight:500}
-#gn .gate input{height:40px;border-radius:12px}
+#gn .gate label.fl>span{padding-left:16px;font-size:12px;font-weight:500}
+#gn .gate input{height:40px;border-radius:999px;padding:0 16px}
 #gn .gate button.on{background:var(--btn);font-weight:600}
 #gn .gate button.on:hover,#gn .gate button.on:focus-visible{background:var(--hi)}
-#gn .gate form>button,#gn .gate form button[type=submit],#gn .gate .choices button{height:40px;min-height:40px;border-radius:12px}
+#gn .gate form>button,#gn .gate form button[type=submit],#gn .gate .choices button{height:40px;min-height:40px;border-radius:999px}
 #gn .gate form>button[type=submit]{margin-top:4px}
 #gn .gate form>button.forgot,#gn .gate .links>button,#gn .gate form>.links>button{height:auto!important;min-height:0!important;padding:2px 4px!important;margin:0;background:none!important;border:0!important;box-shadow:none!important;font-size:12.5px!important;color:var(--soft)!important}
 #gn .gate form>button.forgot{margin:-6px 0 0!important}
@@ -470,3 +473,30 @@ html.nosb #gn #setin{padding-right:var(--sp,16px)}
 #gn #vw .opt{height:28px}
 #gn#gn #acct .bkrow>button,#gn#gn #acct .danger>button{height:30px}
 #gn#gn #bgs>button.ib{width:22px;height:22px;font-size:14px}
+/* sign-in back arrow: top-left corner of the card, level with the logo */
+
+#gn .gate .gatein>button.gback{position:absolute;top:14px;left:-14px;width:34px;height:34px;font-size:20px;margin:0}
+#gn .gate .gatein>button.gback .ti{font-size:20px!important}
+/* no categories yet: the add bubble starts at the left edge */
+#gn #ed.none>input.add,#gn#gn #ed.none>input.add{margin-left:0;max-width:100%}
+/* the cards behind a dragged group skip the glass blur, so the stack keeps up with fast drags */
+#gn .ngh.back .ngc{backdrop-filter:none;-webkit-backdrop-filter:none;background:color-mix(in srgb,var(--lfi,var(--lf,var(--hi))) 80%,transparent)}
+#gn .ngh{contain:layout style}
+/* task rows: the text uses the whole row; the buttons float over its end and the text fades out under them while they show (like tiled notes) */
+#gn .task .tbody{flex:1;min-width:0;--aw:0px;-webkit-mask-image:linear-gradient(to right,#000 calc(100% - var(--fd) - var(--fk)),transparent calc(100% - var(--fd)));mask-image:linear-gradient(to right,#000 calc(100% - var(--fd) - var(--fk)),transparent calc(100% - var(--fd)));transition:--fd .22s ease,--fk .22s ease}
+#gn .task>.tacts{position:absolute;right:6px;top:50%;translate:0 -50%;display:flex;align-items:center;gap:8px;z-index:1}
+#gn .task:has(>.tacts .star.on){padding-right:38px}
+@media (hover:hover){#gn .task:hover .tbody{--fd:var(--aw);--fk:14px}#gn .task[data-kids]:hover::after{opacity:0}}
+#gn .task:has(:focus-visible) .tbody{--fd:var(--aw);--fk:14px}
+#gn .task:has(input.ren)>.tacts{display:none}
+#gn .task:has(input.ren) .tbody{-webkit-mask-image:none;mask-image:none}
+#gn #list.selmode .task .tbody,#gn .task.picked .tbody{--fd:0px!important;--fk:0px!important}
+@media (max-width:600px){#gn .task>.tacts{display:contents}#gn .task:has(>.tacts .star.on){padding-right:6px}}
+/* at rest only a lit star shows: it sits at the row's end, and the hidden buttons don't catch clicks */
+#gn .task>.tacts{transition:translate .22s cubic-bezier(.25,.8,.35,1)}
+#gn .task:not(:hover):not(:has(:focus-visible))>.tacts{translate:32px -50%}
+#gn .task:not(:hover):not(:has(:focus-visible))>.tacts>.act:not(.star.on){pointer-events:none}
+@media (max-width:600px){#gn#gn .task>.tacts{translate:none}}
+@media (pointer:coarse) and (min-width:601px){#gn .task:not(:hover):not(:has(:focus-visible))>.tacts{translate:40px -50%}#gn .task:has(>.tacts .star.on){padding-right:46px}}
+#gn#gn .task .star.on svg,#gn#gn .task .star.on svg *{color:#d99a13!important}
+#gn .g:has(#ed.none[style*="flow-root"]) [data-k=msg-none] button{display:none}

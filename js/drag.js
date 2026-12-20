@@ -126,7 +126,7 @@ const dim=v=>rowsOf().forEach(r=>{r.style.opacity=v;r.style.visibility=v==='0'?'
 const EASE='cubic-bezier(.22,.9,.28,1)';
 const killSg=()=>{st.sg.forEach(x=>x.remove());st.sg=[]};
 const clearEx=()=>{st.ex.forEach(x=>x.g.remove());st.ex=[]};
-const colOf=k=>(cats.find(x=>x.id===k.c)||cats[0]).color;
+const colOf=k=>(cats.find(x=>x.id===k.c)||cat0()).color;
 const mkTok=(label,color,r,rad)=>{
 const g=el0('div','tok'),pl=icon('plus');pl.classList.add('tp');
 g.style.setProperty('--cbg',color);g.append(el0('span','tc'),el0('span','tl',label),pl);
