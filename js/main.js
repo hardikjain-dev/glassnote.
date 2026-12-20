@@ -630,7 +630,7 @@ location.reload()
 
 /* this device's own settings (size, scroll bars, app icon, filters, note toolbar, reminder state): a reset clears them too */
 const PREFS=[ZKEY,'glassnote-logo','glassnote-nosb','glassnote-icon','glassnote-filter','glassnote-fmt','glassnote-rung','glassnote-snooze'];
-function wipeDevice(keys){wiping=true;keys.forEach(store.del);location.reload()}
+function wipeDevice(keys){wiping=true;keys.forEach(store.del);Promise.race([mediaWipe(),new Promise(r=>setTimeout(r,800))]).finally(()=>location.reload())}
 function confirmGate(kind){
 const del=kind==='delete',signed=!!user;
 if(signed&&!fb)return;
@@ -663,6 +663,7 @@ say(del?'Deleting...':'Resetting...');
 if(stop){stop();stop=null}
 clearTimeout(pushTimer);ready=false;
 const target=fb.doc(fb.db,'users',who.uid,'data','main');
+await mediaWipe(who.uid);
 if(del){
 await fb.deleteDoc(target);
 wiping=true;
@@ -734,17 +735,20 @@ document.addEventListener('focusout',()=>setTimeout(()=>{if(waiting!==null&&!typ
 function push(){
 clearTimeout(pushTimer);
 if(!ready||!user||wiping)return;
-if(snapshot()===meta().base){say('Synced');return}
+if(snapshot()===meta().base){say('Synced');mediaGc();return}
 say(navigator.onLine?'Syncing...':'Offline. Changes will sync later.');
 pushTimer=setTimeout(async()=>{
 const json=snapshot(),who=user;
 if(!who||wiping)return;
+/* pictures and voice notes go up first, so another device never sees a note whose files aren't there yet */
+await mediaUp().catch(()=>{});
+if(user!==who||wiping)return;
 if(new Blob([json]).size>900000){say('Too much data to sync. Delete or shorten some notes.');return}
 sent=json;
 try{
 await fb.setDoc(ref,{data:json,updatedAt:fb.serverTimestamp()});
 if(user!==who||wiping)return;
-setBase(json);if(snapshot()===json)say('Synced')
+setBase(json);if(snapshot()===json){say('Synced');mediaGc()}
 }catch(e){syncError(e)}
 },800)
 }
@@ -1523,9 +1527,12 @@ e.preventDefault();pasteTasks(items,cut)
 });
 
 /* ---- backup: export / import ---- */
-function exportBackup(){
+async function exportBackup(){
 const d=new Date(),name='glassnote-backup-'+d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'.json';
-const url=URL.createObjectURL(new Blob([snapshot()],{type:'application/json'})),a=document.createElement('a');
+/* pictures and voice notes ride along in a "media" field */
+let s=snapshot(),m={};try{m=await mediaPack()}catch(e){}
+if(Object.keys(m).length)s=s.slice(0,-1)+',"media":'+JSON.stringify(m)+'}';
+const url=URL.createObjectURL(new Blob([s],{type:'application/json'})),a=document.createElement('a');
 a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
 bkSay('Backup downloaded.')
 }
@@ -1535,7 +1542,7 @@ let text='',d=null;
 try{text=await file.text();d=JSON.parse(text)}catch(e){}
 if(!d||!Array.isArray(d.tasks)||!Array.isArray(d.cats)||!Array.isArray(d.notes)||!Array.isArray(d.folders)){bkSay("That file isn't a glassnote backup.");return}
 settings(false);
-ask('Import this backup?','This replaces everything in glassnote on this device with the backup ('+d.tasks.length+' task'+(d.tasks.length===1?'':'s')+', '+d.notes.length+' note'+(d.notes.length===1?'':'s')+'). A safety copy of your current data is kept on this device.','Import',()=>{store.set(BACKUP,snapshot());apply(text);bkSay('Backup imported.')})
+ask('Import this backup?','This replaces everything in glassnote on this device with the backup ('+d.tasks.length+' task'+(d.tasks.length===1?'':'s')+', '+d.notes.length+' note'+(d.notes.length===1?'':'s')+'). A safety copy of your current data is kept on this device.','Import',async()=>{store.set(BACKUP,snapshot());await mediaUnpack(d.media).catch(()=>{});apply(text);bkSay('Backup imported.')})
 };
 
 /* ---------- small global keys: theme swap, Escape everywhere ---------- */

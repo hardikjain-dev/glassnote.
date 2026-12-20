@@ -47,7 +47,12 @@ const doc=new DOMParser().parseFromString(html,'text/html'),out=document.createE
 const walk=(from,to)=>from.childNodes.forEach(x=>{
 if(x.nodeType===3){to.append(x.textContent);return}
 if(x.nodeType!==1||/^(SCRIPT|STYLE|TEMPLATE|IFRAME|OBJECT|TITLE)$/i.test(x.tagName))return;
-let tag=x.tagName.toUpperCase();if(/^H[1-6]$/.test(tag))tag='H2';
+let tag=x.tagName.toUpperCase();
+/* pictures and voice notes keep only their reference (see media.js) */
+if(tag==='IMG'){if(MID.test(x.getAttribute('data-m')||'')){const e=document.createElement('img');e.setAttribute('data-m',x.getAttribute('data-m'));to.append(e)}return}
+if(tag==='DIV'&&x.classList.contains('vn')){const m=x.getAttribute('data-m')||'';if(MID.test(m)){const e=document.createElement('div');e.className='vn';e.setAttribute('data-m',m);
+const d=parseFloat(x.getAttribute('data-d'));if(d>0)e.setAttribute('data-d',String(Math.round(d*10)/10));
+const w=x.getAttribute('data-w')||'';if(/^[0-9a-z]{1,64}$/.test(w))e.setAttribute('data-w',w);to.append(e)}return}if(/^H[1-6]$/.test(tag))tag='H2';
 if(!OK.includes(tag)){walk(x,to);return}
 const e=document.createElement(tag);
 if(tag==='UL'&&x.classList.contains('checks'))e.className='checks';
@@ -60,13 +65,14 @@ walk(doc.body,out);return out.innerHTML
 /* a note's plain-text preview is worked out once per version of its text */
 const prevMemo=new WeakMap();
 const preview=n=>{const m=prevMemo.get(n);if(m&&m[0]===n.body&&m[1]===n.rich)return m[2];const v=preview0(n);prevMemo.set(n,[n.body,n.rich,v]);return v};
-const preview0=n=>new DOMParser().parseFromString(clean(rich(n)).replace(/<(br|\/div|\/p|\/li|\/h2|div|ul|ol)\b[^>]*>/gi,' $&'),'text/html').body.textContent.replace(/\s+/g,' ').trim();
+const preview0=n=>preview1(n)||(/<img\b/i.test(n.body)?'Image':/class="vn"/.test(n.body)?'Voice note':'');
+const preview1=n=>new DOMParser().parseFromString(clean(rich(n)).replace(/<(br|img|\/div|\/p|\/li|\/h2|div|ul|ol)\b[^>]*>/gi,' $&'),'text/html').body.textContent.replace(/\s+/g,' ').trim();
 let syncTools=()=>{};
 let stq=0,stT=0;document.addEventListener('selectionchange',()=>{if(stq)return;const wait=Math.max(0,stT+90-performance.now());stq=setTimeout(()=>requestAnimationFrame(()=>{stq=0;stT=performance.now();syncTools()}),wait)});
 function editorFor(n){
 const ed=el('div',null,'rich');ed.contentEditable='true';ed.setAttribute('role','textbox');ed.setAttribute('aria-multiline','true');ed.setAttribute('aria-label','Note text');
-ed.innerHTML=clean(rich(n));
-const empty=()=>ed.classList.toggle('empty',!ed.textContent&&!ed.querySelector('li,h2'));
+ed.innerHTML=clean(rich(n));mediaShow(ed);
+const empty=()=>ed.classList.toggle('empty',!ed.textContent&&!ed.querySelector('li,h2,img,.vn'));
 /* the page grows as you type, so a long note never needs a manual expand */
 let lastH=0;
 let gAnim=null;
@@ -80,16 +86,18 @@ const pin=()=>{if(gAnim!==an)return;ed.scrollTop=0;requestAnimationFrame(pin)};p
 an.onfinish=an.oncancel=()=>{if(gAnim===an){gAnim=null;ed.style.overflow=''}}}
 lastH=h};
 ed._grow=grow;
-const changed=()=>{n.body=ed.innerHTML;n.m=Date.now();empty();U.last=snap();grow()};
+const changed=()=>{n.body=mediaStore(ed);n.m=Date.now();empty();U.last=snap();grow()};
+/* a picture or voice note removed with its own button is an undo step too */
+ed._changed=step=>{if(step){U.u.push(U.last);U.r.length=0;U.grp=null}changed();save()};
 /* undo that works in whole typed runs, like Google Docs */
 const U={u:[],r:[],last:null,grp:null,mute:false};
 const offs=()=>{const q=getSelection();if(!q.rangeCount||!ed.contains(q.anchorNode)||!ed.contains(q.focusNode))return null;const pos=(nd,o)=>{const r=document.createRange();r.setStart(ed,0);r.setEnd(nd,o);return r.toString().length};return [pos(q.anchorNode,q.anchorOffset),pos(q.focusNode,q.focusOffset)]};
-const snap=()=>({h:ed.innerHTML,s:offs()});
+const snap=()=>({h:mediaStore(ed),s:offs()});
 const at=k=>{const w=document.createTreeWalker(ed,NodeFilter.SHOW_TEXT);let c=0,nd;while(nd=w.nextNode()){const l=nd.data.length;if(k<=c+l)return [nd,k-c];c+=l}return [ed,ed.childNodes.length]};
 const setSel=x=>{if(!x)return;const [a,ao]=at(x[0]),[f,fo]=at(x[1]);getSelection().setBaseAndExtent(a,ao,f,fo)};
 U.last=snap();
 const pushU=()=>{U.u.push(U.last);let tot=0;for(let i=U.u.length-1;i>=0;i--){tot+=(U.u[i]&&U.u[i].h?U.u[i].h.length:0);if(tot>3e6){U.u.splice(0,i+1);break}}if(U.u.length>200)U.u.shift();U.r.length=0};
-const load=x=>{ed.innerHTML=x.h;setSel(x.s);U.grp=null;n.body=ed.innerHTML;n.m=Date.now();empty();U.last=snap();grow();syncTools()};
+const load=x=>{if(recNow&&ed.contains(recNow.v))recNow.finish(false);vnStop();ed.innerHTML=x.h;mediaShow(ed);setSel(x.s);U.grp=null;n.body=mediaStore(ed);n.m=Date.now();empty();U.last=snap();grow();syncTools()};
 const undo=()=>{const c=snap();let x;while((x=U.u.pop())&&x.h===c.h);if(!x)return;U.r.push(c);load(x)};
 const redo=()=>{const c=snap();let x;while((x=U.r.pop())&&x.h===c.h);if(!x)return;U.u.push(c);load(x)};
 const kind=t=>/^insert(Text|CompositionText)$/.test(t)?'ins':/^delete(Content|Word|Soft|Hard)(Backward|Forward)$/.test(t)?'del':null;
@@ -135,6 +143,49 @@ null,
 ['indent-decrease','Outdent (Shift+Tab)',()=>exec('outdent'),null],
 ['clear-formatting','Clear formatting (Ctrl+\\)',()=>{exec('removeFormat');if(here('h2'))exec('formatBlock','div')},null]];
 const states=[];
+/* pictures and voice notes go where the caret was when the button was pressed */
+let keep=null;
+const mark=()=>{const q=getSelection();keep=q.rangeCount&&ed.contains(q.getRangeAt(0).commonAncestorContainer)?q.getRangeAt(0).cloneRange():null};
+const put=node=>{
+let r=keep&&ed.contains(keep.commonAncestorContainer)?keep:null;keep=null;
+if(!r){r=document.createRange();r.selectNodeContents(ed);r.collapse(false)}
+act(()=>{
+r.deleteContents();
+/* a voice note is a block of its own: it goes after the line the caret is on, not into the middle of it */
+if(node.classList.contains('vn')){let b=r.startContainer;if(b.nodeType===3)b=b.parentNode;while(b&&b!==ed&&b.parentNode!==ed)b=b.parentNode;
+if(b&&b!==ed&&!(b.closest&&b.closest('li')))b.after(node);else if(b&&b!==ed){r.insertNode(node)}else{let c=r.startContainer===ed?ed.childNodes[r.startOffset]:null;ed.insertBefore(node,c||null)}}
+else r.insertNode(node);
+if(!node.nextSibling||node.nextSibling.nodeName==='DIV'&&node.nextSibling.classList.contains('vn'))node.after(document.createElement('br'));
+const q=getSelection(),c=document.createRange();c.setStartAfter(node);c.collapse(true);q.removeAllRanges();q.addRange(c)});
+save()};
+ed._put=put;
+const pick=el('input');pick.type='file';pick.accept='image/*';pick.multiple=true;pick.hidden=true;
+const addImages=async files=>{
+for(const f of [...files].filter(f=>/^image\//.test(f.type))){
+try{const b=await shrinkImage(f),id=await mAdd(b),img=document.createElement('img');img.setAttribute('data-m',id);put(img);mediaShow(ed);if(ed.isConnected)ed.focus()}catch(e){}}
+};
+ed._addImages=addImages;
+pick.onchange=()=>{const f=[...pick.files];pick.value='';addImages(f)};
+const recBtn=ibtn('microphone','Record a voice note',()=>{
+if(recNow){recNow.finish(true);return}
+mark();
+const v=el('div',null,'vn');put(v);
+recBtn.classList.add('on','recon');recBtn.title='Stop recording';
+const off=()=>{recBtn.classList.remove('on','recon');recBtn.title='Record a voice note'};
+recStart(v,(id,secs,lev)=>{off();
+/* the note was closed or redrawn while recording: the voice note is added to the end of its text */
+if(!ed.isConnected){if(id){n.body=(n.body||'')+'<div class="vn" data-m="'+id+'" data-d="'+(Math.round(secs*10)/10)+'" data-w="'+lev+'"></div>';n.m=Date.now();save()}return}
+if(!id){if(v.isConnected){const nx=v.nextSibling;v.remove();if(nx&&nx.nodeName==='BR'&&(!nx.previousSibling||nx.previousSibling.nodeName==='BR'))nx.remove()}changed();save();return}
+v.textContent='';v.classList.remove('rec');v._vn=0;v.dataset.m=id;v.dataset.d=String(Math.round(secs*10)/10);v.dataset.w=lev;mediaShow(ed);
+/* the caret goes on the line under the voice note, ready to keep writing */
+let nx=v.nextSibling;if(!nx){nx=document.createElement('br');v.after(nx)}
+if(!ed.contains(document.activeElement)||document.activeElement===ed){ed.focus({preventScroll:true});const q=getSelection(),c=document.createRange();c.setStartBefore(nx);c.collapse(true);q.removeAllRanges();q.addRange(c)}
+changed();save()},
+msg=>{off();v.classList.remove('rec');v.textContent='';v.contentEditable='false';v.classList.add('vmsg');v.append(el('span',msg));setTimeout(()=>{fadeOut(v,()=>{v.remove();changed()})},3200)})
+},'ghost');
+recBtn.onmousedown=e=>{e.preventDefault()};
+const imgBtn=ibtn('photo','Add a picture',()=>{mark();pick.click()},'ghost');
+imgBtn.onmousedown=e=>{e.preventDefault()};
 defs.forEach(d=>{
 if(!d){tools.append(el('span',null,'sep'));return}
 const b=ibtn(d[0],d[1],()=>{if(!ed.contains(getSelection().anchorNode))ed.focus();act(d[2]);syncTools()},'ghost');
@@ -152,6 +203,7 @@ const x=a.offsetLeft,y=a.offsetTop;bub.style.width=a.offsetWidth+'px';bub.style.
 const from=at;at=[x,y];
 if(!from||still()){bub.getAnimations().forEach(q=>q.cancel());bub.style.opacity=1;bub.style.transition='none';bub.style.transform='translate('+x+'px,'+y+'px)';if(!from&&!still()){bub.animate([{opacity:0,scale:'.6'},{opacity:1,scale:'1'}],{duration:220,easing:'cubic-bezier(.3,1.3,.5,1)'})}void bub.offsetWidth;bub.style.transition='';return}
 bub.style.opacity=1;bub.style.transform='translate('+x+'px,'+y+'px)'}};
+tools.append(el('span',null,'sep'),imgBtn,recBtn,pick);tools._media=[imgBtn,recBtn];
 const bubs=[mkBub('al'),mkBub('ls')],moveBub=()=>bubs.forEach(f=>f());
 syncTools=()=>{if(!ed.isConnected)return;const inside=ed.contains(getSelection().anchorNode);states.forEach(([b,on])=>{const v=inside&&on();b.classList.toggle('on',v);b.setAttribute('aria-pressed',v)});moveBub()};
 ed.oninput=e=>{if(e.inputType==='insertParagraph'){const li=here('li');if(li)li.removeAttribute('data-done')}changed()};
@@ -199,10 +251,18 @@ if(li&&e.clientX<li.getBoundingClientRect().left){e.preventDefault();act(()=>li.
 ed.onpaste=e=>{
 e.preventDefault();
 const only=plain;plain=false;
+const imgs=[...(e.clipboardData.files||[])].filter(f=>/^image\//.test(f.type));
+if(imgs.length&&!e.clipboardData.getData('text/html')){keep=getSelection().rangeCount?getSelection().getRangeAt(0).cloneRange():null;addImages(imgs);return}
 const h=e.clipboardData.getData('text/html'),t=e.clipboardData.getData('text/plain');
 act(()=>{if(h&&!only)exec('insertHTML',clean(h));else exec('insertText',t)})
 };
-ed.ondrop=e=>e.preventDefault();
+ed.ondrop=e=>{e.preventDefault();
+const imgs=[...(e.dataTransfer&&e.dataTransfer.files||[])].filter(f=>/^image\//.test(f.type));if(!imgs.length)return;
+let r=null;if(document.caretRangeFromPoint)r=document.caretRangeFromPoint(e.clientX,e.clientY);else if(document.caretPositionFromPoint){const p=document.caretPositionFromPoint(e.clientX,e.clientY);if(p){r=document.createRange();r.setStart(p.offsetNode,p.offset)}}
+keep=r&&ed.contains(r.startContainer)?r:null;addImages(imgs)};
+ed.ondragover=e=>{if(e.dataTransfer&&[...e.dataTransfer.types].includes('Files'))e.preventDefault()};
+/* clicking a picture selects it, so Backspace or Delete removes it */
+ed.addEventListener('click',e=>{const img=e.target.closest('img');if(!img||!ed.contains(img))return;const r=document.createRange();r.selectNode(img);const q=getSelection();q.removeAllRanges();q.addRange(r)});
 empty();
 return [tools,ed]
 }
