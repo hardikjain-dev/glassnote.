@@ -92,7 +92,7 @@ let pos=1,level=1,raf=0;
 function paint(){
 const i=Math.min(5,Math.floor(pos)),f=pos-i,lerp=a=>a[i]+(a[i+1]-a[i])*f,t=lerp(T),G=$('gn').style;
 const mix=(a,b,c)=>t<=.25?a+(b-a)*(t/.25):b+(c-b)*((t-.25)/.75);
-const v=dark?{p1:[.17,.09,0],p2:[.1,.03,0],btn:[.13,.07,.008],hi:[.2,.17,.11],hov:[.14,.12,.08],lf:[.26,.15,.04],mf:[.3,.26,.14]}:{p1:[.8,.55,0],p2:[.55,.22,0],btn:[.75,.55,.04],hi:[.94,.92,.38],hov:[.72,.66,.28],lf:[.84,.6,.14],mf:[.8,.78,.32]};
+const v=dark?{p1:[.17,.09,0],p2:[.1,.03,0],btn:[.13,.07,.04],hi:[.2,.17,.11],hov:[.14,.12,.08],lf:[.26,.15,.04],mf:[.3,.26,.14]}:{p1:[.8,.55,0],p2:[.55,.22,0],btn:[.75,.55,.13],hi:[.94,.92,.38],hov:[.72,.66,.28],lf:[.84,.6,.14],mf:[.8,.78,.32]};
 for(const k in v)G.setProperty('--'+k,'rgba(255,255,255,'+mix(...v[k]).toFixed(3)+')');
 /* things lifted inside a panel already see the panel's own glass behind them, so they only add the difference */
 G.setProperty('--lfi','rgba(255,255,255,'+Math.max(dark?.03:.06,mix(...v.lf)-mix(...v.p1)*.9).toFixed(3)+')');
@@ -912,7 +912,7 @@ $('scount').textContent=n+' selected';
 if($('sdone')){
 const tk=chosen().filter(k=>!k.e),all=tk.length&&tk.every(k=>k.done);$('sdone').disabled=n>0&&!tk.length;
 $('sdone').title=all?'Mark not done':'Mark done';$('sdone').setAttribute('aria-label',$('sdone').title);}
-if($('sev')&&n){const al=chosen().every(k=>k.e),b=$('sev');b.title=al?'Turn into tasks':'Turn into events';b.setAttribute('aria-label',b.title);const want='ti ti-'+(al?'checkbox':'calendar-event');if(b.firstChild.className!==want)b.firstChild.className=want}
+if($('sev')&&n){const al=chosen().every(k=>k.e),b=$('sev');b.title=al?'Turn into tasks':'Turn into events';b.setAttribute('aria-label',b.title);setIcon(b.firstChild,al?'checkbox':'calendar-event')}
 if($('sstar')&&n){const al=chosen().every(k=>k.s),b=$('sstar');b.classList.toggle('on',al);if(b.firstChild.getAttribute&&b.firstChild.getAttribute('fill')!==(al?'currentColor':'none'))b.firstChild.setAttribute('fill',al?'currentColor':'none');b.title=al?'Remove star from selected':'Star selected';b.setAttribute('aria-label',b.title)}
 if((n>0)===barOn)return;
 barOn=n>0;

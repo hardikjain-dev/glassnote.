@@ -16,13 +16,13 @@
 #gn button:focus-visible{outline:2px solid #7d9fe0!important}
 #gn button:hover{transform:translateY(-2px);background:var(--hi)}
 #gn button.on{background:var(--hi);font-weight:500}
-#gn button.ib{width:34px;height:34px;padding:0;border-radius:50%;font-size:17px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+#gn button.ib{width:34px;height:34px;padding:0;border-radius:50%;font-size:18px;display:inline-flex;align-items:center;justify-content:center;flex:none}
 #gn button.ghost{background:transparent!important;border:1px solid transparent!important;box-shadow:none!important;transition:background .2s,border-color .2s,box-shadow .2s,transform .15s,opacity .15s}
 #gn button.ghost:hover,#gn button.ghost:focus-visible,#gn button.ghost.on{background:var(--hov)!important;border-color:var(--edge)!important;box-shadow:0 3px 10px rgba(15,23,42,.1)!important}
 #gn button#tod.off{color:var(--soft)!important;opacity:.7}
 #gn #tT:hover,#gn #tN:hover,#gn #sb:hover{transform:none}
 .ib i{display:block;width:1em;height:1em;line-height:1;transition:transform .4s ease}
-#gn #tT i,#gn #tN i,#gn #sb i{font-size:18px;translate:.012em .02em}
+#gn #tT i,#gn #tN i,#gn #sb i{font-size:18px}
 #tT:hover i{transform:rotate(-7deg) scale(1.06)}
 #tN:hover i{transform:rotate(7deg) scale(1.06)}
 #sb:hover i{transform:rotate(25deg) scale(1.06)}
@@ -73,7 +73,7 @@
 #gn input.ck:checked{background:var(--c)}
 .ck::after{width:12px;height:12px;transform:translate(-50%,-50%) scale(0);transition:transform .2s cubic-bezier(.3,1.8,.5,1)}
 .ck:checked::after{width:12px;height:12px;transform:translate(-50%,-50%) scale(1)}
-.task,.row,.card{position:relative;transition:transform .2s,background .2s,box-shadow .2s,scale .25s cubic-bezier(.3,1.5,.5,1)}
+.task,.row,.card{position:relative;transition:transform .2s,background .2s,box-shadow .2s,scale .32s cubic-bezier(.3,1.5,.5,1)}
 #list{display:flow-root}
 .task{display:flex;align-items:center;gap:8px;padding:0 6px;min-height:26px;font-size:13.5px;line-height:1.35;border-radius:var(--rm);color:var(--ink)}
 .task:hover{transform:translateY(-1px);background:var(--btn)}
@@ -82,7 +82,7 @@
 #gn .tx{outline:0!important;box-shadow:none!important;border:0!important;-webkit-tap-highlight-color:transparent}
 #gn .tx:focus-visible{outline:2px solid #7d9fe0!important}
 #gn .task input.ren{display:block;box-sizing:border-box;width:100%;height:22px;margin:0;padding:0 8px;font-size:13.5px}
-#gn .task button.ib{width:24px;height:24px;font-size:15px}
+#gn .task button.ib{width:24px;height:24px;font-size:16px}
 #gn .task .trash svg{width:15px;height:15px}
 .tx{color:var(--ink);background:linear-gradient(currentColor,currentColor) no-repeat 0 55%/0% 1.5px;transition:background-size .4s ease,color .3s;overflow-wrap:anywhere}
 .done .tx{background-size:100% 1.5px;color:var(--soft)}

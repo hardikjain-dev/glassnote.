@@ -118,7 +118,7 @@ tasks.forEach(t=>{if(t.p!=null&&set.has(byId(t.p)))set.add(t)});
 set.forEach(t=>{if(t.p!=null&&!set.has(byId(t.p)))t.p=null;t.d=d});
 return [...set]
 }
-const starSvg=on=>{const v=document.createElementNS(NS,'svg');[['viewBox','0 0 24 24'],['fill',on?'currentColor':'none'],['stroke','currentColor'],['stroke-width','2'],['stroke-linecap','round'],['stroke-linejoin','round'],['aria-hidden','true']].forEach(a=>v.setAttribute(a[0],a[1]));v.style.cssText='width:1em;height:1em;display:block';const q=document.createElementNS(NS,'path');q.setAttribute('d','M12 17.75l-6.172 3.245l1.179 -6.873l-5 -4.867l6.9 -1l3.086 -6.253l3.086 6.253l6.9 1l-5 4.867l1.179 6.873z');v.append(q);return v};
+const starSvg=on=>{const v=document.createElementNS(NS,'svg');[['viewBox','0 0 24 24'],['fill',on?'currentColor':'none'],['stroke','currentColor'],['stroke-width','2'],['stroke-linecap','round'],['stroke-linejoin','round'],['aria-hidden','true']].forEach(a=>v.setAttribute(a[0],a[1]));v.style.cssText='width:1em;height:1em;display:block';const q=document.createElementNS(NS,'path');q.setAttribute('d','M12 17.75l-6.172 3.245l1.179 -6.873l-5 -4.867l6.9 -1l3.086 -6.253l3.086 6.253l6.9 1l-5 4.867l1.179 6.873z');q.setAttribute('transform','translate(0 .5)');v.append(q);return v};
 function taskRow(k,c,sub){
 const r=el('div',null,'task'+(k.done?' done':'')+(sub?' sub':''));r.dataset.c=c.id;r._k=k;
 let x;

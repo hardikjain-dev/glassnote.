@@ -2,9 +2,11 @@
 #gn{--side-pad:max(16px,calc((100% - 760px) / 2));min-height:100vh;min-height:100dvh;border-radius:0;padding:32px var(--side-pad)}
 #gn #set{right:max(16px,calc((100% - 760px) / 2));top:74px}
 #gn.still *{transition:none!important}
-/* press bounce (uses "scale" so it stacks with the hover lift) */
-#gn button{transition:transform .15s,background .15s,opacity .15s,scale .3s cubic-bezier(.3,2.2,.5,1)}
-#gn button.ghost{transition:background .2s,border-color .2s,box-shadow .2s,transform .15s,opacity .15s,scale .3s cubic-bezier(.3,2.2,.5,1)}
+/* press bounce, the same one the calendar days use, on every standalone button (uses "scale" so it stacks with the hover lift).
+   Pressing dips in .07s, letting go springs back in .32s. Tabs and switches keep their own. */
+#gn button{transition:transform .15s,background .15s,opacity .15s,scale .32s cubic-bezier(.3,1.5,.5,1)}
+#gn button.ghost{transition:background .2s,border-color .2s,box-shadow .2s,transform .15s,opacity .15s,scale .32s cubic-bezier(.3,1.5,.5,1)}
+#gn #tT,#gn #tN{transition:background .2s,border-color .2s,box-shadow .2s,transform .15s,opacity .15s,scale .3s cubic-bezier(.3,2.2,.5,1)}
 #gn button:active{scale:.9;transition-duration:.15s,.15s,.15s,.07s}
 #gn button.ghost:active{scale:.9;transition-duration:.2s,.2s,.2s,.15s,.15s,.07s}
 #gn .row>button.main:active,#gn .card>button.main:active{scale:.97}
@@ -88,6 +90,6 @@
 .cg{margin-left:-6px;margin-right:-6px;padding:0 6px;border-radius:var(--rm)}
 .lifting{z-index:30!important;position:relative;background:var(--lfi,var(--lf))!important;box-shadow:inset 0 1px 1px var(--shine),0 14px 30px rgba(15,23,42,.22)!important}
 #gn.dark .lifting{box-shadow:inset 0 1px 1px var(--shine),0 14px 30px rgba(0,0,0,.45)!important}
-#gn button.grip{width:22px;height:22px;font-size:15px;cursor:grab;touch-action:none;opacity:.6;margin:0 -2px 0 -4px}
+#gn button.grip{width:22px;height:22px;font-size:14px;cursor:grab;touch-action:none;opacity:.6;margin:0 -2px 0 -4px}
 #gn button.grip:hover,#gn button.grip:focus-visible{opacity:1}
 html.dragging,html.dragging *{cursor:grabbing!important;user-select:none!important;-webkit-user-select:none!important}
