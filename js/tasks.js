@@ -209,7 +209,7 @@ if(c.h)return;
 const head=el('div',null,'chead');head.dataset.cid=c.id;
 const i=bubble('add a task...','Add '+c.name+' task or event',v=>{const nk=newItem(v,c.id);flipped(L,KEYL,draw);const made=[...L.querySelectorAll('.task')].find(x=>x._k===nk);if(made)anim(made,'up');L.querySelector('input[data-c="'+c.id+'"]').focus({preventScroll:true})},true);
 i.dataset.c=c.id;
-head.append(el('span',c.name||'Untitled','cat','font-size:13px;font-weight:500;color:'+c.color),i,kindToggle(i));L.append(head);
+head.append(el('span',c.name||'Untitled','cat','font-size:13px;font-weight:500;--cc:'+c.color),i,kindToggle(i));L.append(head);
 today.filter(k=>k.c===c.id&&!isSub(k)).forEach(k=>{L.append(taskRow(k,c));subsOf(k).filter(passF).forEach(q=>L.append(taskRow(q,c,true)))})
 });
 if(!simple&&!cats.length){const m=el('div',null,null,'font-size:13px;color:var(--soft);padding:6px 6px;display:flex;align-items:center;gap:8px');m.append(el('span','Add a category to begin.'));m.dataset.k='msg-none';const go=bubble('add a category...','Add category',v=>{cats.push({id:uid++,name:v,color:nextSwatch()});draw();save()});m.append(go);L.append(m)}

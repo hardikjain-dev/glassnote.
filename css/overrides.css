@@ -46,7 +46,7 @@
 #gn #sbsw[aria-checked=true]{background:#7d9fe0;border-color:#7d9fe0}
 #gn #mvsw[aria-checked=true] span{transform:translateX(18px)}
 #gn #sbsw[aria-checked=true] span{transform:translateX(18px)}
-@media (min-width:840px){#gn #set{width:286px;right:calc((100% - 760px) / 2 - 36px)}}
+@media (min-width:840px){#gn #set{width:286px;right:max(16px,calc((100% - 760px) / 2 - 36px))}}
 #gn.gliding .task{pointer-events:none}
 #gn .row>button.main{align-items:center}
 .row .ti,.card .ti{font-size:21px;line-height:1;flex:none}
@@ -564,3 +564,6 @@ html.nosb #gn #setin{padding-right:var(--sp,16px)}
 /* the space between a task's buttons keeps the normal arrow (the row itself shows the drag hand) */
 #gn .task>.tacts{cursor:default}
 #gn .gate.leaving{pointer-events:none}
+
+/* floating surfaces keep a minimum tint/blur so clear glass never lets page text compete with them */
+#gn #set,#gn #mv,#gn .cmenu,#gn .gate .g{--blur:var(--fblur,18px);--p1:var(--fp1,rgba(255,255,255,.55));--p2:var(--fp2,rgba(255,255,255,.3))}
