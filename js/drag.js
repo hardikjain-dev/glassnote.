@@ -272,7 +272,8 @@ if(!el.isConnected||(!fromTok&&!place())){sorting=false;lensOff(el);killStack();
 const rest=st.gr.filter(r=>r!==el&&r.isConnected);
 const tidy=()=>{['transform','transition','scale','willChange','zIndex','translate','rotate'].forEach(k=>el.style[k]='');el.classList.remove('lifting');el.querySelectorAll('.stn').forEach(x=>x.remove());lensOff(el);rest.forEach(r=>{r.style.overflow='';r.style.pointerEvents='';r.style.display='';r.classList.remove('stkh')});sorting=false;if(el.isConnected)o.done(el)};
 const wx=st.wx;st.wx=0;if(el.dataset.kids&&!still())el.animate([{opacity:1,transform:'none'},{opacity:0,transform:'scale(.6)'}],{pseudoElement:'::after',duration:140,easing:'ease-in',fill:'forwards'});
-/* let go: the lifted look is gone at once, only the glide into place remains */
+/* let go: the lift plays backwards, the row sinks back down and its shadow fades as it glides into place */
+const sh1=getComputedStyle(el).boxShadow;
 el.style.transition='none';el.style.scale='1';el.style.translate='';el.style.rotate='';
 el.classList.remove('lifting');lensOff(el);killStack(true);el.querySelectorAll('.stn').forEach(x=>x.remove());el.style.zIndex='3';
 if(st.grp){
@@ -283,6 +284,7 @@ st.gr.forEach(r=>{if(r.isConnected)root.insertBefore(r,after)})
 if(still()){tidy();return}
 rest.forEach(r=>{r.getAnimations().forEach(x=>x.cancel());const h=r.offsetHeight;r.style.overflow='hidden';const x=r.animate([{height:'0px',minHeight:'0px',opacity:0},{height:h+'px',minHeight:h+'px',opacity:1}],{duration:260,easing:'cubic-bezier(.25,.8,.35,1)'});x.onfinish=x.oncancel=()=>{r.style.overflow=''}});
 const a=el.animate([{transform:el.style.transform||'none',translate:wx.toFixed(1)+'px 0',rotate:(wx*.1).toFixed(2)+'deg',opacity:fromTok?0:1},{transform:'none',translate:'0px 0',rotate:'0deg',opacity:1}],{duration:240,easing:'cubic-bezier(.25,1.2,.4,1)'});
+if(!fromTok){const sh0=getComputedStyle(el).boxShadow;el.animate([{scale:'1.03',boxShadow:sh1},{scale:'.985',offset:.55},{scale:'1',boxShadow:sh0}],{duration:300,easing:'cubic-bezier(.3,.6,.4,1)'})}
 el.style.transform='none';
 a.onfinish=a.oncancel=tidy
 }
