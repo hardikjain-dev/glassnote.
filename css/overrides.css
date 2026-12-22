@@ -599,9 +599,10 @@ html.dragging #gn .task,html.dragging #gn .card:not(.isf),html.dragging #gn .row
 #gn .nside{display:flex;align-items:center;gap:6px;flex:1 1 0;min-width:0}
 #gn .nside.nr{justify-content:flex-end}
 /* expanding + (same spring as the add-a-task bubble) */
-#gn .cplus{gap:0;padding:1px;position:relative;z-index:2;transition:background .2s,-webkit-backdrop-filter .2s,backdrop-filter .2s}
-#gn .cplus.open{-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);background:var(--hi)}
-#gn .nbar:has(.cplus.open) .kseg{opacity:.25;pointer-events:none;transition:opacity .2s}
+#gn .cplus{gap:0;padding:1px;position:relative;z-index:2;transition:background .45s ease,-webkit-backdrop-filter .45s ease,backdrop-filter .45s ease}
+#gn .cplus.open{-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);background:var(--hi);transition-duration:.2s}
+#gn .nbar:has(.cplus) .kseg{transition:opacity .45s ease}
+#gn .nbar:has(.cplus.open) .kseg{opacity:.25;pointer-events:none;transition-duration:.2s}
 #gn .cplus .cx{display:flex;align-items:center;gap:2px;width:0;overflow:hidden;padding:6px 0;margin:-6px 0;box-sizing:content-box;opacity:0;transition:width .45s cubic-bezier(.3,1.15,.5,1),opacity .2s}
 #gn .cplus.open .cx{opacity:1}
 #gn .cplus .cpb .ti{transition:transform .45s cubic-bezier(.3,1.15,.5,1)}
