@@ -437,8 +437,9 @@ html.nosb #gn #setin{padding-right:var(--sp,16px)}
 
 /* the closed add bubble draws its "+" as an image the size of a typed "+" (Inter: .48em wide, .07em strokes) instead of the glyph, which sits low in its line box */
 #gn input.add:not(.open):placeholder-shown::placeholder{color:transparent}
-#gn input.add:not(.open):placeholder-shown{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M24 0v48M0 24h48' stroke='%235b6472' stroke-width='7'/%3E%3C/svg%3E");background-size:.48em .48em;background-position:center;background-repeat:no-repeat}
-#gn.dark input.add:not(.open):placeholder-shown{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M24 0v48M0 24h48' stroke='%23b6bdca' stroke-width='7'/%3E%3C/svg%3E")}
+/* the + drawing is as big as the circle itself: a small image gets snapped to whole pixels and lands off centre */
+#gn input.add:not(.open):placeholder-shown{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 36v28M36 50h28' stroke='%235b6472' stroke-width='4.4'/%3E%3C/svg%3E");background-size:100% 100%;background-position:center;background-repeat:no-repeat}
+#gn.dark input.add:not(.open):placeholder-shown{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 36v28M36 50h28' stroke='%23b6bdca' stroke-width='4.4'/%3E%3C/svg%3E")}
 /* the category editor's add pill matches the category name pills above it: same height and text, starts where the names start, never wider than a name */
 #gn #ed>input.add{width:26px;height:26px;font-size:13px;margin-left:56px;max-width:calc(100% - 134px)}
 @media (pointer:coarse){#gn #ed>input.add{margin-left:72px;max-width:calc(100% - 162px)}}
