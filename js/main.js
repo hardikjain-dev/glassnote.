@@ -301,16 +301,19 @@ mq.addEventListener('change',()=>{if(theme==='system')applyTheme()});
 showTheme();
 let setOpen=false,setAnim=null;
 /* the edge refraction rests while settings moves (redoing it on a moving panel cost the most), then eases in from nothing, so there is no pop */
-function lensIn(P){const L=lenses.get(P);if(!L||!L.f||!lensRef||still()){P.classList.remove('lenshold');return}
-const t0=performance.now(),step=now=>{const k=Math.max(0,Math.min(1,(now-t0)/200));L.disp.setAttribute('scale',(36*lensRef*k*k*(3-2*k)).toFixed(1));P.classList.remove('lenshold');if(k<1&&L.f.isConnected)lensIn.r=requestAnimationFrame(step)};
+function lensIn(P){const L=lenses.get(P);if(L)cancelAnimationFrame(L.r);if(!L||!L.f||!lensRef||still()){P.classList.remove('lenshold');return}
+const t0=performance.now(),step=now=>{const k=Math.max(0,Math.min(1,(now-t0)/200));L.disp.setAttribute('scale',(36*lensRef*k*k*(3-2*k)).toFixed(1));P.classList.remove('lenshold');if(k<1&&L.f.isConnected)L.r=requestAnimationFrame(step)};
 step(t0)}
+function lensRest(P){const L=lenses.get(P);if(L)cancelAnimationFrame(L.r);P.classList.add('lenshold')}
+/* a dialog that has just been added: refraction waits until its opening animation is done */
+function lensDialog(bx,ms){lensOn(bx);if(still())return;lensRest(bx);setTimeout(()=>{if(bx.isConnected&&!bx.closest('.leaving'))lensIn(bx)},ms)}
 function settings(o){
 if(o===setOpen)return;setOpen=o;
 const P=$('set'),B=$('sb');if(o)$('setin').scrollTop=0;B.classList.toggle('on',o);B.setAttribute('aria-expanded',o);
 const from=setAnim?getComputedStyle(P).clipPath:null,fromS=setAnim?getComputedStyle(P).scale:null,fromT=setAnim?getComputedStyle(P).transform:null;
 if(setAnim){setAnim.onfinish=null;setAnim.cancel();setAnim=null}
 const IN=$('setin');IN.getAnimations().forEach(a=>a.cancel());
-P.style.display='block';P.style.pointerEvents=o?'':'none';cancelAnimationFrame(lensIn.r);P.classList.add('lenshold');
+P.style.display='block';P.style.pointerEvents=o?'':'none';lensRest(P);
 const done=()=>{setAnim=null;P.style.clipPath='';if(setOpen)lensIn(P);else P.classList.remove('lenshold');if(!setOpen){P.style.display='none';document.documentElement.classList.remove('setpage')}};
 /* phones: settings is its own page that slides in from the right (transform only, so nothing behind it repaints) */
 if(PAGE.matches){

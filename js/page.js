@@ -129,8 +129,13 @@ const q=()=>{if(!raf)raf=requestAnimationFrame(upd)};
 addEventListener('scroll',q,{passive:true,capture:true});addEventListener('resize',q);const ro=new ResizeObserver(q);ro.observe($('body'));
 new MutationObserver(()=>{const ed=document.querySelector('#body .rich');if(ed)ro.observe(ed);q()}).observe($('body'),{childList:true});
 document.addEventListener('input',q,true);q()}
-/* ---- is a dialog up (gated), is one staying (gateon), is one closing (gateout)? overrides.css blurs the page behind with these ---- */
-{const G=$('gn'),seen=new WeakSet(),upd=()=>{const g=[...G.children].filter(c=>c.classList.contains('gate')),out=g.some(c=>c.classList.contains('leaving')),on=g.some(c=>!c.classList.contains('leaving'));
+/* ---- while a dialog is up, each part of the page behind it is blurred: bk (a dialog is up), bkon (one is staying), bkout (one is closing), see overrides.css.
+   A plain or gradient background looks the same blurred, so it is left alone ---- */
+{const G=$('gn'),seen=new WeakSet();let had=[];
+const upd=()=>{const g=[...G.children].filter(c=>c.classList.contains('gate')),out=g.some(c=>c.classList.contains('leaving')),on=g.some(c=>!c.classList.contains('leaving'));
 g.forEach(c=>{if(!seen.has(c)){seen.add(c);new MutationObserver(upd).observe(c,{attributes:true,attributeFilter:['class']})}});
-G.classList.toggle('gated',g.length>0);G.classList.toggle('gateon',on);G.classList.toggle('gateout',out)};
+const now=g.length?[...G.children].flatMap(c=>c===$('vT')||c===$('vN')?[...c.children]:c.classList.contains('gate')||c.localName==='svg'||(c===PX&&G.classList.contains('smoothbg'))?[]:[c]):[];
+/* refraction rests on everything behind a dialog and eases back in afterwards */
+had.forEach(e=>{if(!now.includes(e)){e.classList.remove('bk','bkon','bkout');if(lenses.has(e)&&e.offsetWidth&&!(e.id==='set'&&(!setOpen||setAnim)))lensIn(e)}});had=now;
+now.forEach(e=>{e.classList.add('bk');e.classList.toggle('bkon',on);e.classList.toggle('bkout',out)})};
 new MutationObserver(upd).observe(G,{childList:true});upd()}
