@@ -136,13 +136,8 @@
 #gn #set .sech{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink);margin-bottom:8px}
 /* background swatches: no rim; the gradient ones get a little lift to match the colour ones */
 #gn #bgs button.dot{border:0}
-<<<<<<< Updated upstream
 #gn #bgs button.dot.vivid,#gn #bgg button.dot.vivid{border:0;filter:saturate(1.25)}
-#gn .rmenu button.ropt{display:flex;align-items:center;gap:9px;justify-content:flex-start;text-align:left;width:100%;padding:7px 10px;border-radius:calc(var(--rs) * var(--sq,1));corner-shape:var(--cs,round);font-size:13.5px;line-height:1.25}
-=======
-#gn #bgs button.dot.vivid,#gn #bgg button.dot.vivid{border:0;filter:saturate(2.2)}
 #gn .rmenu button.ropt{display:flex;align-items:center;gap:9px;justify-content:flex-start;text-align:left;width:100%;padding:7px 12px;min-height:34px;border-radius:999px;corner-shape:round;font-size:13.5px;line-height:1.25}
->>>>>>> Stashed changes
 #gn .rmenu button.ropt span{flex:1;min-width:0}
 #gn .rmenu button.ropt .ti{font-size:16px;opacity:.75;flex:none}
 #gn .rmenu button.ropt:hover{transform:none}
