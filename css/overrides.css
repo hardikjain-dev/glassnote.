@@ -568,6 +568,9 @@ html.nosb #gn #setin{padding-right:var(--sp,16px)}
 html.dragging #gn .task,html.dragging #gn .card:not(.isf),html.dragging #gn .row:not(.isf){pointer-events:none}
 /* the glass rim keeps its own layer, so it isn't masked and drawn again each time something on the panel changes */
 #gn.smoothbg #vT>.g::before,#gn.smoothbg #vN>.g::before{will-change:opacity}
+/* while the clearness slider moves, the glass is set step by step, so nothing should start its own fade at each step */
+#gn.sliding,#gn.sliding *,#gn.sliding *::before,#gn.sliding *::after{transition:none!important}
+#fill{transform-origin:0 50%}
 /* a hidden logo keeps its place and can be clicked anywhere in its box to bring it back */
 #logo svg{pointer-events:bounding-box}
 #logo svg.off g.lt{opacity:0}

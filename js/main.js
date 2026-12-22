@@ -69,12 +69,15 @@ function lensOff(e){const L=lenses.get(e);if(!L)return;lensWatch.unobserve(e);cl
 let zAnim=false;
 (()=>{try{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),im=x.createImageData(128,128),d=im.data;for(let i=0;i<d.length;i+=4){const v=Math.random()*255|0;d[i]=d[i+1]=d[i+2]=v;d[i+3]=3}x.putImageData(im,0,0);document.getElementById('gn').style.setProperty('--grain','url('+c.toDataURL()+')')}catch(e){}})();
 const lensWatch=new ResizeObserver(list=>list.forEach(({target})=>{const L=lenses.get(target);if(!L||zAnim)return;clearTimeout(L.t);buildLens(target)}));
+let sliding=false;/* the clearness slider is moving */
 function warp(ref){
 if(!canWarp)return;
 lensRef=ref<.02?0:ref;
 if(!lensSvg){
 lensSvg=document.createElementNS(NS,'svg');lensSvg.setAttribute('width','0');lensSvg.setAttribute('height','0');lensSvg.setAttribute('aria-hidden','true');lensSvg.style.position='absolute';$('gn').append(lensSvg);
 document.querySelectorAll('#gn .g').forEach(e=>{lenses.set(e,{id:'lens'+(++lensId)});lensWatch.observe(e)})}
+if(sliding){/* mid-slide only a visible refracting panel (settings) needs its new strength; the rest catch up once, when the slide ends */
+lenses.forEach((L,e)=>{if(L.f&&L.w&&lensRef&&!onSmooth(e)&&(e.id!=='set'||setOpen)){L.disp.setAttribute('scale',(36*lensRef).toFixed(1));lensRegion(L,L.w,L.h)}});return}
 lenses.forEach((L,e)=>buildLens(e));
 (window.requestIdleCallback||setTimeout)(prebuildHidden,{timeout:1500})
 }
@@ -129,20 +132,36 @@ G.setProperty('--halo',(dark?'rgba(20,22,28,':'rgba(255,255,255,')+ref.toFixed(2
 glintFor(t);
 $('lgt').style.floodOpacity=(dark?mix(.35,.07,0):mix(.8,.28,0)).toFixed(3);
 warp(ref);
-$('thumb').style.left='calc((100% - 18px) * '+(pos/6)+')';
-$('fill').style.width='calc((100% - 18px) * '+(pos/6)+' + 9px)'
+if(!sliding)thumbAt(pos)
 }
+function thumbAt(v){$('thumb').style.left='calc((100% - 18px) * '+(v/6)+')';$('fill').style.width='calc((100% - 18px) * '+(v/6)+' + 9px)'}
 function setLevel(n){
 n=Math.max(0,Math.min(6,n));if(n===level)return;level=n;$('glass').setAttribute('aria-valuenow',n+1);
 cancelAnimationFrame(raf);
 if(still()){pos=n;paint();return}
-const from=pos,t0=performance.now();
-const step=now=>{const k=Math.max(0,Math.min(1,(now-t0)/350));pos=from+(n-from)*(1-Math.pow(1-k,3));paint();if(k<1)raf=requestAnimationFrame(step)};
+/* the thumb glides on its own (transform animations, so it stays smooth however busy the page is). The glass follows as often as
+   this computer can manage: every step restyles the whole page, so a slow step is followed by a pause as long as the step took */
+const G=$('gn'),w=slideW||(slideW=S.clientWidth),X=v=>(w-18)*v/6,from=pos,shown=slideAt?slideAt(performance.now()):pos,t0=performance.now();
+slideAt=now=>shown+(n-shown)*slideEase((now-t0)/350);
+if(!sliding){sliding=true;G.classList.add('sliding')}
+thumbAt(n);
+const o={duration:350,easing:'cubic-bezier(.33,1,.68,1)'};
+slideAn.forEach(a=>a.cancel());
+slideAn=[$('thumb').animate([{transform:'translateX('+(X(shown)-X(n)).toFixed(2)+'px)'},{transform:'none'}],o),
+$('fill').animate([{transform:'scaleX('+((X(shown)+9)/(X(n)+9)).toFixed(4)+')'},{transform:'none'}],o)];
+const step=now=>{
+if(slideMark){slideNext=now+Math.min(120,Math.max(0,now-slideMark-20));slideMark=0}
+const k=Math.max(0,Math.min(1,(now-t0)/350));
+if(k<1){raf=requestAnimationFrame(step);if(now>=slideNext){pos=from+(n-from)*slideEase(k);paint();slideMark=now}return}
+pos=n;sliding=false;slideAt=null;slideW=0;slideMark=slideNext=0;paint();G.classList.remove('sliding')};
 raf=requestAnimationFrame(step)
 }
+let slideAt=null,slideAn=[],slideW=0,slideMark=0,slideNext=0;
+const slideEase=k=>1-Math.pow(1-Math.max(0,Math.min(1,k)),3);
 const S=$('glass');
-const at=e=>{const r=S.getBoundingClientRect();setLevel(Math.round((e.clientX-r.left-9)/(r.width-18)*6))};
-S.onpointerdown=e=>{S.setPointerCapture(e.pointerId);at(e)};
+let slideR=null;/* measured once per press: measuring on every move forced the restyle early */
+const at=e=>{const r=slideR||(slideR=S.getBoundingClientRect());setLevel(Math.round((e.clientX-r.left-9)/(r.width-18)*6))};
+S.onpointerdown=e=>{S.setPointerCapture(e.pointerId);slideR=null;at(e)};
 S.onpointermove=e=>{if(S.hasPointerCapture(e.pointerId))at(e)};
 S.onkeydown=e=>{const k={ArrowLeft:level-1,ArrowDown:level-1,ArrowRight:level+1,ArrowUp:level+1,Home:0,End:6}[e.key];if(k!==undefined){e.preventDefault();setLevel(k)}};
 /* background: preset, custom color or your own picture */
@@ -281,14 +300,18 @@ if(!still())i.animate(theme==='dark'?[{transform:'rotate(0)'},{transform:'rotate
 mq.addEventListener('change',()=>{if(theme==='system')applyTheme()});
 showTheme();
 let setOpen=false,setAnim=null;
+/* the edge refraction rests while settings moves (redoing it on a moving panel cost the most), then eases in from nothing, so there is no pop */
+function lensIn(P){const L=lenses.get(P);if(!L||!L.f||!lensRef||still()){P.classList.remove('lenshold');return}
+const t0=performance.now(),step=now=>{const k=Math.max(0,Math.min(1,(now-t0)/200));L.disp.setAttribute('scale',(36*lensRef*k*k*(3-2*k)).toFixed(1));P.classList.remove('lenshold');if(k<1&&L.f.isConnected)lensIn.r=requestAnimationFrame(step)};
+step(t0)}
 function settings(o){
 if(o===setOpen)return;setOpen=o;
 const P=$('set'),B=$('sb');if(o)$('setin').scrollTop=0;B.classList.toggle('on',o);B.setAttribute('aria-expanded',o);
 const from=setAnim?getComputedStyle(P).clipPath:null,fromS=setAnim?getComputedStyle(P).scale:null,fromT=setAnim?getComputedStyle(P).transform:null;
 if(setAnim){setAnim.onfinish=null;setAnim.cancel();setAnim=null}
 const IN=$('setin');IN.getAnimations().forEach(a=>a.cancel());
-P.style.display='block';P.style.pointerEvents=o?'':'none';
-const done=()=>{setAnim=null;P.style.clipPath='';if(!setOpen){P.style.display='none';document.documentElement.classList.remove('setpage')}};
+P.style.display='block';P.style.pointerEvents=o?'':'none';cancelAnimationFrame(lensIn.r);P.classList.add('lenshold');
+const done=()=>{setAnim=null;P.style.clipPath='';if(setOpen)lensIn(P);else P.classList.remove('lenshold');if(!setOpen){P.style.display='none';document.documentElement.classList.remove('setpage')}};
 /* phones: settings is its own page that slides in from the right (transform only, so nothing behind it repaints) */
 if(PAGE.matches){
 if(o)document.documentElement.classList.add('setpage');
