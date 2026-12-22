@@ -148,17 +148,17 @@ S.onkeydown=e=>{const k={ArrowLeft:level-1,ArrowDown:level-1,ArrowRight:level+1,
 /* background: preset, custom color or your own picture */
 const WALL='glassnote-wall';
 const PRESETS=[
-{id:'default',name:'Default',dot:['#86bcff','#2f7bff']},
-{id:'blush',name:'Blush',dot:['#ff9dbd','#ff4b81'],light:['#f5f3f4','#f2d3dc','#f1e0d6','#e8ddee'],dark:['#1d1a1e','#47303a','#403330','#352c42']},
-{id:'sage',name:'Sage',dot:['#6fe3a4','#10b375'],light:['#f2f4f2','#cde3d4','#e2e8cf','#d6e8ea'],dark:['#191e1d','#29403a','#343b29','#273a42']},
-{id:'sand',name:'Sand',dot:['#ffd164','#ff921f'],light:['#f5f3ef','#eedfc2','#f0d9cd','#e6e4d2'],dark:['#1e1c19','#423a29','#43302b','#37362a']},
-{id:'lilac',name:'Lilac',dot:['#bfa0ff','#7d4dfa'],light:['#f4f3f6','#dbd0f0','#d2dcf4','#eed9ea'],dark:['#1c1a22','#383052','#2b3452','#432f42']},
-{id:'gray',name:'Plain gray',dot:['#bcc5d4','#77839b'],light:['#eef0f2'],dark:['#1a1c22']}];
+{id:'default',name:'Default',dot:['#bdd7fb','#84aeef']},
+{id:'blush',name:'Blush',dot:['#f7bdcb','#eb9ab4','#d5b0e2'],light:['#f5f3f4','#f2d3dc','#f1e0d6','#e8ddee'],dark:['#1d1a1e','#47303a','#403330','#352c42']},
+{id:'sage',name:'Sage',dot:['#b5e0c1','#85c5a3','#9ccdd4'],light:['#f2f4f2','#cde3d4','#e2e8cf','#d6e8ea'],dark:['#191e1d','#29403a','#343b29','#273a42']},
+{id:'sand',name:'Sand',dot:['#f5d8a7','#e8b783','#d6cc9b'],light:['#f5f3ef','#eedfc2','#f0d9cd','#e6e4d2'],dark:['#1e1c19','#423a29','#43302b','#37362a']},
+{id:'lilac',name:'Lilac',dot:['#ccbcf2','#a8a6e6','#e3b5d8'],light:['#f4f3f6','#dbd0f0','#d2dcf4','#eed9ea'],dark:['#1c1a22','#383052','#2b3452','#432f42']},
+{id:'gray',name:'Plain gray',dot:['#d6dae1','#a9b0bd'],light:['#eef0f2'],dark:['#1a1c22']}];
 let bg={type:'default'},wall='';
 try{wall=localStorage.getItem(WALL)||''}catch(e){}
 const mixHex=(a,b,k)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.substr(i,2),16)*k+parseInt(b.substr(i,2),16)*(1-k)).toString(16).padStart(2,'0')).join('');
 const softStop=c=>dark?mixHex(c,'#1a1c22',.5):mixHex(c,'#ffffff',.8),gPrev=a=>a.map(softStop);
-/* swatches show each background's colour at full strength (the background itself stays soft), so they read at a glance */
+/* swatches show each background's own hues, a few shades stronger than the page so they read without shouting */
 const presetDot=p=>'linear-gradient(135deg,'+p.dot.join(',')+')';
 let lastBgType='';
 function paintBg(){
@@ -1062,7 +1062,7 @@ let swapBusy=false;
 function starSwap(){
 if(swapBusy)return;
 if(still()){starView=!starView;files();return}
-const B=$('body'),old=[...B.querySelectorAll('.card,.row')],h0=B.offsetHeight;swapBusy=true;
+const B=$('body'),old=[...B.querySelectorAll('.card,.row,.nothing')],h0=B.offsetHeight;swapBusy=true;
 old.slice(0,14).forEach((x,i)=>x.animate([{opacity:1,transform:'none'},{opacity:0,transform:'scale(.96) translateY(-6px)'}],{duration:150,delay:i*14,easing:'ease-in',fill:'forwards'}));
 const ob=B.firstElementChild,oc=ob&&ob.querySelector('[aria-label=Create]'),ocx=oc?oc.getBoundingClientRect().left:0;
 if(ob)[...ob.children].forEach(c=>{if(c===oc||c.style.flex||c.matches('.star,.ib'))return;c.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateX(-8px) scale(.96)'}],{duration:150,easing:'ease-in',fill:'forwards'})});
