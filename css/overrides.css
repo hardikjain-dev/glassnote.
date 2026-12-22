@@ -134,9 +134,9 @@
 #gn .rmenu .rhead{font-size:12px;font-weight:600;color:var(--ink);opacity:1;padding:4px 10px 6px;letter-spacing:.06em;text-transform:uppercase}
 /* settings section headers share the popup header style */
 #gn #set .sech{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink);margin-bottom:8px}
-/* background swatches: no rim; the gradient ones are boosted to match the colour ones */
+/* background swatches: no rim; the gradient ones get a little lift to match the colour ones */
 #gn #bgs button.dot{border:0}
-#gn #bgs button.dot.vivid,#gn #bgg button.dot.vivid{border:0;filter:saturate(2.2)}
+#gn #bgs button.dot.vivid,#gn #bgg button.dot.vivid{border:0;filter:saturate(1.25)}
 #gn .rmenu button.ropt{display:flex;align-items:center;gap:9px;justify-content:flex-start;text-align:left;width:100%;padding:7px 10px;border-radius:calc(var(--rs) * var(--sq,1));corner-shape:var(--cs,round);font-size:13.5px;line-height:1.25}
 #gn .rmenu button.ropt span{flex:1;min-width:0}
 #gn .rmenu button.ropt .ti{font-size:16px;opacity:.75;flex:none}
@@ -593,7 +593,7 @@ html.dragging #gn .task,html.dragging #gn .card:not(.isf),html.dragging #gn .row
 #gn .nside{display:flex;align-items:center;gap:6px;flex:1 1 0;min-width:0}
 #gn .nside.nr{justify-content:flex-end}
 /* expanding + (same spring as the add-a-task bubble) */
-#gn .cplus{gap:0;padding:1px;position:relative;z-index:2}
+#gn .cplus{gap:0;padding:1px;position:relative;z-index:2;transition:background .2s,-webkit-backdrop-filter .2s,backdrop-filter .2s}
 #gn .cplus.open{-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);background:var(--hi)}
 #gn .nbar:has(.cplus.open) .kseg{opacity:.25;pointer-events:none;transition:opacity .2s}
 #gn .cplus .cx{display:flex;align-items:center;gap:2px;width:0;overflow:hidden;padding:6px 0;margin:-6px 0;box-sizing:content-box;opacity:0;transition:width .45s cubic-bezier(.3,1.15,.5,1),opacity .2s}
