@@ -25,6 +25,8 @@ if(above?top<mid:bottom<=mid)return i
 return sibs.length
 }
 document.addEventListener('click',e=>{if(swallow){e.stopPropagation();e.preventDefault()}},true);
+/* corner shape (squircle or round) of a row, so its bubble starts with the same corners and eases them round */
+const shapeOf=el=>getComputedStyle(el).cornerShape||'round';
 function sortable(root,o){
 root.addEventListener('contextmenu',e=>{if(sorting)e.preventDefault()});
 root.addEventListener('pointerdown',e=>{
@@ -36,11 +38,14 @@ sorting=true;
 const place=()=>{
 if(!el.isConnected)return false;
 const P=el.offsetParent.getBoundingClientRect().top,top=st.y-st.grab-P,bottom=top+st.h;
-const before=o.slot(el,top,bottom,top+st.grab);
-if(before!==el.nextElementSibling){
-const sibs=[...root.children].filter(c=>c!==el),first=sibs.map(c=>c.getBoundingClientRect().top);
-sibs.forEach(c=>{if(!c.classList.contains('tucked')&&!c.classList.contains('stkh'))c.getAnimations().forEach(a=>a.cancel())});
-root.insertBefore(el,before);
+const before=o.slot(el,top,bottom,top+st.grab,st.grp);
+/* subtasks folded under the held task stay right behind it, so they never hold a place of their own in the list */
+const kids=[...root.children].filter(c=>c.classList.contains('tucked'));
+let next=el.nextElementSibling;while(next&&kids.includes(next))next=next.nextElementSibling;
+if(before!==next){
+const sibs=[...root.children].filter(c=>c!==el&&!kids.includes(c)),first=sibs.map(c=>c.getBoundingClientRect().top);
+sibs.forEach(c=>{if(!c.classList.contains('stkh'))c.getAnimations().forEach(a=>a.cancel())});
+root.insertBefore(el,before);if(kids.length)el.after(...kids);
 /* measure every row first, then animate: measuring in between made the browser redo the styles once per row */
 if(!still())sibs.map((c,i)=>first[i]-c.getBoundingClientRect().top).forEach((d,i)=>{if(Math.abs(d)>.5)glideRow(sibs[i],d)})
 }
@@ -128,8 +133,6 @@ const EASE='cubic-bezier(.22,.9,.28,1)';
 const killSg=()=>{st.sg.forEach(x=>x.remove());st.sg=[]};
 const clearEx=()=>{st.ex.forEach(x=>x.g.remove());st.ex=[]};
 const colOf=k=>(cats.find(x=>x.id===k.c)||cat0()).color;
-/* corner shape (squircle or round) of a row, so its bubble starts with the same corners and eases them round */
-const shapeOf=el=>getComputedStyle(el).cornerShape||'round';
 const mkTok=(label,color,r,rad,sh)=>{
 const g=el0('div','tok'),pl=icon('plus');pl.classList.add('tp');
 g.style.setProperty('--cbg',color);g.append(el0('span','tc'),el0('span','tl',label),pl);
@@ -335,10 +338,21 @@ flipped($('list'),KEYL,draw);save()
 drop:(row,d,grp)=>{const ks=relocate(grp||[row._k],d);tasks=tasks.filter(x=>!ks.includes(x)).concat(ks);selTasks.clear();flipped($('list'),KEYL,draw);save();
 const cell=$('cal').querySelector('[data-d="'+d+'"]');if(cell&&!still())cell.animate([{transform:'scale(1)'},{transform:'scale(1.28)',offset:.4},{transform:'scale(1)'}],{duration:420,easing:'ease-out'})},
 pick:t=>{const r=t.closest('.task');return r&&r._k&&!t.closest('button,input')?r:null},
-slot:(el,top,bottom,py)=>{
+slot:(el,top,bottom,py,grp)=>{
 const L=$('list'),sibs=[...L.children].filter(c=>c!==el&&!c.classList.contains('tucked')&&!c.classList.contains('stkh'));
-let i=Math.max(1,scanP(sibs,el,py));
-if(!el.classList.contains('sub'))while(sibs[i]&&sibs[i].classList.contains('sub'))i++;
+let i;
+if(el.dataset.kids){
+/* a task holding subtasks can't be nested, so it trades places with whole tasks (each with its own subtasks) at their middle */
+i=sibs.length;
+for(let a=0;a<sibs.length;){
+let b=a+1;while(sibs[b]&&sibs[b].classList.contains('sub'))b++;
+const t=sibs[a].offsetTop,z=sibs[b-1].offsetTop+sibs[b-1].offsetHeight;
+if(py<(t+z)/2){i=a;break}
+a=b
+}
+i=Math.max(1,i)
+}else i=Math.max(1,scanP(sibs,el,py));
+if(grp||!el.classList.contains('sub'))while(sibs[i]&&sibs[i].classList.contains('sub'))i++;
 return sibs[i]||null
 },
 done:row=>{
@@ -347,7 +361,11 @@ const order=[];let cat=null,top=null;const par=row&&row._k&&row.dataset.kids?row
 if(c.classList.contains('chead')){cat=Number(c.dataset.cid);top=null;return}
 const k=c._k;if(!k)return;
 if(c.classList.contains('tucked')){order.push(k);return}
-if(k.p!=null&&!(top&&top.i===k.p))k.p=null;
+if(k.p!=null&&!(top&&top.i===k.p)){
+/* a subtask let go in between another task's subtasks joins them; anywhere else it becomes a task of its own */
+const n=c.nextElementSibling;
+k.p=c===row&&top&&top.i!=null&&n&&n._k&&n._k.p===top.i?top.i:null
+}
 if(k.p==null)top=k;
 if(!simple)k.c=cat;
 order.push(k)
@@ -372,7 +390,7 @@ flipped($('list'),KEYL,list);editor();save()
 });
 /* keyboard: Alt + Up / Down moves a task within its category */
 function moveTask(k,dir){
-const same=tasks.filter(o=>o.d===k.d&&(simple||o.c===k.c)),o=same[same.indexOf(k)+dir];if(!o)return;
+const sub=isSub(k),same=tasks.filter(o=>o.d===k.d&&(simple||o.c===k.c)&&(sub?o.p===k.p:!isSub(o))),o=same[same.indexOf(k)+dir];if(!o)return;
 const a=tasks.indexOf(k),b=tasks.indexOf(o);[tasks[a],tasks[b]]=[tasks[b],tasks[a]];
 flipped($('list'),KEYL,list);
 const row=[...$('list').querySelectorAll('.task')].find(x=>x._k===k);if(row)row.querySelector('.tx').focus({preventScroll:true});
