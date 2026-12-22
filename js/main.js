@@ -121,7 +121,7 @@ const blur=lerp(BL).toFixed(1)+'px',ref=mix(.2,.3,1);
 G.setProperty('--blur',blur);
 G.setProperty('--fblur',(parseFloat(blur)*1.15).toFixed(1)+'px');
 G.setProperty('--sat',mix(180,180,100).toFixed(0)+'%');
-G.setProperty('--bw','1px');
+G.setProperty('--bx',mix(0,.3,1).toFixed(2));
 G.setProperty('--ref',ref.toFixed(2));
 /* border shine: glossy (clear) glass has bright rims, frosted glass is a flatter pane with quiet ones */
 G.setProperty('--bsh','rgba(255,255,255,'+(dark?mix(.07,.2,.3):mix(.32,.7,1)).toFixed(3)+')');G.setProperty('--bsm',mix(.3,.7,1).toFixed(3));
