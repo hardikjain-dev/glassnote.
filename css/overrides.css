@@ -560,14 +560,14 @@ html.nosb #gn #setin{padding-right:var(--sp,16px)}
    is open, so the browser can keep the blurred copy, and scrolling What's new, shortcuts or a long dialog stays smooth */
 #gn>.gate::before{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 /* the panels are blurred one by one, never through #vT/#vN: a filter on their parent cuts their glass off from the page background, so they lost their color until the dialog was gone */
-/* (page.js keeps these classes in step with the dialogs. They replace #gn:has(>.gate), which made the browser restyle the whole page each time a dragged row changed places) */
+/* (page.js puts these classes on each blurred part, in step with the dialogs. A class on #gn restyled the whole page, and #gn:has(>.gate) made the browser restyle the whole page each time a dragged row changed places.) */
 /* the blur eases in and out slowly at its faint end, where any change shows most */
-#gn.gated>:not(.gate):not(svg):not(#vT):not(#vN),#gn.gated #vT>.g,#gn.gated #vN>.g{transition:filter .34s cubic-bezier(.55,0,.35,1)}
-#gn.gateout>:not(.gate):not(svg):not(#vT):not(#vN),#gn.gateout #vT>.g,#gn.gateout #vN>.g{transition:filter .3s cubic-bezier(.45,0,.4,1)}
-#gn.gateon>:not(.gate):not(svg):not(#vT):not(#vN),#gn.gateon #vT>.g,#gn.gateon #vN>.g{filter:blur(max(6px,calc(var(--blur,14px)*.35)))}
+#gn#gn .bk{transition:filter .34s cubic-bezier(.55,0,.35,1)}
+#gn#gn .bk.bkout{transition:filter .3s cubic-bezier(.45,0,.4,1)}
+#gn#gn .bk.bkon{filter:blur(max(6px,calc(var(--blur,14px)*.35)))}
 /* while a panel or dialog is being scrolled, glass keeps its blur but drops the edge refraction (it comes back as soon as scrolling stops) */
 /* the same while anything is dragged or settings is springing open/closed: moving glass makes the browser redo the refraction every frame */
-#gn.lensoff [style*="url(#lens"],html.dragging #gn [style*="url(#lens"],#gn [style*="url(#lens"].lenshold{backdrop-filter:blur(var(--bl,var(--blur))) saturate(var(--sat))!important;-webkit-backdrop-filter:blur(var(--bl,var(--blur))) saturate(var(--sat))!important}
+#gn.lensoff [style*="url(#lens"],html.dragging #gn [style*="url(#lens"],#gn .bk[style*="url(#lens"],#gn .gate.leaving [style*="url(#lens"],#gn [style*="url(#lens"].lenshold{backdrop-filter:blur(var(--bl,var(--blur))) saturate(var(--sat))!important;-webkit-backdrop-filter:blur(var(--bl,var(--blur))) saturate(var(--sat))!important}
 /* page panels over a plain or gradient background: saturation only (see onSmooth in main.js). A blur there looks the same and is redone every frame */
 #gn.smoothbg #vT>.g,#gn.smoothbg #vN>.g{backdrop-filter:saturate(var(--sat));-webkit-backdrop-filter:saturate(var(--sat))}
 /* rows and notes passed over during a drag don't react to the pointer (each hover lift redrew the panel); folders still do, as they can be dropped on */

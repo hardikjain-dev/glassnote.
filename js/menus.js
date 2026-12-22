@@ -97,7 +97,7 @@ const no=btn('Cancel',()=>close(),'ghost'),yes=btn(ok,()=>close(fn),'dl');
 acts.append(no);if(alt){const b2=btn(alt[0],()=>close(alt[1]),'dl alt');acts.append(b2);acts.classList.add('three')}acts.append(yes);bx.append(el('h3',title),el('p',text),acts);back.append(bx);
 back.onpointerdown=e=>{if(e.target===back)close()};
 document.addEventListener('keydown',key,true);cfmClose=()=>close();
-$('gn').append(back);lensOn(bx);
+$('gn').append(back);lensDialog(bx,350);
 if(!still()){back.animate([{opacity:0},{opacity:1}],{duration:260,easing:'ease-out',pseudoElement:'::before'});bx.animate([{transform:'scale(.9) translateY(10px)',opacity:0},{transform:'none',opacity:1}],{duration:340,easing:'cubic-bezier(.3,1.25,.45,1)'})}
 yes.focus({preventScroll:true})
 }

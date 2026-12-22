@@ -133,7 +133,7 @@ else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();e.
 inp.oninput=render;
 back.onpointerdown=e=>{if(e.target===back)close()};
 document.addEventListener('keydown',key,true);cfmClose=()=>close();
-shade(rs);render();$('gn').append(back);lensOn(bx);
+shade(rs);render();$('gn').append(back);lensDialog(bx,310);
 if(!still()){back.animate([{opacity:0},{opacity:1}],{duration:220,easing:'ease-out',pseudoElement:'::before'});bx.animate([{transform:'scale(.95) translateY(-8px)',opacity:0},{transform:'none',opacity:1}],{duration:300,easing:'cubic-bezier(.3,1.25,.45,1)'})}
 inp.focus({preventScroll:true})
 }
