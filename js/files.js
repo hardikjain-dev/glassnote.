@@ -126,7 +126,7 @@ const ks=el('div',null,'seg kseg');ks.setAttribute('role','radiogroup');ks.setAt
 [['all','a','files','All notes and folders'],['n','b','file-text','Written notes'],['v','c','microphone','Voice notes']].forEach(([k,v,ic,lab])=>{const o=btn(null,()=>{if(kindView===k)return;haptic('toggle');ks.dataset.v=v;ks.querySelectorAll('.opt').forEach(x=>x.setAttribute('aria-checked',String(x===o)));kindPick(k)},'opt');o.setAttribute('role','radio');o.dataset.v=v;o.setAttribute('aria-checked',String(kindView===k));o.title=lab;o.setAttribute('aria-label',lab);o.append(icon(ic));if(PAGE.matches)o.append(' '+{all:'All',n:'Notes',v:'Voice'}[k]);ks.append(o)});
 /* phones: the switch gets its own full-width row under the buttons, with words */
 if(PAGE.matches){ks.classList.add('kfull');bar.append(el('span',null,null,'flex:1'),sv,vb,ks)}else{const L=el('span',null,'nside');while(bar.firstChild)L.append(bar.firstChild);const Rr=el('span',null,'nside nr');Rr.append(sv,vb);bar.append(L,ks,Rr)}
-nsb=buildNSel();B.append(bar,nsb,G);
+nsb=buildNSel();if(nBarOn)bar.classList.add('hid');/* a redraw while things are selected keeps the toolbar tucked away */B.append(bar,nsb,G);
 return}
 const n=notes.find(x=>x.id===active);
 const voice=isVoice(n);
