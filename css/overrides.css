@@ -553,13 +553,20 @@ html.nosb #gn #setin{padding-right:var(--sp,16px)}
 /* behind a dialog, the page itself is blurred instead of a full-screen backdrop blur. The page doesn't change while the dialog
    is open, so the browser can keep the blurred copy, and scrolling What's new, shortcuts or a long dialog stays smooth */
 #gn>.gate::before{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+/* (page.js keeps these classes in step with the dialogs. They replace #gn:has(>.gate), which made the browser restyle the whole page each time a dragged row changed places) */
 /* the blur eases in and out slowly at its faint end, where any change shows most */
-#gn:has(>.gate)>:not(.gate):not(svg){transition:filter .34s cubic-bezier(.55,0,.35,1)}
-#gn:has(>.gate.leaving)>:not(.gate):not(svg){transition:filter .3s cubic-bezier(.45,0,.4,1)}
-#gn:has(>.gate:not(.leaving))>:not(.gate):not(svg){filter:blur(max(6px,calc(var(--blur,14px)*.35)))}
+#gn.gated>:not(.gate):not(svg){transition:filter .34s cubic-bezier(.55,0,.35,1)}
+#gn.gateout>:not(.gate):not(svg){transition:filter .3s cubic-bezier(.45,0,.4,1)}
+#gn.gateon>:not(.gate):not(svg){filter:blur(max(6px,calc(var(--blur,14px)*.35)))}
 /* while a panel or dialog is being scrolled, glass keeps its blur but drops the edge refraction (it comes back as soon as scrolling stops) */
 /* the same while anything is dragged or settings is springing open/closed: moving glass makes the browser redo the refraction every frame */
 #gn.lensoff [style*="url(#lens"],html.dragging #gn [style*="url(#lens"],#gn [style*="url(#lens"].lenshold{backdrop-filter:blur(var(--bl,var(--blur))) saturate(var(--sat))!important;-webkit-backdrop-filter:blur(var(--bl,var(--blur))) saturate(var(--sat))!important}
+/* page panels over a plain or gradient background: saturation only (see onSmooth in main.js). A blur there looks the same and is redone every frame */
+#gn.smoothbg #vT>.g,#gn.smoothbg #vN>.g{backdrop-filter:saturate(var(--sat));-webkit-backdrop-filter:saturate(var(--sat))}
+/* rows and notes passed over during a drag don't react to the pointer (each hover lift redrew the panel); folders still do, as they can be dropped on */
+html.dragging #gn .task,html.dragging #gn .card:not(.isf),html.dragging #gn .row:not(.isf){pointer-events:none}
+/* the glass rim keeps its own layer, so it isn't masked and drawn again each time something on the panel changes */
+#gn.smoothbg #vT>.g::before,#gn.smoothbg #vN>.g::before{will-change:opacity}
 /* a hidden logo keeps its place and can be clicked anywhere in its box to bring it back */
 #logo svg{pointer-events:bounding-box}
 #logo svg.off g.lt{opacity:0}
