@@ -29,7 +29,7 @@ const folder=folders.find(f=>f.id===cur),G=el('div',null,grid?'tiles':null);
 const flat=kindView!=='all';
 (flat?[]:starView?folders.filter(f=>f.s):kids(cur)).forEach(f=>{const nn=notes.filter(n=>n.f===f.id).length,nf=kids(f.id).length,t=nf?nf+nn:nn,s=t+(nf?(t===1?' item':' items'):(t===1?' note':' notes'));const w=item('folder',f.name||'Untitled',s,s,()=>go(f.id),null,f);w._it={t:'f',id:f.id};w.classList.add('isf');if(selItems.has('f'+f.id))w.classList.add('picked');G.append(w)});
 notes.filter(n=>flat?(kindView==='v')===isVoice(n)&&(!starView||n.s):starView?n.s:n.f===cur).forEach(n=>{const w=item(isVoice(n)?'microphone':'file-text',n.title||(isVoice(n)?'Voice note':'Untitled'),noteSub(n),day(n.m),()=>openNote(n.id),n,n);if(isVoice(n))w.classList.add('vtile');w._it={t:'n',id:n.id};if(selItems.has('n'+n.id))w.classList.add('picked');G.append(w)});
-if(!G.children.length){const m=el('div',kindView==='v'?(starView?'No starred voice notes.':'No voice notes yet. Use the microphone to record one.'):kindView==='n'?(starView?'No starred notes.':'No written notes yet.'):starView?'Nothing starred yet. Use the star on any note or folder.':'This folder is empty. Add a note to start.',null,'font-size:13px;color:var(--soft);grid-column:1/-1;width:100%');G.append(m);if(!still())m.animate([{opacity:0,transform:'translateY(-4px)'},{opacity:1,transform:'none'}],{duration:260,delay:60,easing:'cubic-bezier(.25,.8,.35,1)',fill:'backwards'})}
+if(!G.children.length){const m=el('div',kindView==='v'?(starView?'No starred voice notes.':'No voice notes yet. Use the microphone to record one.'):kindView==='n'?(starView?'No starred notes.':'No written notes yet.'):starView?'Nothing starred yet. Use the star on any note or folder.':'This folder is empty. Add a note to start.',null,'font-size:13px;color:var(--soft);grid-column:1/-1;width:100%');m.className='nothing';G.append(m);if(!still())m.animate([{opacity:0,transform:'translateY(-4px)'},{opacity:1,transform:'none'}],{duration:260,delay:60,easing:'cubic-bezier(.25,.8,.35,1)',fill:'backwards'})}
 return G
 }
 /* the line under a note's name in My files */
@@ -103,7 +103,7 @@ const setStar=()=>{
 if(swapBusy)return;
 if(still()||folders.some(f=>f.id===cur)){starSwap();return}
 starView=!starView;sv.classList.toggle('on',starView);sv.firstChild.replaceWith(starSvg(starView));
-const old=[...G.querySelectorAll('.card,.row')],h0=B.offsetHeight,G0=G;swapBusy=true;
+const old=[...G.querySelectorAll('.card,.row,.nothing')],h0=B.offsetHeight,G0=G;swapBusy=true;
 old.slice(0,14).forEach((x,i)=>x.animate([{opacity:1,transform:'none'},{opacity:0,transform:'scale(.96) translateY(-6px)'}],{duration:150,delay:i*14,easing:'ease-in',fill:'forwards'}));
 setTimeout(()=>{
 swapBusy=false;try{if(!G0.isConnected||G!==G0)return;
