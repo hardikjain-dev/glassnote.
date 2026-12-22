@@ -137,7 +137,7 @@
 /* background swatches: no rim; the gradient ones get a little lift to match the colour ones */
 #gn #bgs button.dot{border:0}
 #gn #bgs button.dot.vivid,#gn #bgg button.dot.vivid{border:0;filter:saturate(1.25)}
-#gn .rmenu button.ropt{display:flex;align-items:center;gap:9px;justify-content:flex-start;text-align:left;width:100%;padding:7px 10px;border-radius:calc(var(--rs) * var(--sq,1));corner-shape:var(--cs,round);font-size:13.5px;line-height:1.25}
+#gn .rmenu button.ropt{display:flex;align-items:center;gap:9px;justify-content:flex-start;text-align:left;width:100%;padding:7px 12px;min-height:34px;border-radius:999px;corner-shape:round;font-size:13.5px;line-height:1.25}
 #gn .rmenu button.ropt span{flex:1;min-width:0}
 #gn .rmenu button.ropt .ti{font-size:16px;opacity:.75;flex:none}
 #gn .rmenu button.ropt:hover{transform:none}
@@ -203,7 +203,7 @@
 #gn .gate.pal .pin{gap:12px;padding:6px 10px 12px}
 #gn .gate.pal .rs{gap:2px;padding:6px 2px 4px}
 #gn .gate.pal .rh{padding:12px 12px 4px;font-size:10.5px}
-#gn .gate.pal button.res{gap:12px;min-height:44px;padding:7px 12px}
+#gn .gate.pal button.res{gap:12px;min-height:44px;padding:7px 16px}
 #gn .gate.pal .res i{font-size:18px;width:22px;text-align:center}
 #gn .gate.pal .res .rd{margin:0 6px}
 #gn .gate.pal .res .rk{font-size:11.5px;color:var(--soft)}
@@ -255,7 +255,7 @@
 #gn .pal input{flex:1;min-width:0;border:0!important;outline:0!important;background:transparent!important;box-shadow:none!important;font-size:16px;color:var(--ink);padding:6px 0;height:auto;width:auto;border-radius:0}
 #gn .pal .rs{overflow-y:auto;min-height:0;display:flex;flex-direction:column;gap:2px;padding:2px;margin:0 -2px}
 #gn .pal .rh{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--soft);padding:8px 10px 3px}
-#gn .gate.pal button.res{display:flex;align-items:center;gap:10px;width:100%;min-height:40px;padding:6px 10px;border-radius:calc(14px * var(--sq,1));corner-shape:var(--cs,round);text-align:left;border:1px solid transparent;background:transparent;justify-content:flex-start}
+#gn .gate.pal button.res{flex:none;display:flex;align-items:center;gap:10px;width:100%;min-height:40px;padding:6px 10px;border-radius:999px;corner-shape:round;text-align:left;border:1px solid transparent;background:transparent;justify-content:flex-start}
 #gn .gate.pal button.res.on{background:var(--btn);border-color:var(--edge)}
 #gn .pal .res i{font-size:19px;flex:none}
 #gn .pal .res .rt{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
@@ -408,10 +408,15 @@ html.nosb #gn #setin{padding-right:var(--sp,16px)}
 #gn #flb{position:relative}
 #gn #flb.on::after{content:'';position:absolute;top:6px;right:6px;width:6px;height:6px;border-radius:50%;corner-shape:round;background:#7d9fe0;box-shadow:0 0 0 1.5px var(--hi,#fff)}
 /* event, reminder and repeat menus: rounded fields, no square-cornered rows, one rhythm of heights */
-#gn .rmenu button.ropt.rsep{margin-top:9px;border-top:0;border-radius:calc(var(--rs) * var(--sq,1));corner-shape:var(--cs,round);padding-top:7px;position:relative;overflow:visible}
+#gn .rmenu button.ropt.rsep{margin-top:9px;border-top:0;border-radius:999px;corner-shape:round;padding-top:7px;position:relative;overflow:visible}
 #gn .rmenu button.ropt.rsep::before{content:'';position:absolute;left:4px;right:4px;top:-5px;height:.85px;background:var(--edge)}
 #gn .rmenu .rcus{margin:4px 4px 0;padding:10px 6px 4px}
-#gn .rmenu .rrow input,#gn .rmenu .rrow select{height:32px;box-sizing:border-box;border-radius:calc(10px * var(--sq,1));corner-shape:var(--cs,round);padding:0 10px}
+#gn .rmenu .rrow input,#gn .rmenu .rrow select{height:32px;box-sizing:border-box;border-radius:999px;corner-shape:round;padding:0 10px}
+/* the time of day and "which day" both fit on one line without being cut off */
+#gn .rmenu .rrow input[type=time]+select{flex:1;padding:0 6px}
+#gn .rmenu .rrow input[type=time]:has(+select){flex:none;width:116px}
+#gn .rmenu .rrow .rlab:has(~select){min-width:0}
+@media (pointer:coarse){#gn .rmenu .rrow input[type=time]:has(+select){width:128px}#gn .rmenu .rrow input[type=time]+select{min-width:0}}
 #gn .rmenu .rrow input::-webkit-calendar-picker-indicator{opacity:.45;cursor:pointer}
 #gn .rmenu .rrow input::-webkit-calendar-picker-indicator:hover{opacity:.8}
 #gn .rmenu button.rgo{height:32px;min-height:32px;padding:0 16px;border-radius:999px;corner-shape:round}
@@ -615,3 +620,14 @@ html.dragging #gn .task,html.dragging #gn .card:not(.isf),html.dragging #gn .row
 #gn.dark #set,#gn.dark #mv,#gn.dark .g.cmenu,#gn.dark .gate .g,#gn.dark .wn>.g{box-shadow:0 0 0 1px rgba(90,120,175,var(--ol)),0 2px 6px rgba(0,0,0,.03),0 12px 32px rgba(0,0,0,.04),0 28px 64px rgba(0,0,0,.025)}
 
 #gn .card{cursor:pointer}
+
+/* popups: tidy, matching shapes */
+/* colour menu: the dots sit clear of the rounded corners, evenly spaced both ways */
+#gn .g.cmenu:not(.rmenu):not(.imgbar){padding:12px 11px;gap:8px 2px}
+/* dialogs: every button the same height, side by side at equal widths */
+#gn .cfm .acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%}
+#gn .cfm .acts button{height:36px;min-width:0;width:100%;box-sizing:border-box}
+#gn .cfm .acts.three button.ghost{justify-self:stretch}
+#gn .cfm .acts button:focus-visible{outline-offset:2px}
+/* Move unfinished: its two buttons share the width */
+#gn #mv .mvr button{flex:1;min-width:0}
