@@ -14,7 +14,7 @@ function lensP(dist,B){if(dist<=0)return 0;const t=dist/B;if(t>=1)return 0;const
 const rr=Math.min(1,dist/LRAMP);return v*rr*rr*(3-2*rr)}
 function lensPx(d,o,vx,vy){d[o]=Math.round(128+127*Math.max(-1,Math.min(1,vx)));d[o+1]=Math.round(128+127*Math.max(-1,Math.min(1,vy)));d[o+2]=128;d[o+3]=255}
 /* a w x h block of the map for a rounded rect of size W x H, radius r, starting at (ox,oy).
-   n is the corner's superellipse exponent: 2 is a circle, about 3.34 our squircle (see theme.css) */
+   n is the corner's superellipse exponent: 2 is a circle, about 2.46 our smooth corners (see theme.css) */
 function lensBlock(W,H,r,B,ox,oy,w,h,n=2){
 const c=document.createElement('canvas');c.width=w;c.height=h;const x2=c.getContext('2d'),img=x2.createImageData(w,h),d=img.data,hw=W/2,hh=H/2;
 for(let y=0;y<h;y++)for(let x=0;x<w;x++){
