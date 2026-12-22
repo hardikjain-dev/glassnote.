@@ -84,6 +84,19 @@ let logoIntro=false,logoAt=0;
 const LOGOKEY='glassnote-logo';
 let logoHidden=false;try{logoHidden=localStorage.getItem(LOGOKEY)==='off'}catch(e){}
 
+/* each letter stands where it would in the word set as one piece (the font's own widths and kerning), plus a hair
+   for the glass rim. Measured again whenever a font arrives: letters placed with the stand-in font sit unevenly */
+function logoLayout(s){
+const gs=s.querySelectorAll('g.lt');if(!gs.length)return;
+const p=document.createElementNS(NS,'text');p.textContent='glassnote.';p.setAttribute('x',3);p.setAttribute('visibility','hidden');s.append(p);
+const full=p.getComputedTextLength();
+if(full){gs.forEach((g,i)=>{const x=(p.getStartPositionOfChar(i).x+i*.8).toFixed(2);g.querySelectorAll('text').forEach(t=>t.setAttribute('x',x))});
+const w=Math.ceil(3+full+gs.length*.8+4);s.setAttribute('width',w);s.setAttribute('viewBox','0 0 '+w+' 62')}
+p.remove()}
+const logoRelayout=()=>document.querySelectorAll('#logo svg,#gate svg').forEach(logoLayout);
+if(document.fonts&&document.fonts.addEventListener)document.fonts.addEventListener('loadingdone',logoRelayout);
+/* a logo built while the page was hidden has nothing to measure until it shows */
+if(window.ResizeObserver)new ResizeObserver(logoRelayout).observe($('logo'));
 function logo(intro){
 const L=$('logo');L.textContent='';
 const s=document.createElementNS(NS,'svg');s.setAttribute('height','62');s.setAttribute('aria-hidden','true');L.append(s);
@@ -91,9 +104,8 @@ const defs=document.createElementNS(NS,'defs'),gr=document.createElementNS(NS,'l
 /* a white core with faint blue and violet edges, like light split by glass */
 [[0,0,'#9db7ee'],[.3,.45,'#9db7ee'],[.5,1,'#fff'],[.7,.45,'#c3adf0'],[1,0,'#c3adf0']].forEach(([o,a,c])=>{const st=document.createElementNS(NS,'stop');st.setAttribute('offset',o);st.setAttribute('stop-color',c);st.setAttribute('stop-opacity',a);gr.append(st)});
 defs.append(gr);s.append(defs);
-let x=3;
-[...'glassnote.'].forEach(c=>{const g=document.createElementNS(NS,'g'),w=document.createElementNS(NS,'g'),t=document.createElementNS(NS,'text');t.textContent=c;t.setAttribute('x',x);t.setAttribute('y',43);w.setAttribute('filter','url(#lg)');w.append(t);const glint=t.cloneNode(true);glint.setAttribute('class','gl');glint.style.fill='url(#lgsw)';g.setAttribute('class','lt');g.append(w,glint);s.append(g);x+=(t.getComputedTextLength()||24)+1});
-s.setAttribute('width',x+4);s.setAttribute('viewBox','0 0 '+(x+4)+' 62');s._w=x+4;
+[...'glassnote.'].forEach(c=>{const g=document.createElementNS(NS,'g'),w=document.createElementNS(NS,'g'),t=document.createElementNS(NS,'text');t.textContent=c;t.setAttribute('y',43);w.setAttribute('filter','url(#lg)');w.append(t);const glint=t.cloneNode(true);glint.setAttribute('class','gl');glint.style.fill='url(#lgsw)';g.setAttribute('class','lt');g.append(w,glint);s.append(g)});
+logoLayout(s);
 logoBind(s);
 if(typeof gateLogo==='function')gateLogo();
 /* the opening plays on every load. The logo is redrawn a few times while the page starts (theme, fonts, saved settings),

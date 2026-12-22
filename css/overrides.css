@@ -134,8 +134,9 @@
 #gn .rmenu .rhead{font-size:12px;font-weight:600;color:var(--ink);opacity:1;padding:4px 10px 6px;letter-spacing:.06em;text-transform:uppercase}
 /* settings section headers share the popup header style */
 #gn #set .sech{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink);margin-bottom:8px}
-/* background swatches: no rim, a touch more vibrant */
-#gn #bgs button.dot{border:0;filter:saturate(1.5)}
+/* background swatches: no rim; the gradient ones are boosted to match the colour ones */
+#gn #bgs button.dot{border:0}
+#gn #bgs button.dot.vivid,#gn #bgg button.dot.vivid{border:0;filter:saturate(2.2)}
 #gn .rmenu button.ropt{display:flex;align-items:center;gap:9px;justify-content:flex-start;text-align:left;width:100%;padding:7px 10px;border-radius:calc(var(--rs) * var(--sq,1));corner-shape:var(--cs,round);font-size:13.5px;line-height:1.25}
 #gn .rmenu button.ropt span{flex:1;min-width:0}
 #gn .rmenu button.ropt .ti{font-size:16px;opacity:.75;flex:none}
