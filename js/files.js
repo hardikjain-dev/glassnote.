@@ -27,7 +27,7 @@ const pathOf=f=>{const out=[];for(let x=f,n=0;x&&n<40;n++){out.unshift(x.name||'
 function items(){
 const folder=folders.find(f=>f.id===cur),G=el('div',null,grid?'tiles':null);
 const flat=kindView!=='all';
-(flat?[]:starView?folders.filter(f=>f.s):kids(cur)).forEach(f=>{const nn=notes.filter(n=>n.f===f.id).length,nf=kids(f.id).length,t=nf?nf+nn:nn,s=t+(nf?(t===1?' item':' items'):(t===1?' note':' notes'));const w=item('folder',f.name||'Untitled',s,s,()=>go(f.id),null,f);w._it={t:'f',id:f.id};if(selItems.has('f'+f.id))w.classList.add('picked');G.append(w)});
+(flat?[]:starView?folders.filter(f=>f.s):kids(cur)).forEach(f=>{const nn=notes.filter(n=>n.f===f.id).length,nf=kids(f.id).length,t=nf?nf+nn:nn,s=t+(nf?(t===1?' item':' items'):(t===1?' note':' notes'));const w=item('folder',f.name||'Untitled',s,s,()=>go(f.id),null,f);w._it={t:'f',id:f.id};w.classList.add('isf');if(selItems.has('f'+f.id))w.classList.add('picked');G.append(w)});
 notes.filter(n=>flat?(kindView==='v')===isVoice(n)&&(!starView||n.s):starView?n.s:n.f===cur).forEach(n=>{const w=item(isVoice(n)?'microphone':'file-text',n.title||(isVoice(n)?'Voice note':'Untitled'),noteSub(n),day(n.m),()=>openNote(n.id),n,n);if(isVoice(n))w.classList.add('vtile');w._it={t:'n',id:n.id};if(selItems.has('n'+n.id))w.classList.add('picked');G.append(w)});
 if(!G.children.length){const m=el('div',kindView==='v'?(starView?'No starred voice notes.':'No voice notes yet. Use the microphone to record one.'):kindView==='n'?(starView?'No starred notes.':'No written notes yet.'):starView?'Nothing starred yet. Use the star on any note or folder.':'This folder is empty. Add a note to start.',null,'font-size:13px;color:var(--soft);grid-column:1/-1;width:100%');G.append(m);if(!still())m.animate([{opacity:0,transform:'translateY(-4px)'},{opacity:1,transform:'none'}],{duration:260,delay:60,easing:'cubic-bezier(.25,.8,.35,1)',fill:'backwards'})}
 return G
@@ -219,5 +219,12 @@ if(touch){document.addEventListener('touchmove',block,{passive:false});s.timer=s
 })();
 function tab(t){$('vT').style.display=t?'flex':'none';$('vN').style.display=t?'none':'block';$('tT').classList.toggle('on',t);$('tN').classList.toggle('on',!t);panelsIn([...$(t?'vT':'vN').children]);if(!t)pill()}
 /* panels that show up surface out of a soft blur, like the logo's opening, only quicker */
-function panelsIn(cs,step){step=step||52;if(still())return;cs.forEach((c,i)=>{c.getAnimations().forEach(a=>{if(a._pin)a.cancel()});const a=c.animate([{opacity:0,filter:'blur(6px)',transform:'translateY(8px) scale(.985)'},{opacity:getComputedStyle(c).opacity,filter:'blur(0px)',transform:'none'}],{duration:437,delay:70+i*step,easing:'cubic-bezier(.16,1,.3,1)',fill:'backwards'});a._pin=1})}
+/* a glass panel leaves the blur to what's inside it: blurring the glass itself makes the browser redraw the whole panel on every frame */
+function panelsIn(cs,step){step=step||52;if(still())return;cs.forEach((c,i)=>{
+const o={duration:437,delay:70+i*step,easing:'cubic-bezier(.16,1,.3,1)',fill:'backwards'},glass=c.classList.contains('g'),inner=glass?[...c.children].filter(k=>k.offsetWidth):[];
+[c,...inner].forEach(e=>e.getAnimations().forEach(a=>{if(a._pin)a.cancel()}));
+const from={opacity:0,transform:'translateY(8px) scale(.985)'},to={opacity:getComputedStyle(c).opacity,transform:'none'};
+if(!glass){from.filter='blur(6px)';to.filter='blur(0px)'}
+c.animate([from,to],o)._pin=1;
+inner.forEach(k=>{k.animate([{filter:'blur(6px)'},{filter:'blur(0px)'}],o)._pin=1})})}
 $('tT').onclick=()=>{if(!$('tT').classList.contains('on'))haptic('thwip');tab(true)};$('tN').onclick=()=>{if(!$('tN').classList.contains('on'))haptic('thwip');tab(false)};

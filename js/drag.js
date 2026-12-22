@@ -7,7 +7,7 @@ function flipped(root,keyOf,fn){
 const first=new Map();[...root.children].forEach(c=>{const k=keyOf(c);if(k)first.set(k,c.getBoundingClientRect().top)});
 fn();
 if(still())return;
-[...root.children].forEach(c=>{const k=keyOf(c);if(!k||!first.has(k))return;const d=first.get(k)-c.getBoundingClientRect().top;if(Math.abs(d)>.5)glideRow(c,d)})
+[...root.children].map(c=>{const k=keyOf(c);return [c,k&&first.has(k)?first.get(k)-c.getBoundingClientRect().top:0]}).forEach(([c,d])=>{if(Math.abs(d)>.5)glideRow(c,d)})
 }
 /* index of the first neighbour the dragged row should end up in front of */
 function scanP(sibs,el,py){
@@ -41,7 +41,8 @@ if(before!==el.nextElementSibling){
 const sibs=[...root.children].filter(c=>c!==el),first=sibs.map(c=>c.getBoundingClientRect().top);
 sibs.forEach(c=>{if(!c.classList.contains('tucked')&&!c.classList.contains('stkh'))c.getAnimations().forEach(a=>a.cancel())});
 root.insertBefore(el,before);
-if(!still())sibs.forEach((c,i)=>{const d=first[i]-c.getBoundingClientRect().top;if(Math.abs(d)>.5)glideRow(c,d)})
+/* measure every row first, then animate: measuring in between made the browser redo the styles once per row */
+if(!still())sibs.map((c,i)=>first[i]-c.getBoundingClientRect().top).forEach((d,i)=>{if(Math.abs(d)>.5)glideRow(sibs[i],d)})
 }
 el.style.transform='translateY('+(top-el.offsetTop)+'px)';
 return true
@@ -51,7 +52,7 @@ st.on=true;clearTimeout(st.timer);swallow=true;haptic('lift');st.h=el.offsetHeig
 st.pre=o.kids&&!st.grp?o.kids(el):[];
 if(o.begin&&!st.grp){o.begin(el);if(st.pre.length)mkStack(1+st.pre.length);const t0=performance.now(),keep=()=>{if(!st.on||st.tok||!el.isConnected)return;place();if(performance.now()-t0<320)requestAnimationFrame(keep)};requestAnimationFrame(keep)}
 document.documentElement.classList.add('dragging');
-el.classList.add('lifting');lensOn(el);
+el.classList.add('lifting');/* no refraction here: it is off during drags anyway, and building it held up the first frame */
 if(st.grp){
 /* several tasks: the others fold into a stack behind the one you hold */
 st.gr=rowsOf();
@@ -223,7 +224,7 @@ document.removeEventListener('pointermove',move);document.removeEventListener('p
 clearTimeout(st.timer);clearTimeout(st.dw);cancelAnimationFrame(st.wr);try{document.documentElement.releasePointerCapture(e.pointerId)}catch(_){}
 };
 const setNest=T=>{if(st.nest===T)return;if(st.nest)st.nest.classList.remove('nesting');st.nest=T;if(T){T.classList.add('nesting');haptic('select')}el.style.scale=T?'.93':'1.03'};
-const abort=()=>{stop();setNest(null);st.gen++;killSg();if(st.g){st.g.remove();st.g=null;cancelAnimationFrame(st.raf)}clearEx();hot(null);flipHold(null);dim('');lensOff(el);st.gr.forEach(r=>{if(r!==el){r.getAnimations().forEach(a=>a.cancel());r.style.overflow='';r.style.pointerEvents='';r.style.display='';r.classList.remove('stkh')}});el.querySelectorAll('.stn').forEach(x=>x.remove());killStack();el.style.translate='';el.style.rotate='';swallow=false;sorting=false;document.documentElement.classList.remove('dragging')};
+const abort=()=>{stop();setNest(null);st.gen++;killSg();if(st.g){st.g.remove();st.g=null;cancelAnimationFrame(st.raf)}clearEx();hot(null);flipHold(null);dim('');st.gr.forEach(r=>{if(r!==el){r.getAnimations().forEach(a=>a.cancel());r.style.overflow='';r.style.pointerEvents='';r.style.display='';r.classList.remove('stkh')}});el.querySelectorAll('.stn').forEach(x=>x.remove());killStack();el.style.translate='';el.style.rotate='';swallow=false;sorting=false;document.documentElement.classList.remove('dragging')};
 function move(ev){
 if(ev.pointerId!==e.pointerId)return;
 st.x=ev.clientX;st.y=ev.clientY;
@@ -259,7 +260,7 @@ el.style.transition='none';el.style.scale='1';
 if(cell&&o.drop&&ks.some(k=>k.d!==d)){
 const g=st.g,exs=st.ex,cr=cell.getBoundingClientRect(),[tx,ty]=ctr(cr),grp=st.grp;st.g=null;st.ex=[];cancelAnimationFrame(st.raf);
 hot(null);flipHold(null);
-const land=()=>{lensOff(el);if(g)g.remove();exs.forEach(x=>x.g.remove());sorting=false;o.drop(el,d,grp)};
+const land=()=>{if(g)g.remove();exs.forEach(x=>x.g.remove());sorting=false;o.drop(el,d,grp)};
 if(!g||still()){land();return}
 const fly=(g0,delay)=>{const gr=g0.getBoundingClientRect();return g0.animate([{transform:place0(gr.left+gr.width/2,gr.top+gr.height/2),width:gr.width+'px',height:gr.height+'px',opacity:g0.style.opacity||1},{transform:place0(tx,ty),width:'16px',height:'16px',opacity:.1}],{duration:270,delay,easing:'cubic-bezier(.5,0,.3,1)',fill:'forwards'})};
 exs.forEach((x,i)=>fly(x.g,i*20));
@@ -269,15 +270,15 @@ return}
 /* let go over nothing: the ghost is gone at once and the row is simply back */
 st.gen++;killSg();if(st.g){st.g.remove();st.g=null}clearEx();cancelAnimationFrame(st.raf);hot(null);flipHold(null);dim('');st.tok=false;fromTok=true
 }else if(st.sg.length){st.gen++;killSg();dim('')}
-if(st.nest&&o.nest&&el.isConnected){const T=st.nest;clearTimeout(st.dw);st.nest=null;T.classList.remove('nesting');el.style.scale='1';sorting=false;lensOff(el);killStack(true);el.style.translate='';el.style.rotate='';st.gr.forEach(r=>{if(r!==el){r.getAnimations().forEach(a=>a.cancel());r.style.overflow='';r.style.pointerEvents='';r.style.display='';r.classList.remove('stkh')}});o.nest(el,T,st.grp);return}
-if(!el.isConnected||(!fromTok&&!place())){sorting=false;lensOff(el);killStack();return}
+if(st.nest&&o.nest&&el.isConnected){const T=st.nest;clearTimeout(st.dw);st.nest=null;T.classList.remove('nesting');el.style.scale='1';sorting=false;killStack(true);el.style.translate='';el.style.rotate='';st.gr.forEach(r=>{if(r!==el){r.getAnimations().forEach(a=>a.cancel());r.style.overflow='';r.style.pointerEvents='';r.style.display='';r.classList.remove('stkh')}});o.nest(el,T,st.grp);return}
+if(!el.isConnected||(!fromTok&&!place())){sorting=false;killStack();return}
 const rest=st.gr.filter(r=>r!==el&&r.isConnected);
-const tidy=()=>{['transform','transition','scale','willChange','zIndex','translate','rotate'].forEach(k=>el.style[k]='');el.classList.remove('lifting');el.querySelectorAll('.stn').forEach(x=>x.remove());lensOff(el);rest.forEach(r=>{r.style.overflow='';r.style.pointerEvents='';r.style.display='';r.classList.remove('stkh')});sorting=false;if(el.isConnected)o.done(el)};
+const tidy=()=>{['transform','transition','scale','willChange','zIndex','translate','rotate'].forEach(k=>el.style[k]='');el.classList.remove('lifting');el.querySelectorAll('.stn').forEach(x=>x.remove());rest.forEach(r=>{r.style.overflow='';r.style.pointerEvents='';r.style.display='';r.classList.remove('stkh')});sorting=false;if(el.isConnected)o.done(el)};
 const wx=st.wx;st.wx=0;if(el.dataset.kids&&!still())el.animate([{opacity:1,transform:'none'},{opacity:0,transform:'scale(.6)'}],{pseudoElement:'::after',duration:140,easing:'ease-in',fill:'forwards'});
 /* let go: the lift plays backwards, the row sinks back down and its shadow fades as it glides into place */
 const sh1=getComputedStyle(el).boxShadow;
 el.style.transition='none';el.style.scale='1';el.style.translate='';el.style.rotate='';
-el.classList.remove('lifting');lensOff(el);killStack(true);el.querySelectorAll('.stn').forEach(x=>x.remove());el.style.zIndex='3';
+el.classList.remove('lifting');killStack(true);el.querySelectorAll('.stn').forEach(x=>x.remove());el.style.zIndex='3';
 if(st.grp){
 /* the whole stack is set down together, in its original order */
 let after=el.nextElementSibling;while(after&&st.gr.includes(after))after=after.nextElementSibling;

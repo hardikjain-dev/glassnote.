@@ -35,9 +35,14 @@ lensTiles.set(key,T)}
 return [{href:T.tl,x:0,y:0,w:C,h:C},{href:T.tr,x:w-C,y:0,w:C,h:C},{href:T.bl,x:0,y:h-C,w:C,h:C},{href:T.br,x:w-C,y:h-C,w:C,h:C},
 {href:T.t,x:C,y:0,w:w-2*C,h:C},{href:T.b,x:C,y:h-C,w:w-2*C,h:C},{href:T.l,x:0,y:C,w:C,h:h-2*C},{href:T.r,x:w-C,y:C,w:C,h:h-2*C}]
 }
+/* the page's own panels only ever sit over the page background. Unless that is a picture, it is one smooth wash of color, where
+   blurring and refracting change nothing you can see, yet the browser redid both on every frame that anything on a panel moved.
+   So there they only keep the saturation (overrides.css, #gn.smoothbg). Popups pass over text, so they keep the full glass. */
+const onSmooth=e=>$('gn').classList.contains('smoothbg')&&e.matches('#vT>.g,#vN>.g');
 function buildLens(e){
-const L=lenses.get(e),w=e.offsetWidth,h=e.offsetHeight;
-if(!lensRef){e.style.backdropFilter='';return}
+const L=lenses.get(e);
+if(!lensRef||onSmooth(e)){e.style.backdropFilter='';return}
+const w=e.offsetWidth,h=e.offsetHeight;
 if(!w||!h){if(L.f){L.disp.setAttribute('scale',(36*lensRef).toFixed(1));lensRegion(L,L.w,L.h);e.style.backdropFilter='url(#'+L.id+') blur(var(--bl,var(--blur))) saturate(var(--sat))'}return}
 if(L.w!==w||L.h!==h){
 L.w=w;L.h=h;
@@ -83,7 +88,7 @@ if(!lensRef)return;
 {const P=$('set');if(P&&P.style.display!=='block'&&lenses.has(P)&&!lenses.get(P).f){P.style.visibility='hidden';P.style.display='block';buildLens(P);P.style.display='none';P.style.visibility=''}}
 [['vT','flex'],['vN','block']].forEach(([id,disp])=>{
 const v=$(id);if(!v||v.style.display!=='none')return;
-const need=[...lenses.keys()].filter(e=>v.contains(e)&&!lenses.get(e).f);if(!need.length)return;
+const need=[...lenses.keys()].filter(e=>v.contains(e)&&!lenses.get(e).f&&!onSmooth(e));if(!need.length)return;
 v.style.visibility='hidden';v.style.display=disp;
 need.forEach(e=>buildLens(e));
 v.style.display='none';v.style.visibility=''
@@ -178,6 +183,7 @@ const veil=dark?'rgba(12,14,20,.45)':'rgba(255,255,255,.15)';
 G.backgroundImage='linear-gradient('+veil+','+veil+'),url("'+wall+'")';
 G.backgroundSize='cover';G.backgroundPosition='center';G.backgroundAttachment='fixed'
 }
+{const sm=!(bg.type==='image'&&wall),g=$('gn');if(g.classList.contains('smoothbg')!==sm){g.classList.toggle('smoothbg',sm);lenses.forEach((L,e)=>buildLens(e))}}
 if(base){G.backgroundColor=base;document.body.style.background=base;document.documentElement.style.background=base}
 const tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=base||(dark?'#1a1c22':'#f3f4f6');
 if(bg.type!=='grad'){G.transition='';['--ga','--gb','--gc','--gang'].forEach(k=>G.removeProperty(k))}
@@ -1078,9 +1084,8 @@ B.querySelectorAll('.card,.row').forEach(x=>{if(x._it)first.set(nkey(x._it),x.ge
 fn();
 if(still())return;
 const h1=B.offsetHeight;if(h0&&h1&&Math.abs(h0-h1)>1){const a=slide(B,h0,h1,320);if(a)a.onfinish=()=>B.style.overflow=''}
-B.querySelectorAll('.card,.row').forEach(x=>{
-if(!x._it)return;const f=first.get(nkey(x._it));if(!f)return;
-const r=x.getBoundingClientRect(),dx=f.left-r.left,dy=f.top-r.top;
+[...B.querySelectorAll('.card,.row')].filter(x=>x._it&&first.has(nkey(x._it))).map(x=>[x,first.get(nkey(x._it)),x.getBoundingClientRect()]).forEach(([x,f,r])=>{
+const dx=f.left-r.left,dy=f.top-r.top;
 if(Math.abs(dx)+Math.abs(dy)>1)x.animate([{transform:'translate('+dx+'px,'+dy+'px)'},{transform:'none'}],{duration:340,easing:spring})
 })
 }
@@ -1379,7 +1384,7 @@ const FOLD0={height:'0px',minHeight:'0px',marginTop:'0px',marginBottom:'0px',pad
 const FOLD={height:'0px',minHeight:'0px',marginTop:'0px',marginBottom:'0px',paddingTop:'0px',paddingBottom:'0px',opacity:'0',overflow:'hidden'};
 const full=fresh.map(c=>{const s=getComputedStyle(c);return{height:c.offsetHeight+'px',minHeight:s.minHeight,marginTop:s.marginTop,marginBottom:s.marginBottom,paddingTop:s.paddingTop,paddingBottom:s.paddingBottom,opacity:1}});
 fresh.forEach(c=>Object.assign(c.style,FOLD));
-now.forEach((c,k)=>{if(!first.has(k))return;const d=first.get(k)-c.getBoundingClientRect().top;if(Math.abs(d)>.5)glideRow(c,d)});
+[...now].map(([k,c])=>[c,first.has(k)?first.get(k)-c.getBoundingClientRect().top:0]).forEach(([c,d])=>{if(Math.abs(d)>.5)glideRow(c,d)});
 fresh.forEach((c,i)=>{Object.keys(FOLD).forEach(p=>c.style[p]='');c.style.overflow='hidden';const f=full[i];delete f.opacity;
 c.animate([FOLD0,f],{duration:HIST_FOLD,easing:'cubic-bezier(.4,0,.2,1)'}).onfinish=()=>{c.style.overflow=''};
 c.animate([{opacity:0},{opacity:1}],{duration:HIST_FADE+40,delay:HIST_FOLD,easing:'ease-out',fill:'backwards'})});

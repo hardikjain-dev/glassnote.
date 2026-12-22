@@ -129,3 +129,8 @@ const q=()=>{if(!raf)raf=requestAnimationFrame(upd)};
 addEventListener('scroll',q,{passive:true,capture:true});addEventListener('resize',q);const ro=new ResizeObserver(q);ro.observe($('body'));
 new MutationObserver(()=>{const ed=document.querySelector('#body .rich');if(ed)ro.observe(ed);q()}).observe($('body'),{childList:true});
 document.addEventListener('input',q,true);q()}
+/* ---- is a dialog up (gated), is one staying (gateon), is one closing (gateout)? overrides.css blurs the page behind with these ---- */
+{const G=$('gn'),seen=new WeakSet(),upd=()=>{const g=[...G.children].filter(c=>c.classList.contains('gate')),out=g.some(c=>c.classList.contains('leaving')),on=g.some(c=>!c.classList.contains('leaving'));
+g.forEach(c=>{if(!seen.has(c)){seen.add(c);new MutationObserver(upd).observe(c,{attributes:true,attributeFilter:['class']})}});
+G.classList.toggle('gated',g.length>0);G.classList.toggle('gateon',on);G.classList.toggle('gateout',out)};
+new MutationObserver(upd).observe(G,{childList:true});upd()}
