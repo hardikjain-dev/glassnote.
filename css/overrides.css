@@ -437,8 +437,9 @@ html.nosb #gn #setin{padding-right:var(--sp,16px)}
 
 /* the closed add bubble draws its "+" as an image the size of a typed "+" (Inter: .48em wide, .07em strokes) instead of the glyph, which sits low in its line box */
 #gn input.add:not(.open):placeholder-shown::placeholder{color:transparent}
-#gn input.add:not(.open):placeholder-shown{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M24 0v48M0 24h48' stroke='%235b6472' stroke-width='7'/%3E%3C/svg%3E");background-size:.48em .48em;background-position:center;background-repeat:no-repeat}
-#gn.dark input.add:not(.open):placeholder-shown{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M24 0v48M0 24h48' stroke='%23b6bdca' stroke-width='7'/%3E%3C/svg%3E")}
+/* the + drawing is as big as the circle itself: a small image gets snapped to whole pixels and lands off centre */
+#gn input.add:not(.open):placeholder-shown{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 36v28M36 50h28' stroke='%235b6472' stroke-width='4.4'/%3E%3C/svg%3E");background-size:100% 100%;background-position:center;background-repeat:no-repeat}
+#gn.dark input.add:not(.open):placeholder-shown{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 36v28M36 50h28' stroke='%23b6bdca' stroke-width='4.4'/%3E%3C/svg%3E")}
 /* the category editor's add pill matches the category name pills above it: same height and text, starts where the names start, never wider than a name */
 #gn #ed>input.add{width:26px;height:26px;font-size:13px;margin-left:56px;max-width:calc(100% - 134px)}
 @media (pointer:coarse){#gn #ed>input.add{margin-left:72px;max-width:calc(100% - 162px)}}
@@ -598,9 +599,10 @@ html.dragging #gn .task,html.dragging #gn .card:not(.isf),html.dragging #gn .row
 #gn .nside{display:flex;align-items:center;gap:6px;flex:1 1 0;min-width:0}
 #gn .nside.nr{justify-content:flex-end}
 /* expanding + (same spring as the add-a-task bubble) */
-#gn .cplus{gap:0;padding:1px;position:relative;z-index:2;transition:background .2s,-webkit-backdrop-filter .2s,backdrop-filter .2s}
-#gn .cplus.open{-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);background:var(--hi)}
-#gn .nbar:has(.cplus.open) .kseg{opacity:.25;pointer-events:none;transition:opacity .2s}
+#gn .cplus{gap:0;padding:1px;position:relative;z-index:2;transition:background .45s ease,-webkit-backdrop-filter .45s ease,backdrop-filter .45s ease}
+#gn .cplus.open{-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);background:var(--hi);transition-duration:.2s}
+#gn .nbar:has(.cplus) .kseg{transition:opacity .45s ease}
+#gn .nbar:has(.cplus.open) .kseg{opacity:.25;pointer-events:none;transition-duration:.2s}
 #gn .cplus .cx{display:flex;align-items:center;gap:2px;width:0;overflow:hidden;padding:6px 0;margin:-6px 0;box-sizing:content-box;opacity:0;transition:width .45s cubic-bezier(.3,1.15,.5,1),opacity .2s}
 #gn .cplus.open .cx{opacity:1}
 #gn .cplus .cpb .ti{transition:transform .45s cubic-bezier(.3,1.15,.5,1)}
