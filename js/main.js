@@ -433,9 +433,9 @@ setHold(P,'scale',s.x.toFixed(4)+' '+s.y.toFixed(4));setHold(P,'opacity',s.o);
 setGlass.style.opacity=s.o.toFixed(3);
 const x0=ox+(l-ox)*s.x,x1=ox+(W-r-ox)*s.x,y0=oy+(t-oy)*s.y,y1=oy+(H-b-oy)*s.y;
 setGlass.style.clipPath=x1>x0&&y1>y0?'inset('+px(GP+y0)+px(GP+W-x1)+px(GP+H-y1)+px(GP+x0)+'round '+px(q*(s.x+s.y)/2)+')':'inset(50%)'};
-/* a late frame moves on by at most 20ms, so a hiccup never eats a piece of the animation */
+/* a late frame moves on by at most 34ms, so a hiccup never eats a piece of the animation */
 let last=0,t=0;
-const step=now=>{if(last)t+=Math.min(20,Math.max(0,now-last));last=now;
+const step=now=>{if(last)t+=Math.min(34,Math.max(0,now-last));last=now;
 if(t<ms){put(at(t));setRaf=requestAnimationFrame(step);return}
 setAnim=null;setShape=null;
 if(o){setDrop();setFade(P)}
