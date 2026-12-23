@@ -130,12 +130,13 @@ addEventListener('scroll',q,{passive:true,capture:true});addEventListener('resiz
 new MutationObserver(()=>{const ed=document.querySelector('#body .rich');if(ed)ro.observe(ed);q()}).observe($('body'),{childList:true});
 document.addEventListener('input',q,true);q()}
 /* ---- while a dialog is up, each part of the page behind it is blurred: bk (a dialog is up), bkon (one is staying), bkout (one is closing), see overrides.css.
+   bkw: the blur is there but too faint to see. The browser stalls when a part is blurred for the first time, so a sheet that is getting ready does that first.
    A plain or gradient background looks the same blurred, so it is left alone ---- */
 {const G=$('gn'),seen=new WeakSet();let had=[];
-const upd=()=>{const g=[...G.children].filter(c=>c.classList.contains('gate')),out=g.some(c=>c.classList.contains('leaving')),on=g.some(c=>!c.classList.contains('leaving'));
-g.forEach(c=>{if(!seen.has(c)){seen.add(c);new MutationObserver(upd).observe(c,{attributes:true,attributeFilter:['class']})}});
-const now=g.length?[...G.children].flatMap(c=>c===$('vT')||c===$('vN')?[...c.children]:c.classList.contains('gate')||c.localName==='svg'||(c===PX&&G.classList.contains('smoothbg'))?[]:[c]):[];
+const upd=()=>{const all=[...G.children].filter(c=>c.classList.contains('gate')),g=all.filter(c=>!c.classList.contains('warm')),out=g.some(c=>c.classList.contains('leaving')),on=g.some(c=>!c.classList.contains('leaving'));
+all.forEach(c=>{if(!seen.has(c)){seen.add(c);new MutationObserver(upd).observe(c,{attributes:true,attributeFilter:['class']})}});
+const now=all.length?[...G.children].flatMap(c=>c===$('vT')||c===$('vN')?[...c.children]:c.classList.contains('gate')||c.localName==='svg'||(c===PX&&G.classList.contains('smoothbg'))?[]:[c]):[];
 /* refraction rests on everything behind a dialog and eases back in afterwards */
-had.forEach(e=>{if(!now.includes(e)){e.classList.remove('bk','bkon','bkout');if(lenses.has(e)&&e.offsetWidth&&!(e.id==='set'&&(!setOpen||setAnim)))lensIn(e)}});had=now;
-now.forEach(e=>{e.classList.add('bk');e.classList.toggle('bkon',on);e.classList.toggle('bkout',out)})};
+had.forEach(e=>{if(!now.includes(e)){const rested=e.classList.contains('bk');e.classList.remove('bk','bkw','bkon','bkout');if(rested&&lenses.has(e)&&e.offsetWidth&&!(e.id==='set'&&(!setOpen||setAnim)))lensIn(e)}});had=now;
+now.forEach(e=>{e.classList.add('bkw');e.classList.toggle('bk',g.length>0);e.classList.toggle('bkon',on);e.classList.toggle('bkout',out)})};
 new MutationObserver(upd).observe(G,{childList:true});upd()}
