@@ -350,35 +350,27 @@ function lensDialog(bx,ms){lensOn(bx);if(still())return;lensRest(bx);setTimeout(
    Scaling the glass itself made the browser re-blur the page at a new size on every frame, and everything behind settings flickered. */
 const GP=40;/* how far the pane reaches past the panel, room for the wobble */
 let setGlass=null,setShape=null,setRaf=0;
-/* the outline: the panel's own rounded box cut by the growing drop s ({t,r,b,l,rad}), both scaled by s.x, s.y around (ox,oy).
-   Always the same number of points, so the browser can glide from one outline to the next */
-function dropOutline(s,W,H,R,n,ox,oy){
-const l=Math.max(0,s.l),t=Math.max(0,s.t),r=Math.min(W,W-s.r),b=Math.min(H,H-s.b),X=x=>(GP+ox+(x-ox)*s.x).toFixed(2)+'px',Y=y=>(GP+oy+(y-oy)*s.y).toFixed(2)+'px',K=12;
-if(r-l<1||b-t<1)return 'polygon('+Array(4*(K+1)).fill(X(ox)+' '+Y(oy)).join()+')';
-/* is a point outside the rounded box x0,y0,x1,y1 with corner radius q and superellipse exponent e? */
-const out=(px,py,x0,y0,x1,y1,q,e)=>{if(px<x0||px>x1||py<y0||py>y1)return true;q=Math.min(q,(x1-x0)/2,(y1-y0)/2);
-const u=Math.max(x0+q-px,px-x1+q),v=Math.max(y0+q-py,py-y1+q);return u>0&&v>0&&Math.pow(u/q,e)+Math.pow(v/q,e)>1};
-const cx=(l+r)/2,cy=(t+b)/2,q=Math.min(R,(r-l)/2,(b-t)/2),pts=[];
-[[l,t,1,1],[r,t,-1,1],[r,b,-1,-1],[l,b,1,-1]].forEach(([x,y,dx,dy],c)=>{for(let i=0;i<=K;i++){
-const a=(c%2?K-i:i)/K*Math.PI/2,tx=x+dx*q*(1-Math.cos(a)),ty=y+dy*q*(1-Math.sin(a));
-let lo=0,hi=1.5;for(let j=0;j<14;j++){const m=(lo+hi)/2,px=cx+(tx-cx)*m,py=cy+(ty-cy)*m;
-if(out(px,py,0,0,W,H,R,n)||out(px,py,s.l,s.t,W-s.r,H-s.b,s.rad,2))hi=m;else lo=m}
-pts.push(X(cx+(tx-cx)*lo)+' '+Y(cy+(ty-cy)*lo))}});
-return 'polygon('+pts.join()+')'}
+/* sets one thing about settings (its scale, say) for this frame, through a paused animation. Plain inline styles, or an animation
+   that also holds a clip-path, made the browser draw the whole panel again on every frame, and the bounce stuttered */
+let setHeld={};
+function setHold(P,k,v){const f=[{[k]:v},{[k]:v}],a=setHeld[k];if(a)a.effect.setKeyframes(f);else(setHeld[k]=P.animate(f,{duration:1e3,fill:'both'})).pause()}
+function setDrop(){for(const k in setHeld)setHeld[k].cancel();setHeld={}}
 /* the pane goes, and settings shows its own glass at full strength */
 function setSettle(P){cancelAnimationFrame(setRaf);const L=lenses.get(P);if(L&&L.f)L.f.querySelector('feGaussianBlur').setAttribute('stdDeviation',.7);
-P.style.backdropFilter='';if(L)buildLens(P);if(setGlass){setGlass.remove();setGlass=null}P.classList.remove('morph')}
+setDrop();P.style.backdropFilter='';if(L)buildLens(P);if(setGlass){setGlass.remove();setGlass=null}P.classList.remove('morph')}
 /* once settings has landed, its own glass (sharper at the rim, and refracting) takes over from the pane without a visible switch:
    it builds up from nothing over the pane, then the pane fades out from under it. Blurring twice looks like blurring once, but color
    would double, so the two share the saturation: what one gains the other gives up */
 function setFade(P){
 P.classList.remove('morph','lenshold');
 const L=lenses.get(P);if(L)cancelAnimationFrame(L.r);
-const ez=k=>{k=Math.max(0,Math.min(1,k));return k*k*(3-2*k)},sat=(parseFloat($('gn').style.getPropertyValue('--sat'))||100)/100;let t0=0;
+const ez=k=>{k=Math.max(0,Math.min(1,k));return k*k*(3-2*k)},sat=(parseFloat($('gn').style.getPropertyValue('--sat'))||100)/100;let t0=0,bent=-1;
 const step=now=>{t0=t0||now;const t=now-t0,k=ez(t/260),bend=L&&L.f&&lensRef;
 if(t>=560){setSettle(P);return}
-if(bend){L.disp.setAttribute('scale',(36*lensRef*k).toFixed(1));L.f.querySelector('feGaussianBlur').setAttribute('stdDeviation',(.7*k).toFixed(2))}
-P.style.backdropFilter=(bend?'url(#'+L.id+') ':'')+'blur(calc(var(--bl,var(--blur))*'+k.toFixed(3)+')) saturate('+Math.pow(sat,k).toFixed(3)+')';
+/* a new bend redraws the panel, so it only moves on in steps of a pixel */
+const v=k<1?Math.floor(36*lensRef*k):36*lensRef;
+if(bend&&v!==bent){bent=v;L.disp.setAttribute('scale',v.toFixed(1));L.f.querySelector('feGaussianBlur').setAttribute('stdDeviation',(.7*v/(36*lensRef)).toFixed(2))}
+setHold(P,'backdropFilter',(bend?'url(#'+L.id+') ':'')+'blur(calc(var(--bl,var(--blur))*'+k.toFixed(3)+')) saturate('+Math.pow(sat,k).toFixed(3)+')');
 setGlass.style.backdropFilter='blur(var(--blur)) saturate('+Math.pow(sat,1-k).toFixed(3)+')';
 setGlass.style.opacity=(1-ez((t-260)/300)).toFixed(3);
 setRaf=requestAnimationFrame(step)};
@@ -408,7 +400,6 @@ if(still()){done();return}
    from the button's circle while the panel stretches on two springs (width a touch ahead of height),
    so it lands with a soft jelly wobble. Closing pulls it back into the button. */
 const pr=P.getBoundingClientRect(),br=B.getBoundingClientRect(),W=P.offsetWidth,H=P.offsetHeight,cs=getComputedStyle(P),R=parseFloat(cs.borderTopLeftRadius)||20;
-const sk=/superellipse\(([\d.]+)\)/.exec(cs.cornerShape||''),cn=sk?Math.pow(2,+sk[1]):2;
 const ox=br.left+br.width/2-pr.left,oy=br.top+br.height/2-pr.top;
 P.style.transformOrigin=ox+'px '+oy+'px';
 /* the shape as numbers: insets of the drop's four sides, its corner radius, and the stretch */
@@ -422,27 +413,34 @@ at=q=>{const t=q/1000,m=mix(s0,full,Math.min(1,cl(t)));m.x=s0.x+(1-s0.x)*land(sx
 IN.animate([{opacity:0,transform:'translateY(-10px) scale(.97)'},{opacity:1,transform:'none'}],{duration:340,delay:90,easing:'cubic-bezier(.2,.9,.3,1)',fill:'backwards'});
 B.animate([{scale:'1'},{scale:'.86',offset:.25},{scale:'1.08',offset:.6},{scale:'1'}],{duration:420,easing:'ease-out'})
 }else{
-ms=250;const s0=from||full,mid={t:Math.max(-10,small.t*.4),r:small.r*.35,b:small.b*.55,l:small.l*.35,rad:R+6,x:Math.min(s0.x,.9),y:Math.min(s0.y,.82),o:s0.o};
+ms=360;const s0=from||full,mid={t:Math.max(-10,small.t*.4),r:small.r*.35,b:small.b*.55,l:small.l*.35,rad:R+6,x:Math.min(s0.x,.9),y:Math.min(s0.y,.82),o:s0.o};
 /* cubic-bezier(.3,.2,.55,.85) */
 const ease=x=>{let a=0,b=1;const B3=(p,q,u)=>3*p*u*(1-u)*(1-u)+3*q*u*u*(1-u)+u*u*u;for(let i=0;i<16;i++){const u=(a+b)/2;if(B3(.3,.55,u)<x)a=u;else b=u}return B3(.2,.85,(a+b)/2)};
-at=q=>{const k=ease(q/ms)*2,m=k<1?mix(s0,mid,k):mix(mid,small,k-1);m.o=s0.o*Math.min(1,Math.max(0,(2-k)/.6));return m};
-IN.animate([{opacity:1},{opacity:0,transform:'translateY(-6px) scale(.98)'}],{duration:110,easing:'ease-in',fill:'forwards'});
-B.animate([{scale:'1'},{scale:'1.14',offset:.85},{scale:'1'}],{duration:380,easing:'ease-out'})
+at=q=>{const k=ease(q/ms)*2,m=k<1?mix(s0,mid,k):mix(mid,small,k-1);m.o=s0.o*Math.min(1,Math.max(0,(2-k)/.25));return m};
+IN.animate([{opacity:1},{opacity:0,transform:'translateY(-6px) scale(.98)'}],{duration:220,easing:'ease-in',fill:'forwards'});
+B.animate([{scale:'1'},{scale:'1.14',offset:.85},{scale:'1'}],{duration:480,easing:'ease-out'})
 }
 setGlass=el('div');setGlass.id='setgl';setGlass.style.cssText='left:'+(P.offsetLeft-GP)+'px;top:'+(P.offsetTop-GP)+'px;width:'+(W+2*GP)+'px;height:'+(H+2*GP)+'px';
 P.before(setGlass);P.classList.add('morph');
 /* panel and pane are moved together, frame by frame. As two browser animations they drifted apart by a frame or two,
    and on closing the late one flashed as a small ghost of the panel */
-const px=v=>v.toFixed(1)+'px ';
-const put=s=>{setShape=s;P.style.clipPath='inset('+px(s.t)+px(s.r)+px(s.b)+px(s.l)+'round '+px(s.rad)+')';P.style.scale=s.x.toFixed(4)+' '+s.y.toFixed(4);
-P.style.opacity=setGlass.style.opacity=s.o.toFixed(3);setGlass.style.clipPath=dropOutline(s,W,H,R,cn,ox,oy)};
-let t0=0;
-const step=now=>{t0=t0||now;const t=now-t0;
+/* both are cut to plain rounded boxes, which the graphics card clips by itself. Any other outline is a picture the browser has to
+   draw again on every frame, and that made the bounce stutter */
+const px=v=>v.toFixed(2)+'px ';
+const put=s=>{setShape=s;const t=Math.max(0,s.t),r=Math.max(0,s.r),b=Math.max(0,s.b),l=Math.max(0,s.l),q=Math.min(s.rad,R);
+if(t||r||b||l)setHold(P,'clipPath','inset('+px(t)+px(r)+px(b)+px(l)+'round '+px(q)+')');else if(setHeld.clipPath){setHeld.clipPath.cancel();delete setHeld.clipPath}
+setHold(P,'scale',s.x.toFixed(4)+' '+s.y.toFixed(4));setHold(P,'opacity',s.o);
+setGlass.style.opacity=s.o.toFixed(3);
+const x0=ox+(l-ox)*s.x,x1=ox+(W-r-ox)*s.x,y0=oy+(t-oy)*s.y,y1=oy+(H-b-oy)*s.y;
+setGlass.style.clipPath=x1>x0&&y1>y0?'inset('+px(GP+y0)+px(GP+W-x1)+px(GP+H-y1)+px(GP+x0)+'round '+px(q*(s.x+s.y)/2)+')':'inset(50%)'};
+/* a late frame moves on by at most 20ms, so a hiccup never eats a piece of the animation */
+let last=0,t=0;
+const step=now=>{if(last)t+=Math.min(20,Math.max(0,now-last));last=now;
 if(t<ms){put(at(t));setRaf=requestAnimationFrame(step);return}
 setAnim=null;setShape=null;
-if(o){put(full);setShape=null;P.style.clipPath=P.style.scale=P.style.opacity='';setFade(P)}
-else{P.style.display='none';P.classList.remove('lenshold');P.style.clipPath=P.style.scale=P.style.opacity='';setSettle(P);IN.getAnimations().forEach(x=>x.cancel())}};
-setAnim={cancel(){cancelAnimationFrame(setRaf);P.style.clipPath=P.style.scale=P.style.opacity=''}};
+if(o){setDrop();setFade(P)}
+else{P.style.display='none';P.classList.remove('lenshold');setSettle(P);IN.getAnimations().forEach(x=>x.cancel())}};
+setAnim={cancel(){cancelAnimationFrame(setRaf);setDrop()}};
 put(at(0));setRaf=requestAnimationFrame(step)
 }
 /* a damped spring from 0 to 1, as a function of time in seconds */
