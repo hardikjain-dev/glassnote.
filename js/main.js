@@ -1117,26 +1117,6 @@ const folderOf=id=>folders.find(f=>f.id===id);
 const inside=(fid,anc)=>{for(let x=folderOf(fid),n=0;x&&n<60;n++){if(x.id===anc)return true;x=folderOf(parentOf(x))}return false};
 function selData(){return [...selItems].map(k=>({t:k[0],id:Number(k.slice(1))}))}
 function canMoveTo(its,id){return its.every(it=>it.t==='n'||(it.id!==id&&!(id!=null&&inside(id,it.id))))}
-let swapBusy=false;
-function starSwap(){
-if(swapBusy)return;
-if(still()){starView=!starView;files();return}
-const B=$('body'),old=[...B.querySelectorAll('.card,.row,.nothing')],h0=B.offsetHeight;swapBusy=true;
-old.slice(0,14).forEach((x,i)=>x.animate([{opacity:1,transform:'none'},{opacity:0,transform:'scale(.96) translateY(-6px)'}],{duration:150,delay:i*14,easing:'ease-in',fill:'forwards'}));
-const ob=B.firstElementChild,oc=ob&&ob.querySelector('[aria-label=Create]'),ocx=oc?oc.getBoundingClientRect().left:0;
-if(ob)[...ob.children].forEach(c=>{if(c===oc||c.style.flex||c.matches('.star,.ib'))return;c.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateX(-8px) scale(.96)'}],{duration:150,easing:'ease-in',fill:'forwards'})});
-setTimeout(()=>{
-try{starView=!starView;files();
-const h1=B.offsetHeight;
-if(h0&&h1&&Math.abs(h0-h1)>1){const a=slide(B,h0,h1,300);if(a)a.onfinish=()=>B.style.overflow=''}
-const nb=B.firstElementChild,nc=nb&&nb.querySelector('[aria-label=Create]');
-if(nb){[...nb.children].forEach(c=>{if(c===nc||c.style.flex||c.matches('.star,.ib'))return;c.animate([{opacity:0,transform:'translateX(-10px) scale(.96)'},{opacity:1,transform:'none'}],{duration:340,easing:spring,fill:'backwards'})});
-if(nc&&ocx){const d=ocx-nc.getBoundingClientRect().left;if(Math.abs(d)>1)nc.animate([{transform:'translateX('+d+'px)'},{transform:'none'}],{duration:340,easing:spring})}}
-const nw=[...B.querySelectorAll('.card,.row')];
-nw.slice(0,14).forEach((x,i)=>x.animate([{opacity:0,transform:'translateY(14px) scale(.96)'},{opacity:1,transform:'none'}],{duration:380,delay:i*38,easing:spring,fill:'backwards'}));
-}finally{swapBusy=false}
-},150+Math.min(old.length,14)*14)
-}
 function flip2(fn){
 const B=$('body'),first=new Map(),h0=B.offsetHeight;
 B.querySelectorAll('.card,.row').forEach(x=>{if(x._it)first.set(nkey(x._it),x.getBoundingClientRect())});

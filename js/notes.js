@@ -18,9 +18,12 @@ if(Math.abs(to-S.scrollLeft)>1)S.scrollTo({left:to,behavior:smooth&&!still()?'sm
 function pillAt(x,w){const P=$('pill');P.style.transform='translateX('+x.toFixed(1)+'px)';P.style.width=w+'px'}
 function pill(){const a=$('tabs').querySelector('.tab.on');if(a&&a.offsetWidth)pillAt(a.offsetLeft,a.offsetWidth)}
 /* switching what the notes panel shows: it grows or shrinks to the new content instead of jumping */
-function bodySwap(fn){const B=$('body'),h0=B.offsetHeight;fn();const h1=B.offsetHeight;B.getAnimations().forEach(a=>{if(a._sw)a.cancel()});const a=slide(B,h0,h1,280);if(a){a._sw=1;a.onfinish=()=>B.style.overflow=''}}
+function bodySwap(fn){const B=$('body'),h0=B.offsetHeight;fn();B.getAnimations().forEach(a=>{if(a._sw){a.cancel();B.style.overflow=''}});const h1=B.offsetHeight;const a=slide(B,h0,h1,280);if(a){a._sw=1;a.onfinish=()=>B.style.overflow=''}}
 function openNote(id){const fresh=!open.includes(id);if(fresh)open.push(id);active=id;bodySwap(files);anim($('body'),'up');if(fresh){const t=$('tabs').querySelector('.tab.on');if(t)anim(t,'up')}}
-function go(f){cur=f;starView=false;active=null;selItems.clear();nBarOn=false;bodySwap(files);anim($('body'),'up')}
+function go(f){
+/* already there: nothing to animate */
+if(cur===f&&!starView&&active===null){if(selItems.size||nBarOn){selItems.clear();nBarOn=false;files()}return}
+cur=f;starView=false;active=null;selItems.clear();nBarOn=false;showFiles()}
 function newNote(){const n={id:uid++,title:'',body:'',rich:true,f:cur,m:Date.now()};notes.push(n);openNote(n.id);const pl=$('tabs').querySelector('[data-k=plus]');if(pl){pl.dataset.want='1';ensureTab(true);delete pl.dataset.want}}
 function clearUndo(){clearTimeout(undoTimer);if(undoAnim){undoAnim.onfinish=null;undoAnim.cancel();undoAnim=null}const U=$('undo');U.textContent='';U.style.overflow=''}
 function fadeUndo(){
@@ -32,7 +35,7 @@ undoAnim=U.animate([{opacity:1,height:U.offsetHeight+'px',marginTop:'10px'},{opa
 undoAnim.onfinish=clearUndo
 }
 function remove(n){
-const was=active===n.id;notes=notes.filter(x=>x!==n);open=open.filter(o=>o!==n.id);if(was)active=null;if(was)bodySwap(files);else flip2(files);
+const was=active===n.id;notes=notes.filter(x=>x!==n);open=open.filter(o=>o!==n.id);if(was)active=null;if(was)showFiles();else flip2(files);
 clearUndo();
 const U=$('undo');
 U.append(el('span','Deleted "'+(n.title||'Untitled')+'"'),ibtn('arrow-back-up','Undo',()=>{if(!folders.some(f=>f.id===n.f))n.f=null;notes.push(n);flip2(files);fadeOut(U,clearUndo)},'ghost'));

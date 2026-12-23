@@ -35,20 +35,58 @@ return G
 /* the line under a note's name in My files */
 const noteSub=n=>{const p=preview(n);if(!isVoice(n))return p||'Empty note';const d=n.a&&n.a.d?vnTime(n.a.d):'Not recorded yet';return p?d+' \u00b7 '+p:d};
 let kindView='all';try{const k=localStorage.getItem('glassnote-kind');if(k==='n'||k==='v')kindView=k}catch(_){}
-function kindSwap(k){kindView=k;try{k==='all'?localStorage.removeItem('glassnote-kind'):localStorage.setItem('glassnote-kind',k)}catch(_){}selItems.clear();nBarOn=false;bodySwap(files);panelsIn([...$('body').querySelectorAll('.card,.row')].slice(0,14),30)}
-function files(){
-const T=$('tabs'),B=$('body'),firstT=new Map();[...T.children].forEach(x=>{if(x.dataset.k&&x.offsetWidth)firstT.set(x.dataset.k,x.getBoundingClientRect().left)});T.textContent='';B.textContent='';
-const labels={};
+/* the one transition for everything that changes which notes are on screen (note type, starred, tiles/list, folders, back to My files):
+   what's there blurs and fades out, then what's next blurs and fades in, tile by tile.
+   The state changes right away and redraw() reads it, so a second press while the old notes are leaving just lands on the newest choice.
+   whole: the toolbar is redrawn too, so its folder name and back button come and go with the tiles */
+const SWAP_MAX=14,TILES='.card,.row,.nothing';
+let swapping=null;
+function swapNotes(redraw,whole){
+const B=$('body');
+if(still()){redraw();return}
+if(swapping){if(whole||!swapping.whole){swapping.redraw=redraw;swapping.whole=whole}return}
+const seen=q=>[...q].map(x=>[x,x.getBoundingClientRect()]).filter(([,r])=>r.height&&r.bottom>-40&&r.top<innerHeight+40).map(([x])=>x);
+const bar=()=>B.querySelector('.nbar'),extras=b=>b?[...b.querySelectorAll('[data-drop],input')]:[],stay=b=>b?[b.querySelector('.cplus'),b.querySelector('.kseg')]:[];
+const b0=bar(),old=seen(b0?B.querySelectorAll(TILES):B.children);
+/* read everything first: a press while tiles are still arriving picks them up from where they are */
+const from=old.map(x=>{const c=getComputedStyle(x);return{opacity:c.opacity,transform:c.transform,filter:c.filter==='none'?'blur(0px)':c.filter}});
+old.forEach((x,i)=>{x.style.pointerEvents='none';x.animate([from[i],{opacity:0,transform:'scale(.96) translateY(-6px)',filter:'blur(6px)'}],{duration:150,delay:Math.min(i,SWAP_MAX-1)*14,easing:'ease-in',fill:'both'})});
+if(whole)extras(b0).forEach(c=>c.animate([{opacity:1,transform:'none',filter:'blur(0px)'},{opacity:0,transform:'translateX(-8px) scale(.96)',filter:'blur(6px)'}],{duration:150,easing:'ease-in',fill:'forwards'}));
+const me=swapping={redraw,whole,timer:setTimeout(()=>{
+swapping=null;
+const b1=bar(),was=stay(b1).map(c=>c&&c.getBoundingClientRect().left);
+bodySwap(me.redraw);
+const nb=bar();
+if(nb&&nb!==b1){
+if(b1){extras(nb).forEach(c=>c.animate([{opacity:0,transform:'translateX(-10px) scale(.96)',filter:'blur(6px)'},{opacity:1,transform:'none',filter:'blur(0px)'}],{duration:340,easing:spring}));
+stay(nb).map((c,i)=>c&&was[i]!=null?[c,was[i]-c.getBoundingClientRect().left]:[c,0]).forEach(([c,d])=>{if(Math.abs(d)>1)c.animate([{transform:'translateX('+d+'px)'},{transform:'none'}],{duration:340,easing:spring})})}
+else nb.animate([{opacity:0,filter:'blur(6px)'},{opacity:1,filter:'blur(0px)'}],{duration:380,easing:'ease-out'})}
+const nw=seen(B.querySelectorAll(TILES)),to=nw.map(x=>getComputedStyle(x).opacity);
+nw.forEach((x,i)=>x.animate([{opacity:0,transform:'translateY(14px) scale(.96)',filter:'blur(6px)'},{opacity:x.matches('.nothing')?1:to[i],transform:'none',filter:'blur(0px)'}],{duration:380,delay:Math.min(i,SWAP_MAX-1)*38,easing:spring,fill:'backwards'}))
+},old.length?150+Math.min(old.length,SWAP_MAX)*14:0)}
+}
+/* the tab strip answers at once; the notes under it take the shared transition */
+function showFiles(){tabStrip();swapNotes(notesBody,true)}
+let tabNames={};
+function files(){tabStrip();notesBody()}
+function tabStrip(){
+const T=$('tabs'),firstT=new Map();[...T.children].forEach(x=>{if(x.dataset.k&&x.offsetWidth)firstT.set(x.dataset.k,x.getBoundingClientRect().left)});T.textContent='';
+const labels=tabNames={};
 const home=el('div',null,'tab'+(active===null?' on':'')),h=btn(null,()=>go(null));h.dataset.drop='';h.append(icon('home'),' My files');home.append(h);home.dataset.k='home';T.append(home);
 open.forEach(id=>{
 const n=notes.find(x=>x.id===id),w=el('div',null,'tab'+(active===id?' on':''));w.dataset.k=String(id);
 const t=btn(null,()=>openNote(id)),name=el('span',n.title||(isVoice(n)?'Voice note':'Untitled'));t.append(icon(isVoice(n)?'microphone':'file-text'),' ',name);labels[id]=name;
-const x=btn('×',()=>fadeOut(w,()=>{const was=active===id;open=open.filter(o=>o!==id);if(was)active=null;if(was){bodySwap(files);anim($('body'),'up')}else files()}),'x');x.setAttribute('aria-label','Close tab');
+const x=btn('×',()=>fadeOut(w,()=>{const was=active===id;open=open.filter(o=>o!==id);if(was)active=null;if(was)showFiles();else files()}),'x');x.setAttribute('aria-label','Close tab');
 w.append(t,x);T.append(w)});
 /* My files always takes you to the top level; the tab strip's + always opens a new note */
 {const pb=ibtn('plus','New note',newNote,'ghost');pb.dataset.k='plus';T.append(pb)}
 pill();requestAnimationFrame(()=>ensureTab(true));
-if(!still())[...T.children].forEach(x=>{const f=firstT.get(x.dataset.k);if(f===undefined)return;const d=f-x.getBoundingClientRect().left;if(Math.abs(d)>1)x.animate([{transform:'translateX('+d+'px)'},{transform:'none'}],{duration:320,easing:spring})});
+if(!still())[...T.children].forEach(x=>{const f=firstT.get(x.dataset.k);if(f===undefined)return;const d=f-x.getBoundingClientRect().left;if(Math.abs(d)>1)x.animate([{transform:'translateX('+d+'px)'},{transform:'none'}],{duration:320,easing:spring})})
+}
+function notesBody(){
+/* drawing the notes for any other reason replaces a switch that was still under way */
+if(swapping){clearTimeout(swapping.timer);swapping=null}
+const B=$('body');B.textContent='';
 if(active===null){
 const bar=el('div',null,'nbar','display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:12px');
 const folder=starView?null:folders.find(f=>f.id===cur);
@@ -71,18 +109,8 @@ cg.addEventListener('focusin',e=>{if(e.target.matches(':focus-visible'))cset(tru
 bar.append(cg);
 
 let G=items();
-const setView=g=>{
-if(grid===g||swapBusy)return;grid=g;vset(true);
-if(still()){const next=items();G.replaceWith(next);G=next;return}
-const old=[...G.querySelectorAll('.card,.row')],h0=B.offsetHeight,G0=G;swapBusy=true;
-old.slice(0,14).forEach((x,i)=>x.animate([{opacity:1,transform:'none'},{opacity:0,transform:'scale(.96) translateY(-6px)'}],{duration:150,delay:i*14,easing:'ease-in',fill:'forwards'}));
-setTimeout(()=>{
-swapBusy=false;try{if(!G0.isConnected||G!==G0)return;
-const next=items();G.replaceWith(next);G=next;
-const h1=B.offsetHeight;if(h0&&h1&&Math.abs(h0-h1)>1){const a=slide(B,h0,h1,300);if(a)a.onfinish=()=>B.style.overflow=''}
-[...G.querySelectorAll('.card,.row')].slice(0,14).forEach((x,i)=>x.animate([{opacity:0,transform:'translateY(14px) scale(.96)'},{opacity:1,transform:'none'}],{duration:380,delay:i*38,easing:spring,fill:'backwards'}))}catch(e){console.error(e)}
-},150+Math.min(old.length,14)*14)
-};
+const swapTiles=()=>{const next=items();G.replaceWith(next);G=next};
+const setView=g=>{if(grid===g)return;grid=g;vset(true);swapNotes(swapTiles)};
 /* one button flips between tiles and list; the icon shown is the view a press switches to, and the two turn into each other */
 const vb=ibtn('layout-grid','',()=>setView(!grid),'ghost vbtn');vb.firstChild.remove();
 const vg=icon('layout-grid'),vl=icon('list');vg.className+=' vi';vl.className+=' vi';vb.append(vg,vl);
@@ -97,27 +125,15 @@ show.animate([{opacity:0,transform:'scale(.4) rotate('+(90*d)+'deg)'},{opacity:1
 vset(false);
 /* toggling the star filter only swaps the tiles; the top bar stays put (unless a folder's own bar row must appear or go) */
 const setStar=()=>{
-if(swapBusy)return;
-if(still()||folders.some(f=>f.id===cur)){starSwap();return}
 starView=!starView;sv.classList.toggle('on',starView);sv.firstChild.replaceWith(starSvg(starView));
-const old=[...G.querySelectorAll('.card,.row,.nothing')],h0=B.offsetHeight,G0=G;swapBusy=true;
-old.slice(0,14).forEach((x,i)=>x.animate([{opacity:1,transform:'none'},{opacity:0,transform:'scale(.96) translateY(-6px)'}],{duration:150,delay:i*14,easing:'ease-in',fill:'forwards'}));
-setTimeout(()=>{
-swapBusy=false;try{if(!G0.isConnected||G!==G0)return;
-const next=items();G.replaceWith(next);G=next;
-const h1=B.offsetHeight;if(h0&&h1&&Math.abs(h0-h1)>1){const a=slide(B,h0,h1,300);if(a)a.onfinish=()=>B.style.overflow=''}
-[...G.querySelectorAll('.card,.row')].slice(0,14).forEach((x,i)=>x.animate([{opacity:0,transform:'translateY(14px) scale(.96)'},{opacity:1,transform:'none'}],{duration:380,delay:i*38,easing:spring,fill:'backwards'}))}catch(e){console.error(e)}
-},150+Math.min(old.length,14)*14)
+if(folders.some(f=>f.id===cur))swapNotes(notesBody,true);else swapNotes(swapTiles)
 };
 const sv=ibtn('star','Show only starred',()=>setStar(),'ghost star'+(starView?' on':''));sv.firstChild.replaceWith(starSvg(starView));
 /* which kind of note to show: everything, written notes only, or voice notes only (the last two list every folder at once) */
-/* the tiles change the moment you press, while the pill is still sliding: only the tiles are swapped, so the pill is never rebuilt */
+/* only the tiles are swapped, so the sliding pill is never rebuilt (unless a selection has to be cleared) */
 const kindPick=k=>{
-if(still()||selItems.size||nBarOn){setTimeout(()=>kindSwap(k),still()?0:140);return}
 kindView=k;try{k==='all'?localStorage.removeItem('glassnote-kind'):localStorage.setItem('glassnote-kind',k)}catch(_){}
-const h0=B.offsetHeight,next=items();G.replaceWith(next);G=next;
-const h1=B.offsetHeight;if(h0&&h1&&Math.abs(h0-h1)>1){const a=slide(B,h0,h1,300);if(a)a.onfinish=()=>B.style.overflow=''}
-panelsIn([...G.querySelectorAll('.card,.row')].slice(0,14),30)
+if(selItems.size||nBarOn){selItems.clear();nBarOn=false;swapNotes(notesBody,true)}else swapNotes(swapTiles)
 };
 const ks=el('div',null,'seg kseg');ks.setAttribute('role','radiogroup');ks.setAttribute('aria-label','Show');ks.dataset.v={all:'a',n:'b',v:'c'}[kindView];ks.append(el('span',null,'kn'));
 [['all','a','files','All notes and folders'],['n','b','file-text','Written notes'],['v','c','microphone','Voice notes']].forEach(([k,v,ic,lab])=>{const o=btn(null,()=>{if(kindView===k)return;haptic('toggle');ks.dataset.v=v;ks.querySelectorAll('.opt').forEach(x=>x.setAttribute('aria-checked',String(x===o)));kindPick(k)},'opt');o.setAttribute('role','radio');o.dataset.v=v;o.setAttribute('aria-checked',String(kindView===k));o.title=lab;o.setAttribute('aria-label',lab);o.append(icon(ic));if(PAGE.matches)o.append(' '+{all:'All',n:'Notes',v:'Voice'}[k]);ks.append(o)});
@@ -129,7 +145,7 @@ const n=notes.find(x=>x.id===active);
 const voice=isVoice(n);
 const title=el('input',null,null,'flex:1;min-width:0;width:100%;height:38px;padding:0 16px;font-size:16px');title.type='text';title.value=n.title;title.placeholder=voice?'Untitled voice note':'Untitled note';title.setAttribute('aria-label','Note title');
 title.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();text.focus()}};
-title.oninput=()=>{n.title=title.value;n.m=Date.now();labels[n.id].textContent=n.title||(voice?'Voice note':'Untitled');pill()};
+title.oninput=()=>{n.title=title.value;n.m=Date.now();const nm=tabNames[n.id];if(nm)nm.textContent=n.title||(voice?'Voice note':'Untitled');pill()};
 const [tools,text]=editorFor(n);
 const tw=el('div',null,'tw');tw.append(tools);
 const th=el('div',null,'ntitle'),hide=ibtn('chevron-up','Hide or show formatting',()=>fmt(!fmtHide,true),'ghost fmtbtn');th.append(title,hide);
