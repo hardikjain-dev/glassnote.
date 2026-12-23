@@ -310,7 +310,7 @@ function lensDialog(bx,ms){lensOn(bx);if(still())return;lensRest(bx);setTimeout(
 /* While settings springs open or closed, its glass is this separate pane behind it, which never changes size: only its outline moves.
    Scaling the glass itself made the browser re-blur the page at a new size on every frame, and everything behind settings flickered. */
 const GP=40;/* how far the pane reaches past the panel, room for the wobble */
-let setGlass=null,setShapes=null;
+let setGlass=null,setShape=null,setRaf=0;
 /* the outline: the panel's own rounded box cut by the growing drop s ({t,r,b,l,rad}), both scaled by s.x, s.y around (ox,oy).
    Always the same number of points, so the browser can glide from one outline to the next */
 function dropOutline(s,W,H,R,n,ox,oy){
@@ -326,18 +326,35 @@ let lo=0,hi=1.5;for(let j=0;j<14;j++){const m=(lo+hi)/2,px=cx+(tx-cx)*m,py=cy+(t
 if(out(px,py,0,0,W,H,R,n)||out(px,py,s.l,s.t,W-s.r,H-s.b,s.rad,2))hi=m;else lo=m}
 pts.push(X(cx+(tx-cx)*lo)+' '+Y(cy+(ty-cy)*lo))}});
 return 'polygon('+pts.join()+')'}
+/* the pane goes, and settings shows its own glass at full strength */
+function setSettle(P){cancelAnimationFrame(setRaf);const L=lenses.get(P);if(L&&L.f)L.f.querySelector('feGaussianBlur').setAttribute('stdDeviation',.7);
+P.style.backdropFilter='';if(L)buildLens(P);if(setGlass){setGlass.remove();setGlass=null}P.classList.remove('morph')}
+/* once settings has landed, its own glass (sharper at the rim, and refracting) takes over from the pane without a visible switch:
+   it builds up from nothing over the pane, then the pane fades out from under it. Blurring twice looks like blurring once, but color
+   would double, so the two share the saturation: what one gains the other gives up */
+function setFade(P){
+P.classList.remove('morph','lenshold');
+const L=lenses.get(P);if(L)cancelAnimationFrame(L.r);
+const ez=k=>{k=Math.max(0,Math.min(1,k));return k*k*(3-2*k)},sat=(parseFloat($('gn').style.getPropertyValue('--sat'))||100)/100;let t0=0;
+const step=now=>{t0=t0||now;const t=now-t0,k=ez(t/260),bend=L&&L.f&&lensRef;
+if(t>=560){setSettle(P);return}
+if(bend){L.disp.setAttribute('scale',(36*lensRef*k).toFixed(1));L.f.querySelector('feGaussianBlur').setAttribute('stdDeviation',(.7*k).toFixed(2))}
+P.style.backdropFilter=(bend?'url(#'+L.id+') ':'')+'blur(calc(var(--bl,var(--blur))*'+k.toFixed(3)+')) saturate('+Math.pow(sat,k).toFixed(3)+')';
+setGlass.style.backdropFilter='blur(var(--blur)) saturate('+Math.pow(sat,1-k).toFixed(3)+')';
+setGlass.style.opacity=(1-ez((t-260)/300)).toFixed(3);
+setRaf=requestAnimationFrame(step)};
+step(0)}
 function settings(o){
 if(o===setOpen)return;setOpen=o;
 const P=$('set'),B=$('sb');if(o)$('setin').scrollTop=0;B.classList.toggle('on',o);B.setAttribute('aria-expanded',o);
 const fromT=setAnim?getComputedStyle(P).transform:null;
 const mix=(a,b,k)=>{const m={};for(const j in a)m[j]=a[j]+(b[j]-a[j])*k;return m};
 /* turned around halfway: the shape it has right now is where the way back starts */
-let from=null;if(setAnim&&setShapes){const g=(setAnim.effect.getComputedTiming().progress??1)*(setShapes.length-1),i=Math.min(setShapes.length-2,Math.floor(g));from=mix(setShapes[i],setShapes[i+1],g-i)}
-if(setGlass){setGlass.remove();setGlass=null;setShapes=null;P.classList.remove('morph')}
+const from=setAnim?setShape:null;setSettle(P);
 if(setAnim){setAnim.onfinish=null;setAnim.cancel();setAnim=null}
 const IN=$('setin');IN.getAnimations().forEach(a=>a.cancel());
 P.style.display='block';P.style.pointerEvents=o?'':'none';lensRest(P);
-const done=()=>{setAnim=null;if(setGlass){setGlass.remove();setGlass=null;setShapes=null;P.classList.remove('morph')}if(setOpen)lensIn(P);else P.classList.remove('lenshold');if(!setOpen){P.style.display='none';document.documentElement.classList.remove('setpage')}};
+const done=()=>{setAnim=null;if(setOpen)lensIn(P);else P.classList.remove('lenshold');if(!setOpen){P.style.display='none';document.documentElement.classList.remove('setpage')}};
 /* phones: settings is its own page that slides in from the right (transform only, so nothing behind it repaints) */
 if(PAGE.matches){
 if(o)document.documentElement.classList.add('setpage');
@@ -356,30 +373,38 @@ const sk=/superellipse\(([\d.]+)\)/.exec(cs.cornerShape||''),cn=sk?Math.pow(2,+s
 const ox=br.left+br.width/2-pr.left,oy=br.top+br.height/2-pr.top;
 P.style.transformOrigin=ox+'px '+oy+'px';
 /* the shape as numbers: insets of the drop's four sides, its corner radius, and the stretch */
-const small={t:br.top-pr.top,r:pr.right-br.right,b:pr.bottom-br.bottom,l:br.left-pr.left,rad:br.width/2,x:.55,y:.42},full={t:-GP,r:-GP,b:-GP,l:-GP,rad:R+GP,x:1,y:1};
-const shapes=[];let time;
+const small={t:br.top-pr.top,r:pr.right-br.right,b:pr.bottom-br.bottom,l:br.left-pr.left,rad:br.width/2,x:.55,y:.42,o:0},full={t:-GP,r:-GP,b:-GP,l:-GP,rad:R+GP,x:1,y:1,o:1};
+let at,ms;/* at(t): the shape t milliseconds in */
 if(o){
-const N=48,ms=560,cl=setSpring(260,26,9),sx=setSpring(220,19,7),sy=setSpring(160,17,6),s0=from||small,T=ms/1000;
+ms=560;const cl=setSpring(260,26,9),sx=setSpring(220,19,7),sy=setSpring(160,17,6),s0=from||{...small,o:1},T=ms/1000;
 /* the last stretch eases into exactly 1: a spring cut off early left the panel a few pixels too big, and it snapped into place */
 const land=(f,t)=>f(t)+(1-f(T))*Math.pow(t/T,3);
-for(let i=0;i<=N;i++){const t=i/N*T,m=mix(s0,full,Math.min(1,cl(t)));m.x=s0.x+(1-s0.x)*land(sx,t);m.y=s0.y+(1-s0.y)*land(sy,t);if(i===N)Object.assign(m,full);shapes.push(m)}
-time={duration:ms,easing:'linear',fill:'forwards'};
+at=q=>{const t=q/1000,m=mix(s0,full,Math.min(1,cl(t)));m.x=s0.x+(1-s0.x)*land(sx,t);m.y=s0.y+(1-s0.y)*land(sy,t);return m};
 IN.animate([{opacity:0,transform:'translateY(-10px) scale(.97)'},{opacity:1,transform:'none'}],{duration:340,delay:90,easing:'cubic-bezier(.2,.9,.3,1)',fill:'backwards'});
 B.animate([{scale:'1'},{scale:'.86',offset:.25},{scale:'1.08',offset:.6},{scale:'1'}],{duration:420,easing:'ease-out'})
 }else{
-const s0=from||full,mid={t:Math.max(-10,small.t*.4),r:small.r*.35,b:small.b*.55,l:small.l*.35,rad:R+6,x:Math.min(s0.x,.9),y:Math.min(s0.y,.82)},N=24;
-for(let i=0;i<=N;i++){const k=i/N*2;shapes.push(k<1?mix(s0,mid,k):mix(mid,small,k-1))}
-time={duration:250,easing:'cubic-bezier(.3,.2,.55,.85)',fill:'forwards'};
+ms=250;const s0=from||full,mid={t:Math.max(-10,small.t*.4),r:small.r*.35,b:small.b*.55,l:small.l*.35,rad:R+6,x:Math.min(s0.x,.9),y:Math.min(s0.y,.82),o:s0.o};
+/* cubic-bezier(.3,.2,.55,.85) */
+const ease=x=>{let a=0,b=1;const B3=(p,q,u)=>3*p*u*(1-u)*(1-u)+3*q*u*u*(1-u)+u*u*u;for(let i=0;i<16;i++){const u=(a+b)/2;if(B3(.3,.55,u)<x)a=u;else b=u}return B3(.2,.85,(a+b)/2)};
+at=q=>{const k=ease(q/ms)*2,m=k<1?mix(s0,mid,k):mix(mid,small,k-1);m.o=s0.o*Math.min(1,Math.max(0,(2-k)/.6));return m};
 IN.animate([{opacity:1},{opacity:0,transform:'translateY(-6px) scale(.98)'}],{duration:110,easing:'ease-in',fill:'forwards'});
 B.animate([{scale:'1'},{scale:'1.14',offset:.85},{scale:'1'}],{duration:380,easing:'ease-out'})
 }
-setShapes=shapes;
 setGlass=el('div');setGlass.id='setgl';setGlass.style.cssText='left:'+(P.offsetLeft-GP)+'px;top:'+(P.offsetTop-GP)+'px;width:'+(W+2*GP)+'px;height:'+(H+2*GP)+'px';
 P.before(setGlass);P.classList.add('morph');
+/* panel and pane are moved together, frame by frame. As two browser animations they drifted apart by a frame or two,
+   and on closing the late one flashed as a small ghost of the panel */
 const px=v=>v.toFixed(1)+'px ';
-setAnim=P.animate(shapes.map(s=>({clipPath:'inset('+px(s.t)+px(s.r)+px(s.b)+px(s.l)+'round '+px(s.rad)+')',scale:s.x.toFixed(4)+' '+s.y.toFixed(4)})),time);
-setGlass.animate(shapes.map(s=>({clipPath:dropOutline(s,W,H,R,cn,ox,oy)})),time);
-setAnim.onfinish=()=>{const a=setAnim;done();a.cancel();IN.getAnimations().forEach(x=>x.cancel())}
+const put=s=>{setShape=s;P.style.clipPath='inset('+px(s.t)+px(s.r)+px(s.b)+px(s.l)+'round '+px(s.rad)+')';P.style.scale=s.x.toFixed(4)+' '+s.y.toFixed(4);
+P.style.opacity=setGlass.style.opacity=s.o.toFixed(3);setGlass.style.clipPath=dropOutline(s,W,H,R,cn,ox,oy)};
+let t0=0;
+const step=now=>{t0=t0||now;const t=now-t0;
+if(t<ms){put(at(t));setRaf=requestAnimationFrame(step);return}
+setAnim=null;setShape=null;
+if(o){put(full);setShape=null;P.style.clipPath=P.style.scale=P.style.opacity='';setFade(P)}
+else{P.style.display='none';P.classList.remove('lenshold');P.style.clipPath=P.style.scale=P.style.opacity='';setSettle(P);IN.getAnimations().forEach(x=>x.cancel())}};
+setAnim={cancel(){cancelAnimationFrame(setRaf);P.style.clipPath=P.style.scale=P.style.opacity=''}};
+put(at(0));setRaf=requestAnimationFrame(step)
 }
 /* a damped spring from 0 to 1, as a function of time in seconds */
 /* v0 is the starting speed (in full distances per second), so the panel leaves the button already moving */
