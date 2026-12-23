@@ -113,15 +113,16 @@ st.forEach(([o,col,op],i)=>{const e=G.children[i];e.removeAttribute('class');e.s
 /* The eased, iPhone-like corner of the glass rim is drawn here, pixel by pixel, so its edge is smooth on every
    graphics card (the browser's own corner-shape came out jagged on glass). Each corner is a small picture of two
    rings one pixel wide, the inner one as strong as the glass is clear (bx); overrides.css joins them with straight
-   lines. The panel under it keeps a plain circular corner of the same size. R and N match --r and --cs in theme.css. */
+   lines. The panel under it keeps a plain circular corner (31px, --r * --sqg in theme.css) that stays hidden under the rim,
+   so R and N here and --sqg change together. */
 let rimKey='',rimBx=.3;const rimPics=new Map();
 function easeRim(bx){
 rimBx=bx=Math.round(bx*10)/10;
 if(!CSS.supports('corner-shape','superellipse(2)'))return;
 const d=devicePixelRatio||1,key=d+'/'+bx;if(key===rimKey)return;rimKey=key;
-const C=Math.round(30*d);let pics=rimPics.get(key);
+const C=Math.round(32*d);/* past 32px from the corner the curve is within a tenth of a pixel of straight */let pics=rimPics.get(key);
 if(!pics){
-const R=29*d,N=Math.pow(2,1.3),w=d,K=4;
+const R=40*d,N=Math.pow(2,1.6),w=d,K=4;
 const c=document.createElement('canvas');c.width=c.height=C;const x2=c.getContext('2d'),img=x2.createImageData(C,C);
 const inside=(u,v,t)=>{if(u<t||v<t)return false;const a=R-u,b=R-v;return a<=0||b<=0||Math.pow(a,N)+Math.pow(b,N)<=Math.pow(R-t,N)};
 for(let y=0;y<C;y++)for(let x=0;x<C;x++){
