@@ -633,3 +633,6 @@ html.dragging #gn .task,html.dragging #gn .card:not(.isf),html.dragging #gn .row
 #gn .cfm .acts button:focus-visible{outline-offset:2px}
 /* Move unfinished: its two buttons share the width */
 #gn #mv .mvr button{flex:1;min-width:0}
+/* Chrome cuts a panel with a backdrop-filter and corner-shape along a hard, unsmoothed edge. A rim sitting right on
+   that edge came out jagged at the corners, so it sits 1px inside, where it is anti-aliased again. */
+@supports (corner-shape:superellipse(2)){#gn .g::before{inset:1px}}

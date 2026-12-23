@@ -76,15 +76,15 @@
 #calwrap{box-sizing:border-box;overflow:hidden;padding:8px 12px 14px;margin:-5px -12px -14px}
 #cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;text-align:center;font-size:12px;touch-action:pan-y}
 #cal>div{color:var(--soft)}
-#gn #cal button{padding:4px 0;border-radius:calc(var(--rm) * var(--sq,1));corner-shape:var(--cs,round);border-color:transparent;background:transparent;box-shadow:none;display:flex;flex-direction:column;align-items:center;gap:2px}
+#gn #cal button{padding:4px 0;border-radius:calc(8px * var(--sq,1));corner-shape:var(--cs,round);border-color:transparent;background:transparent;box-shadow:none;display:flex;flex-direction:column;align-items:center;gap:2px}
 #gn #cal button:hover{background:var(--hov);border-color:var(--edge);box-shadow:0 3px 10px rgba(15,23,42,.1);transform:translateY(-3px)}
 #gn #cal button.sel{background:var(--hi);border-color:#8794a8}
 #cal button.out{opacity:.37}
 #gn #cal button .today{color:var(--red)!important;font-weight:700}
-.mk{position:relative;display:block;width:20px;height:20px;border-radius:calc(var(--rs) * var(--sq,1));corner-shape:var(--cs,round);background:rgba(148,163,184,.28);font-size:11px;line-height:20px}
+.mk{position:relative;display:block;width:20px;height:20px;border-radius:calc(4px * var(--sq,1));corner-shape:var(--cs,round);background:rgba(148,163,184,.28);font-size:11px;line-height:20px}
 .mk.dn{background:var(--cg,var(--c))}
 .mk.dn::after,.ck::after{content:'';position:absolute;top:50%;left:50%;width:16px;height:16px;background:#fff;clip-path:polygon(14% 51%,27% 38%,42% 53%,73% 23%,86% 36%,42% 79%);transform:translate(-50%,-50%)}
-#gn input.ck{appearance:none;-webkit-appearance:none;box-sizing:border-box;width:15px;height:15px;margin:0 1px;padding:0;flex:none;border:1.275px solid var(--c);border-radius:calc(5px * var(--sq,1));corner-shape:var(--cs,round);background:var(--btn);cursor:pointer;position:relative;transition:background .2s,border-color .15s,transform .15s}
+#gn input.ck{appearance:none;-webkit-appearance:none;box-sizing:border-box;width:15px;height:15px;margin:0 1px;padding:0;flex:none;border:1.275px solid var(--c);border-radius:calc(3px * var(--sq,1));corner-shape:var(--cs,round);background:var(--btn);cursor:pointer;position:relative;transition:background .2s,border-color .15s,transform .15s}
 #gn input.ck:hover{transform:scale(1.15)}
 #gn input.ck:checked{background:var(--c)}
 .ck::after{width:12px;height:12px;transform:translate(-50%,-50%) scale(0);transition:transform .2s cubic-bezier(.3,1.8,.5,1)}
