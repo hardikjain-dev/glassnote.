@@ -589,15 +589,24 @@ html.dragging #gn .task,html.dragging #gn .card:not(.isf),html.dragging #gn .row
 #gn .gate.leaving{pointer-events:none}
 
 /* popups use 15% more blur than the theme's; tint, color and refraction stay as the theme sets them */
-#gn #set,#gn #mv,#gn .cmenu,#gn .gate .g{--blur:var(--fblur,16px)}
+#gn #set,#gn #setgl,#gn #mv,#gn .cmenu,#gn .gate .g{--blur:var(--fblur,16px)}
+/* the glass behind settings while it springs open or closed (settings() in main.js); settings' own glass is off meanwhile */
+#gn #setgl{position:absolute;z-index:20;pointer-events:none;backdrop-filter:blur(var(--blur)) saturate(var(--sat));-webkit-backdrop-filter:blur(var(--blur)) saturate(var(--sat))}
+#gn#gn #set.morph{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+/* no 1px hover lift: it would redo the glass, and everything seen through it, each time the pointer comes in */
+#gn #set:hover{transform:none}
 /* notes top bar: circular buttons inside the group pills so hover bubbles are concentric with the pill */
 #gn .bgrp button.ghost{width:28px;height:28px;border-radius:50%;corner-shape:round}
 #gn .bgrp button.ghost.lbl{border-radius:999px;corner-shape:round}
 #gn .nside{display:flex;align-items:center;gap:6px;flex:1 1 0;min-width:0}
 #gn .nside.nr{justify-content:flex-end}
 /* expanding + (same spring as the add-a-task bubble) */
-#gn .cplus{gap:0;padding:1px;position:relative;z-index:2;transition:background .45s ease,-webkit-backdrop-filter .45s ease,backdrop-filter .45s ease}
-#gn .cplus.open{-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);background:var(--hi);transition-duration:.2s}
+/* the highlight is its own layer that fades as a whole. Animating backdrop-filter to none left the pill brighter until the very last
+   frame (the panel's glass is painted twice while any backdrop-filter is on), then it snapped */
+#gn .cplus{gap:0;padding:1px;position:relative;z-index:2;transition:background .45s ease}
+#gn .cplus.open{background:transparent;transition-duration:.2s}
+#gn .cplus::before{content:'';position:absolute;inset:0;z-index:-1;border-radius:inherit;corner-shape:inherit;background:var(--hi);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);opacity:0;pointer-events:none;transition:opacity .45s ease}
+#gn .cplus.open::before{opacity:1;transition-duration:.2s}
 #gn .nbar:has(.cplus) .kseg{transition:opacity .45s ease}
 #gn .nbar:has(.cplus.open) .kseg{opacity:.25;pointer-events:none;transition-duration:.2s}
 #gn .cplus .cx{display:flex;align-items:center;gap:2px;width:0;overflow:hidden;padding:6px 0;margin:-6px 0;box-sizing:content-box;opacity:0;transition:width .45s cubic-bezier(.3,1.15,.5,1),opacity .2s}
