@@ -82,7 +82,7 @@ if(fly&&!still()&&sk.length){const host=sk[0].e.parentNode,hr=host.getBoundingCl
 sk.forEach((L,j)=>{const e=L.e;e.getAnimations().forEach(a=>a.cancel());const w=e.offsetWidth,h=e.offsetHeight,t0=e.style.translate||'0px 0px';
 e.animate([{translate:t0,rotate:e.style.rotate||'0deg',scale:'1',opacity:1},{translate:(cx-w/2).toFixed(1)+'px '+(cy-h/2).toFixed(1)+'px',rotate:'0deg',scale:'.12',opacity:0}],{duration:230,delay:j*30,easing:'cubic-bezier(.55,0,.35,1)',fill:'forwards'}).onfinish=()=>e.remove()})}
 else sk.forEach(L=>L.e.remove())};
-/* the stack behind a held group: up to two full task-shaped glass panes that trail the held row on springs and tilt as they lag,
+/* the stack behind a held group: up to two full task-shaped glass panes that trail the held row on springs and follow its tilt a beat later,
    the same feel as dragging several files (it stays light no matter how many are selected) */
 const mkStack=total=>{
 killStack();
@@ -90,17 +90,18 @@ const n=Math.min(2,(total||1)-1);if(n<1||still())return;
 const host=el.closest('.g')||$('gn'),r0=el.getBoundingClientRect();
 for(let i=n;i>=1;i--){const e=el0('div','stkg');host.append(e);st.sk.push({e,i,x:r0.left,y:r0.top,rot:0});
 e.animate([{scale:'.6',opacity:0},{scale:'1',opacity:1}],{duration:260,delay:40+(i-1)*40,easing:'cubic-bezier(.3,1.5,.5,1)',fill:'backwards'})}
-const K=[0,.3,.22],BASE=[0,.9,-.7];
+const K=[0,.3,.22],KR=[0,.16,.1],BASE=[0,.9,-.7];
 const tick=()=>{
 if(!st.sk.length)return;
-const host=st.sk[0].e.parentNode,hr=host.getBoundingClientRect(),r=el.getBoundingClientRect(),f=Math.min(1,230/Math.max(1,r.width));
+const host=st.sk[0].e.parentNode,hr=host.getBoundingClientRect(),r=el.getBoundingClientRect();
+/* the row's bounding box grows as it tilts, so take the untilted size back out of it; the centre is the same either way */
+const deg=parseFloat(el.style.rotate)||0,q=Math.abs(deg)*Math.PI/180,w0=el.offsetWidth,h0=el.offsetHeight,sc=r.width/Math.max(1,w0*Math.cos(q)+h0*Math.sin(q)),w=w0*sc,h=h0*sc,left=r.left+(r.width-w)/2,top=r.top+(r.height-h)/2;
 st.sk.forEach(L=>{
-const tx=r.left+L.i*4,ty=r.top+L.i*6,a=fk(K[L.i]);
+const tx=left+L.i*4,ty=top+L.i*6,a=fk(K[L.i]);
 L.x+=(tx-L.x)*a;L.y+=(ty-L.y)*a;
-const lag=L.x-tx,rot=BASE[L.i]+Math.max(-1.6,Math.min(1.6,lag*.06));
-L.rot+=(rot-L.rot)*fk(.25);
+L.rot+=(BASE[L.i]+deg-L.rot)*fk(KR[L.i]);
 const e=L.e;
-e.style.width=r.width.toFixed(1)+'px';e.style.height=r.height.toFixed(1)+'px';
+e.style.width=w.toFixed(1)+'px';e.style.height=h.toFixed(1)+'px';
 e.style.translate=(L.x-hr.left-host.clientLeft).toFixed(1)+'px '+(L.y-hr.top-host.clientTop).toFixed(1)+'px';e.style.rotate=L.rot.toFixed(2)+'deg'
 });
 st.skRaf=requestAnimationFrame(tick)};

@@ -104,9 +104,6 @@
 #gn .ngc .ti{font-size:20px;line-height:1;flex:none}
 #gn .ngc .nl{min-width:0;overflow:hidden;text-overflow:ellipsis}
 #gn .ngh.back .ngc>*{opacity:0}
-/* the cards behind only peek out a few pixels, so they skip the live blur (one blurred card per frame instead of three) */
-#gn .ngh.back .ngc{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(248,248,249,.92)}
-#gn.dark .ngh.back .ngc{background:rgba(60,60,64,.92)}
 #gn .ngn{position:absolute;top:-9px;right:-9px;min-width:22px;height:22px;padding:0 6px;box-sizing:border-box;border-radius:11px;corner-shape:round;background:#7d9fe0;color:#fff;font-size:11.5px;font-weight:600;line-height:22px;text-align:center;box-shadow:0 2px 8px rgba(40,70,140,.4)}
 
 #gn .stkg{position:absolute;left:0;top:0;z-index:29;pointer-events:none;border-radius:calc(var(--rm) * var(--sq,1));corner-shape:var(--cs,round);background:color-mix(in srgb,var(--lfi,var(--lf)) 55%,transparent);border:.85px solid var(--edge);box-shadow:0 6px 14px rgba(0,0,0,.1);will-change:transform}
@@ -497,8 +494,8 @@ html.nosb #gn #setin{padding-right:var(--sp,16px)}
 #gn .gate .gatein>button.gback .ti{font-size:20px!important}
 /* no categories yet: the add bubble starts at the left edge */
 #gn #ed.none>input.add,#gn#gn #ed.none>input.add{margin-left:0;max-width:100%}
-/* the cards behind a dragged group skip the glass blur, so the stack keeps up with fast drags */
-#gn .ngh.back .ngc{backdrop-filter:none;-webkit-backdrop-filter:none;background:color-mix(in srgb,var(--lfi,var(--lf,var(--hi))) 80%,transparent)}
+/* the cards behind a dragged group skip the glass blur, so the stack keeps up with fast drags; they are see-through, like the panes behind dragged tasks */
+#gn .ngh.back .ngc{backdrop-filter:none;-webkit-backdrop-filter:none;background:color-mix(in srgb,var(--lf,var(--hi)) 55%,transparent);box-shadow:0 6px 14px rgba(0,0,0,.1)}
 #gn .ngh{contain:layout style}
 /* task rows: the text uses the whole row; the buttons float over its end and the text fades out under them while they show (like tiled notes) */
 #gn .task .tbody{flex:1;min-width:0;--aw:0px;transition:--fd .22s ease,--fk .22s ease}
