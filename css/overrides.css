@@ -592,6 +592,8 @@ html.dragging #gn .task,html.dragging #gn .card:not(.isf),html.dragging #gn .row
 #gn #set,#gn #setgl,#gn #mv,#gn .cmenu,#gn .gate .g{--blur:var(--fblur,16px)}
 /* the glass behind settings while it springs open or closed (settings() in main.js); settings' own glass is off meanwhile */
 #gn #setgl{position:absolute;z-index:20;pointer-events:none;backdrop-filter:blur(var(--blur)) saturate(var(--sat));-webkit-backdrop-filter:blur(var(--blur)) saturate(var(--sat))}
+/* always its own layer, drawn at full size: otherwise the browser drew its content afresh when it landed, and for a frame it was missing */
+#gn #set{will-change:scale}
 #gn#gn #set.morph{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 /* no 1px hover lift: it would redo the glass, and everything seen through it, each time the pointer comes in */
 #gn #set:hover{transform:none}
