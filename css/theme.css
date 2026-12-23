@@ -5,8 +5,8 @@
    circle of about 1.2x the old radius. Note tiles (--sqt/--cst) are a little smaller: about 1x. Pills and
    circles stay corner-shape:round. Browsers without corner-shape (Safari, Firefox today) keep plain round
    corners at the old size. */
-:root{--sq:1;--cs:round;--sqt:1;--cst:round}
-@supports (corner-shape:superellipse(2)){:root{--sq:1.45;--cs:superellipse(1.3);--sqt:1.2;--cst:superellipse(1.3)}}
+:root{--sq:1;--cs:round;--sqt:1;--cst:round;--sqg:1}
+@supports (corner-shape:superellipse(2)){:root{--sq:1.45;--cs:superellipse(1.3);--sqt:1.2;--cst:superellipse(1.3);--sqg:1.2}}
 /* note tiles: slightly smaller corners (see above) */
 #gn .card{--sq:var(--sqt);--cs:var(--cst)}
 @media (min-width:601px){#gn .task{border-radius:var(--rm);corner-shape:round}}
@@ -17,7 +17,7 @@
    The rim is two masked 1px rings: the outer one always shows, the inner one fades in as the glass gets clearer
    (--bx, 0 to 1), so clear glass has a thicker rim. Keep both widths whole pixels: a fractional one snapped
    unevenly and drew the straight top and left edges twice as thick as the corners. */
-#gn .g::before{content:'';position:absolute;inset:0;border-radius:inherit;corner-shape:inherit;border:1px solid transparent;padding:1px;background:linear-gradient(0deg,var(--shine),transparent calc(var(--ref) * 6px)),linear-gradient(180deg,var(--bsh,var(--shine)),transparent 22px),linear-gradient(135deg,var(--bsh,var(--shine)),transparent 30%,rgba(150,185,240,calc(var(--bsm,1) * .5)) 50%,transparent 70%,var(--bsh,var(--shine)));background-origin:border-box;mask:linear-gradient(#000 0 0) border-box,linear-gradient(rgba(0,0,0,calc(1 - var(--bx))) 0 0) padding-box,linear-gradient(#000 0 0) content-box;mask-composite:exclude,add,add;pointer-events:none}
+#gn .g::before{content:'';position:absolute;inset:0;border-radius:inherit;corner-shape:inherit;border:1px solid transparent;padding:1px;background:linear-gradient(0deg,var(--shine),transparent calc(8px + var(--ref) * 14px)),linear-gradient(180deg,var(--bsh,var(--shine)),transparent 22px),linear-gradient(135deg,var(--bsh,var(--shine)),transparent 30%,rgba(150,185,240,calc(var(--bsm,1) * .5)) 50%,transparent 70%,var(--bsh,var(--shine)));background-origin:border-box;mask:linear-gradient(#000 0 0) border-box,linear-gradient(rgba(0,0,0,calc(1 - var(--bx))) 0 0) padding-box,linear-gradient(#000 0 0) content-box;mask-composite:exclude,add,add;pointer-events:none}
 #gn .g::after{content:'';position:absolute;inset:0;border-radius:inherit;corner-shape:inherit;background:radial-gradient(300px circle at var(--x,50%) var(--y,0%),var(--glow) 0,color-mix(in srgb,var(--glow) 64%,transparent) 20%,color-mix(in srgb,var(--glow) 32%,transparent) 40%,color-mix(in srgb,var(--glow) 11%,transparent) 62%,transparent 85%);opacity:0;transition:opacity .75s ease;pointer-events:none}
 #gn .g:hover{transform:translateY(-1px)}
 #gn .g:hover::after{opacity:1}
@@ -76,15 +76,15 @@
 #calwrap{box-sizing:border-box;overflow:hidden;padding:8px 12px 14px;margin:-5px -12px -14px}
 #cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;text-align:center;font-size:12px;touch-action:pan-y}
 #cal>div{color:var(--soft)}
-#gn #cal button{padding:4px 0;border-radius:calc(8px * var(--sq,1));corner-shape:var(--cs,round);border-color:transparent;background:transparent;box-shadow:none;display:flex;flex-direction:column;align-items:center;gap:2px}
+#gn #cal button{padding:4px 0;border-radius:calc(11px * var(--sq,1));corner-shape:var(--cs,round);border-color:transparent;background:transparent;box-shadow:none;display:flex;flex-direction:column;align-items:center;gap:2px}
 #gn #cal button:hover{background:var(--hov);border-color:var(--edge);box-shadow:0 3px 10px rgba(15,23,42,.1);transform:translateY(-3px)}
 #gn #cal button.sel{background:var(--hi);border-color:#8794a8}
 #cal button.out{opacity:.37}
 #gn #cal button .today{color:var(--red)!important;font-weight:700}
-.mk{position:relative;display:block;width:20px;height:20px;border-radius:calc(4px * var(--sq,1));corner-shape:var(--cs,round);background:rgba(148,163,184,.28);font-size:11px;line-height:20px}
+.mk{position:relative;display:block;width:20px;height:20px;border-radius:calc(5.5px * var(--sq,1));corner-shape:var(--cs,round);background:rgba(148,163,184,.28);font-size:11px;line-height:20px}
 .mk.dn{background:var(--cg,var(--c))}
 .mk.dn::after,.ck::after{content:'';position:absolute;top:50%;left:50%;width:16px;height:16px;background:#fff;clip-path:polygon(14% 51%,27% 38%,42% 53%,73% 23%,86% 36%,42% 79%);transform:translate(-50%,-50%)}
-#gn input.ck{appearance:none;-webkit-appearance:none;box-sizing:border-box;width:15px;height:15px;margin:0 1px;padding:0;flex:none;border:1.275px solid var(--c);border-radius:calc(3px * var(--sq,1));corner-shape:var(--cs,round);background:var(--btn);cursor:pointer;position:relative;transition:background .2s,border-color .15s,transform .15s}
+#gn input.ck{appearance:none;-webkit-appearance:none;box-sizing:border-box;width:15px;height:15px;margin:0 1px;padding:0;flex:none;border:1.275px solid var(--c);border-radius:calc(4px * var(--sq,1));corner-shape:var(--cs,round);background:var(--btn);cursor:pointer;position:relative;transition:background .2s,border-color .15s,transform .15s}
 #gn input.ck:hover{transform:scale(1.15)}
 #gn input.ck:checked{background:var(--c)}
 .ck::after{width:12px;height:12px;transform:translate(-50%,-50%) scale(0);transition:transform .2s cubic-bezier(.3,1.8,.5,1)}
