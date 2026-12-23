@@ -1025,7 +1025,7 @@ function tick(){if(autoMove&&!typing()&&rollOver()){hist.absorb();draw();save()}
 {const SBK='glassnote-nosb',paintSb=on=>{document.documentElement.classList.toggle('nosb',on);$('sbsw').setAttribute('aria-checked',!on)};/* the switch reads Show scroll bars: on unless hidden */let sbOn=false;try{sbOn=localStorage.getItem(SBK)==='1'}catch(e){}paintSb(sbOn);
 $('sbsw').onclick=()=>{sbOn=!sbOn;haptic('toggle');paintSb(sbOn);try{sbOn?localStorage.setItem(SBK,'1'):localStorage.removeItem(SBK)}catch(e){}}}
 $('flb').onclick=()=>filterMenu($('flb'));paintF();
-$('wnbtn').onclick=()=>showChangelog();paintWn();$('kbbtn').onclick=()=>showKeys();
+sheetButton($('wnbtn'),WN_SHEET,showChangelog);paintWn();sheetButton($('kbbtn'),KEY_SHEET,showKeys);
 $('mvsw').onclick=()=>{autoMove=!autoMove;paintMove();if(autoMove&&rollOver()){hist.absorb();draw()}save()};
 paintMove();
 setInterval(()=>{if(!document.hidden)tick()},30000);

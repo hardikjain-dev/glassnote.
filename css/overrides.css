@@ -559,6 +559,11 @@ html.nosb #gn #setin{padding-right:var(--sp,16px)}
 /* the panels are blurred one by one, never through #vT/#vN: a filter on their parent cuts their glass off from the page background, so they lost their color until the dialog was gone */
 /* (page.js puts these classes on each blurred part, in step with the dialogs. A class on #gn restyled the whole page, and #gn:has(>.gate) made the browser restyle the whole page each time a dragged row changed places.) */
 /* the blur eases in and out slowly at its faint end, where any change shows most */
+/* bkw and .warm: a sheet getting ready, unseen, before it opens (see sheet() in changelog.js) */
+#gn#gn .bkw{filter:blur(.01px)}
+#gn .gate.warm{pointer-events:none}
+#gn .gate.warm::before{opacity:0}
+#gn#gn .gate.warm>.g{opacity:.002;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 #gn#gn .bk{transition:filter .34s cubic-bezier(.55,0,.35,1)}
 #gn#gn .bk.bkout{transition:filter .3s cubic-bezier(.45,0,.4,1)}
 #gn#gn .bk.bkon{filter:blur(max(6px,calc(var(--blur,14px)*.35)))}
