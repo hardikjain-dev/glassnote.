@@ -110,6 +110,43 @@ const st=[[c-w-f,'#fff',0],[c-w,'#ffe2b8',Math.max(fo,pk*r*.5)],[c-w*.35,'#fff',
 if(G.children.length!==st.length){G.textContent='';st.forEach(()=>G.append(document.createElementNS(NS,'stop')))}
 st.forEach(([o,col,op],i)=>{const e=G.children[i];e.removeAttribute('class');e.setAttribute('offset',Math.max(0,Math.min(1,o)).toFixed(3));e.style.stopColor=col;e.style.stopOpacity=Math.max(0,Math.min(1,op)).toFixed(3)})
 }
+/* The eased, iPhone-like corner of the glass rim is drawn here, pixel by pixel, so its edge is smooth on every
+   graphics card (the browser's own corner-shape came out jagged on glass). Each corner is a small picture of two
+   rings one pixel wide, the inner one as strong as the glass is clear (bx); overrides.css joins them with straight
+   lines. The panel under it keeps a plain circular corner of the same size. R and N match --r and --cs in theme.css. */
+let rimKey='',rimBx=.3;const rimPics=new Map();
+function easeRim(bx){
+rimBx=bx=Math.round(bx*10)/10;
+if(!CSS.supports('corner-shape','superellipse(2)'))return;
+const d=devicePixelRatio||1,key=d+'/'+bx;if(key===rimKey)return;rimKey=key;
+const C=Math.round(30*d);let pics=rimPics.get(key);
+if(!pics){
+const R=29*d,N=Math.pow(2,1.3),w=d,K=4;
+const c=document.createElement('canvas');c.width=c.height=C;const x2=c.getContext('2d'),img=x2.createImageData(C,C);
+const inside=(u,v,t)=>{if(u<t||v<t)return false;const a=R-u,b=R-v;return a<=0||b<=0||Math.pow(a,N)+Math.pow(b,N)<=Math.pow(R-t,N)};
+for(let y=0;y<C;y++)for(let x=0;x<C;x++){
+let sum=0;
+for(let j=0;j<K;j++)for(let i=0;i<K;i++){const u=x+(i+.5)/K,v=y+(j+.5)/K;
+if(inside(u,v,0))sum+=!inside(u,v,w)?1:!inside(u,v,2*w)?bx:0}
+img.data[(y*C+x)*4+3]=Math.round(255*sum/(K*K))}
+x2.putImageData(img,0,0);
+const f=document.createElement('canvas'),fx=f.getContext('2d');f.width=f.height=C;
+pics=[['tl',1,1],['tr',-1,1],['bl',1,-1],['br',-1,-1]].map(([k,sx,sy])=>{
+fx.setTransform(sx,0,0,sy,sx<0?C:0,sy<0?C:0);fx.clearRect(0,0,C,C);fx.drawImage(c,0,0);const p=new Image();p.src=f.toDataURL();return [k,p]});
+rimPics.set(key,pics)}
+/* swap only once the new pictures are decoded, so the rim never blinks while the slider moves */
+Promise.all(pics.map(([,p])=>p.decode())).then(()=>{if(key!==rimKey)return;
+const G=$('gn');pics.forEach(([k,p])=>G.style.setProperty('--r'+k,'url('+p.src+')'));
+G.style.setProperty('--rc',C/d+'px');G.style.setProperty('--rin','rgba(0,0,0,'+bx+')');G.classList.add('easerim')}).catch(()=>{})
+}
+addEventListener('resize',()=>easeRim(rimBx));
+/* the logo's edges are as thick as the panels' rim: fine on frosted glass, a little heavier on clear (bx 0 to 1) */
+function logoEdges(bx){
+const f=document.getElementById('lg'),L=(a,b)=>(a+(b-a)*bx).toFixed(2);if(!f)return;
+f.querySelector('feMorphology').setAttribute('radius',L(.5,.7));
+const o=f.querySelectorAll('feOffset'),set=(e,x,y)=>{e.setAttribute('dx',x);e.setAttribute('dy',y)};
+set(o[0],L(.5,.85),L(.6,1));set(o[1],-L(.5,.85),-L(.6,1));set(o[2],L(.8,1.2),L(1.2,2))
+}
 function paint(){
 const i=Math.min(5,Math.floor(pos)),f=pos-i,lerp=a=>a[i]+(a[i+1]-a[i])*f,t=lerp(T),G=$('gn').style;
 const mix=(a,b,c)=>t<=.25?a+(b-a)*(t/.25):b+(c-b)*((t-.25)/.75);
@@ -122,6 +159,8 @@ G.setProperty('--blur',blur);
 G.setProperty('--fblur',(parseFloat(blur)*1.15).toFixed(1)+'px');
 G.setProperty('--sat',mix(180,180,100).toFixed(0)+'%');
 G.setProperty('--bx',mix(0,.3,1).toFixed(2));
+easeRim(+mix(0,.3,1).toFixed(2));
+logoEdges(mix(0,.3,1));
 G.setProperty('--ref',ref.toFixed(2));
 /* border shine: glossy (clear) glass has bright rims, frosted glass is a flatter pane with quiet ones */
 G.setProperty('--bsh','rgba(255,255,255,'+(dark?mix(.07,.2,.3):mix(.32,.7,1)).toFixed(3)+')');G.setProperty('--bsm',mix(.3,.7,1).toFixed(3));
