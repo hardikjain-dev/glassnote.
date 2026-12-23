@@ -104,7 +104,7 @@ sc.classList.add('shade');
 let raf=0,lu='',ld='';
 const upd=()=>{raf=0;const max=sc.scrollHeight-sc.clientHeight,t=sc.scrollTop,u=max>1?Math.min(1,t/50).toFixed(3):'0',d=max>1?Math.min(1,(max-t)/50).toFixed(3):'0';if(u!==lu){lu=u;sc.style.setProperty('--su',u)}if(d!==ld){ld=d;sc.style.setProperty('--sd',d)}};
 const q=()=>{if(!raf)raf=requestAnimationFrame(upd)};
-sc.addEventListener('scroll',q,{passive:true});
+sc.addEventListener('scroll',q,{passive:true});lensScroll(sc);
 /* the fade follows the scroller and everything inside it as they change size, so it is right on every frame of an animation */
 const ro=new ResizeObserver(q),watch=()=>{ro.disconnect();ro.observe(sc);[...sc.children].forEach(c=>ro.observe(c))};watch();
 new MutationObserver(()=>{watch();q()}).observe(sc,{childList:true});

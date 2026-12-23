@@ -345,6 +345,16 @@ function lensIn(P){const L=lenses.get(P);if(L)cancelAnimationFrame(L.r);if(!L||!
 const t0=performance.now(),step=now=>{const k=Math.max(0,Math.min(1,(now-t0)/200));L.disp.setAttribute('scale',(36*lensRef*k*k*(3-2*k)).toFixed(1));P.classList.remove('lenshold');if(k<1&&L.f.isConnected)L.r=requestAnimationFrame(step)};
 step(t0)}
 function lensRest(P){const L=lenses.get(P);if(L)cancelAnimationFrame(L.r);P.classList.add('lenshold')}
+/* Scrolling inside a glass panel redraws its glass on every frame, and the refraction is the dearest part of that. So it eases
+   away as the scrolling starts and back in once it stops. Panels whose refraction is already resting are left alone */
+function lensScroll(sc){
+let P=null,tm=0;
+sc.addEventListener('scroll',()=>{
+if(!P){const g=sc.closest('.g'),L=lenses.get(g);if(!L||!L.f||!lensRef||still()||g.classList.contains('lenshold')||(g.id==='set'&&setGlass)||g.closest('.warm,.leaving'))return;
+P=g;cancelAnimationFrame(L.r);const s0=+L.disp.getAttribute('scale')||0,t0=performance.now(),step=now=>{const k=Math.max(0,Math.min(1,(now-t0)/90));L.disp.setAttribute('scale',(s0*(1-k*k*(3-2*k))).toFixed(1));if(k<1)L.r=requestAnimationFrame(step);else g.classList.add('lenshold')};
+step(t0)}
+clearTimeout(tm);tm=setTimeout(()=>{const g=P;P=null;if(g.isConnected&&!g.closest('.leaving')&&!(g.id==='set'&&(!setOpen||setAnim)))lensIn(g)},350)
+},{passive:true})}
 /* a dialog that has just been added: refraction waits until its opening animation is done */
 function lensDialog(bx,ms){lensOn(bx);if(still())return;lensRest(bx);setTimeout(()=>{if(bx.isConnected&&!bx.closest('.leaving'))lensIn(bx)},ms)}
 /* While settings springs open or closed, its glass is this separate pane behind it, which never changes size: only its outline moves.
