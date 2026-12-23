@@ -67,7 +67,7 @@ if(!t.t&&(t.c!==n.c||t.a!==n.a||t.v!==n.v)){
 cur=t.c;if(cur!=null&&!folders.some(x=>x.id===cur))cur=null;
 starView=!!t.v;active=t.a;
 if(active!=null){if(!notes.some(x=>x.id===active))active=null;else if(!open.includes(active))open.push(active)}
-selItems.clear();files();anim($('body'),'up')
+selItems.clear();if(active===null)showFiles();else{files();anim($('body'),'up')}
 }
 if(t.t&&t.e!==n.e)$('edc').click();
 if(t.t&&simple&&t.s!==n.s){const b=$('st').querySelector('.opt[data-v="'+(t.s==='starred'?'b':'a')+'"]');if(b)b.click()}
