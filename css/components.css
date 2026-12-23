@@ -30,7 +30,7 @@
 .rich ul,.rich ol{margin:2px 0;padding-left:24px}
 .rich ul.checks{list-style:none}
 .rich ul.checks>li{position:relative}
-.rich ul.checks>li::before{content:'';position:absolute;left:-21px;top:3px;width:13px;height:13px;border-radius:calc(2.6px * var(--sq,1));corner-shape:var(--cs,round);border:1.275px solid #7d9fe0;background:var(--btn);cursor:pointer}
+.rich ul.checks>li::before{content:'';position:absolute;left:-21px;top:3px;width:13px;height:13px;border-radius:calc(3.5px * var(--sq,1));corner-shape:var(--cs,round);border:1.275px solid #7d9fe0;background:var(--btn);cursor:pointer}
 .rich ul.checks>li[data-done]{color:var(--soft);text-decoration:line-through}
 .rich ul.checks>li[data-done]::before{background:#7d9fe0}
 .rich ul.checks>li[data-done]::after{content:'';position:absolute;left:-19px;top:5px;width:12px;height:12px;background:#fff;clip-path:polygon(14% 51%,27% 38%,42% 53%,73% 23%,86% 36%,42% 79%);pointer-events:none}
