@@ -570,8 +570,10 @@ html.nosb #gn #setin{padding-right:var(--sp,16px)}
    each panel holds its own finished picture of that (.wash, placed by washPut() in page.js) with the glass tint over it.
    will-change keeps the panel closed to the glass inside it (Move unfinished, a dragged task), which would otherwise see the page through it and look too colorful */
 #gn .wash{display:none}
-#gn.smoothbg .wash{display:block;position:absolute;inset:0;z-index:-1;overflow:hidden;border-radius:inherit;corner-shape:inherit;pointer-events:none}
-#gn .wash::after{content:'';position:absolute;inset:0}
+#gn.smoothbg .wash{display:block;position:absolute;inset:0;z-index:-1;border-radius:inherit;corner-shape:inherit;pointer-events:none}
+/* (.wcl rounds off the picture and nothing else: with a single layer in it, the graphics card cuts the corners as it draws) */
+#gn .wcl{position:absolute;inset:0;overflow:hidden;border-radius:inherit;corner-shape:inherit}
+#gn .wash::after{content:'';position:absolute;inset:0;border-radius:inherit;corner-shape:inherit}
 #gn .wm{position:absolute;left:0;top:0;will-change:transform}
 #gn .wp,#gn .wp::after{position:absolute;inset:0}
 #gn .wp{background-color:var(--wc);background-image:var(--wi);transition:background-color .3s;filter:saturate(var(--sat))}
@@ -586,7 +588,9 @@ html.nosb #gn #setin{padding-right:var(--sp,16px)}
 /* behind a dialog nothing moves, so nothing needs a layer of its own. Without them the browser keeps one finished, blurred picture of
    each part instead of blurring it again on every frame of the dialog */
 #gn#gn#gn .bkw,#gn#gn#gn .bkw :is(.wm,.glow>i,#pill,#knob,.kn){will-change:auto}
-#gn#gn #set.bk #setin{overflow-y:hidden}
+/* the same goes for settings' scrolling: it stops once settings is fully blurred, so its scroll bar isn't seen to vanish */
+#gn#gn #set.bk:not(.bkout) #setin{animation:bkstill .01s .36s forwards}
+@keyframes bkstill{to{overflow-y:hidden}}
 /* (the calendar's tick rings, mkring above, hold no end state for the same reason: each held one kept its own layer for good) */
 /* rows and notes passed over during a drag don't react to the pointer (each hover lift redrew the panel); folders still do, as they can be dropped on */
 html.dragging #gn .task,html.dragging #gn .card:not(.isf),html.dragging #gn .row:not(.isf){pointer-events:none}
