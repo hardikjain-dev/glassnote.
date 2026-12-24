@@ -269,8 +269,6 @@
 #gn .seltk i{font-size:16px}
 #gn #palb{display:flex;align-items:center;gap:8px;width:100%;height:36px;padding:0 12px;margin-bottom:12px;justify-content:flex-start}
 #gn #palb span{margin-left:auto;font-size:11px;color:var(--soft)}
-@property --x{syntax:'<length-percentage>';inherits:false;initial-value:50%}
-@property --y{syntax:'<length-percentage>';inherits:false;initial-value:0%}
 @property --su{syntax:'<number>';inherits:false;initial-value:0}
 @property --sd{syntax:'<number>';inherits:false;initial-value:0}
 @property --fd{syntax:'<length>';inherits:false;initial-value:0px}
@@ -421,9 +419,6 @@ html.nosb #gn #setin{padding-right:var(--sp,16px)}
 /* logo letters bend from their baseline; the light band is one gradient across the word */
 #logo g.lt{transform-box:fill-box;transform-origin:50% 100%}
 #logo text.gl{transition:opacity .25s}
-/* cursor glow: --x/--y don't inherit (so moving the mouse never restyles a panel's contents), and only
-   the glow layer asks for them explicitly */
-#gn .g::after{--x:inherit;--y:inherit}
 #logo svg{cursor:default}
 #gn .bgrp button.lbl{width:auto;height:28px;padding:0 11px;display:inline-flex;align-items:center;gap:5px;font-size:12.5px;white-space:nowrap}
 /* What's new and Keyboard shortcuts sit at the top of settings, under Search */
@@ -570,12 +565,30 @@ html.nosb #gn #setin{padding-right:var(--sp,16px)}
 /* while a panel or dialog is being scrolled, glass keeps its blur but drops the edge refraction (it comes back as soon as scrolling stops) */
 /* the same while anything is dragged or settings is springing open/closed: moving glass makes the browser redo the refraction every frame */
 #gn.lensoff [style*="url(#lens"],html.dragging #gn [style*="url(#lens"],#gn .bk[style*="url(#lens"],#gn .gate.leaving [style*="url(#lens"],#gn [style*="url(#lens"].lenshold{backdrop-filter:blur(var(--bl,var(--blur))) saturate(var(--sat))!important;-webkit-backdrop-filter:blur(var(--bl,var(--blur))) saturate(var(--sat))!important}
-/* page panels over a plain or gradient background: saturation only (see onSmooth in main.js). A blur there looks the same and is redone every frame */
-#gn.smoothbg #vT>.g,#gn.smoothbg #vN>.g{backdrop-filter:saturate(var(--sat));-webkit-backdrop-filter:saturate(var(--sat))}
+/* page panels over a plain or gradient background have no live glass at all (see onSmooth in main.js). A backdrop-filter is worked out again
+   on every frame that anything on or behind the panel changes. What it showed there is just the page background with more color, so
+   each panel holds its own finished picture of that (.wash, placed by washPut() in page.js) with the glass tint over it.
+   will-change keeps the panel closed to the glass inside it (Move unfinished, a dragged task), which would otherwise see the page through it and look too colorful */
+#gn .wash{display:none}
+#gn.smoothbg .wash{display:block;position:absolute;inset:0;z-index:-1;overflow:hidden;border-radius:inherit;corner-shape:inherit;pointer-events:none}
+#gn .wash::after{content:'';position:absolute;inset:0}
+#gn .wm{position:absolute;left:0;top:0;will-change:transform}
+#gn .wp,#gn .wp::after{position:absolute;inset:0}
+#gn .wp{background-color:var(--wc);background-image:var(--wi);transition:background-color .3s;filter:saturate(var(--sat))}
+#gn .wp::after{content:'';background:var(--grain,none)}
+#gn.smoothbg #vT>.g,#gn.smoothbg #vN>.g{background:none;backdrop-filter:none;-webkit-backdrop-filter:none;will-change:opacity}
+/* the glow under the mouse is a finished picture that slides around. As a gradient that followed --x/--y it made the browser
+   draw the whole panel again, text and all, on every move of the mouse */
+#gn .glow{position:absolute;inset:0;overflow:hidden;border-radius:inherit;corner-shape:inherit;pointer-events:none;opacity:0;transition:opacity .75s ease}
+#gn .glow>i{position:absolute;left:-255px;top:-255px;width:510px;height:510px;will-change:transform;background:radial-gradient(300px circle,var(--glow) 0,color-mix(in srgb,var(--glow) 64%,transparent) 20%,color-mix(in srgb,var(--glow) 32%,transparent) 40%,color-mix(in srgb,var(--glow) 11%,transparent) 62%,transparent 85%)}
+#gn .g:hover>.glow{opacity:1}
+#gn .g.lit::after{display:none}
+/* behind a dialog nothing moves, so nothing needs a layer of its own. Without them the browser keeps one finished, blurred picture of
+   each part instead of blurring it again on every frame of the dialog */
+#gn#gn .bkw,#gn#gn .bkw :is(.wm,.glow>i,#pill,#knob,.kn){will-change:auto}
+#gn#gn #set.bk #setin{overflow-y:hidden}
 /* rows and notes passed over during a drag don't react to the pointer (each hover lift redrew the panel); folders still do, as they can be dropped on */
 html.dragging #gn .task,html.dragging #gn .card:not(.isf),html.dragging #gn .row:not(.isf){pointer-events:none}
-/* the glass rim keeps its own layer, so it isn't masked and drawn again each time something on the panel changes */
-#gn.smoothbg #vT>.g::before,#gn.smoothbg #vN>.g::before{will-change:opacity}
 /* while the clearness slider moves, the glass is set step by step, so nothing should start its own fade at each step */
 #gn.sliding,#gn.sliding *,#gn.sliding *::before,#gn.sliding *::after{transition:none!important}
 #fill{transform-origin:0 50%}

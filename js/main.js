@@ -213,20 +213,20 @@ const presetDot=p=>'linear-gradient(135deg,'+p.dot.join(',')+')';
 let lastBgType='';
 function paintBg(){
 const G=$('gn').style;
-['background-color','background-image','background-size','background-position','background-attachment'].forEach(k=>G.removeProperty(k));
+['--wc','--wi','background-color','background-image','background-size','background-position','background-attachment'].forEach(k=>G.removeProperty(k));
 document.body.style.background='';document.documentElement.style.background='';
 let base='';
 if(bg.type==='preset'){
 const p=PRESETS.find(x=>x.id===bg.id),c=p&&(dark?p.dark:p.light);
-if(c){base=c[0];G.backgroundImage=c.length>1?'radial-gradient(circle at 12% 18%,'+c[1]+' 0,transparent 42%),radial-gradient(circle at 88% 78%,'+c[3]+' 0,transparent 42%),radial-gradient(circle at 60% 10%,'+c[2]+' 0,transparent 35%)':'none'}
+if(c){base=c[0];G.setProperty('--wi',c.length>1?'radial-gradient(circle at 12% 18%,'+c[1]+' 0,transparent 42%),radial-gradient(circle at 88% 78%,'+c[3]+' 0,transparent 42%),radial-gradient(circle at 60% 10%,'+c[2]+' 0,transparent 35%)':'none')}
 }else if(bg.type==='color'){
-base=dark?mixHex(bg.color,'#1a1c22',.28):mixHex(bg.color,'#ffffff',.55);G.backgroundImage='none'
+base=dark?mixHex(bg.color,'#1a1c22',.28):mixHex(bg.color,'#ffffff',.55);G.setProperty('--wi','none')
 }else if(bg.type==='grad'&&Array.isArray(bg.stops)&&bg.stops.length>=2){
 const ok=bg.stops.filter(c=>/^#[0-9a-f]{6}$/i.test(c)).slice(0,3);
 if(ok.length>=2){const st=ok.map(softStop);base=st[0];const fresh=lastBgType!=='grad';
 if(fresh)G.transition='none';
 G.setProperty('--ga',st[0]);G.setProperty('--gb',st[1]);G.setProperty('--gc',st[2]||st[1]);G.setProperty('--gang',((+bg.ang)%360||0)+'deg');
-G.backgroundImage='linear-gradient(var(--gang),var(--ga),var(--gb),var(--gc))';
+G.setProperty('--wi','linear-gradient(var(--gang),var(--ga),var(--gb),var(--gc))');
 if(fresh){void $('gn').offsetWidth;G.transition='--ga .4s ease,--gb .4s ease,--gc .4s ease,--gang .4s ease'}}
 }else if(bg.type==='image'&&wall){
 const veil=dark?'rgba(12,14,20,.45)':'rgba(255,255,255,.15)';
@@ -234,7 +234,7 @@ G.backgroundImage='linear-gradient('+veil+','+veil+'),url("'+wall+'")';
 G.backgroundSize='cover';G.backgroundPosition='center';G.backgroundAttachment='fixed'
 }
 {const sm=!(bg.type==='image'&&wall),g=$('gn');if(g.classList.contains('smoothbg')!==sm){g.classList.toggle('smoothbg',sm);lenses.forEach((L,e)=>buildLens(e))}}
-if(base){G.backgroundColor=base;document.body.style.background=base;document.documentElement.style.background=base}
+if(base){G.setProperty('--wc',base);document.body.style.background=base;document.documentElement.style.background=base}
 const tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=base||(dark?'#1a1c22':'#f3f4f6');
 if(bg.type!=='grad'){G.transition='';['--ga','--gb','--gc','--gang'].forEach(k=>G.removeProperty(k))}
 lastBgType=bg.type
@@ -243,8 +243,9 @@ function fadeBg(){
 if(still()||$('gn').classList.contains('still'))return;
 const c=getComputedStyle($('gn')),l=el('div',null,'bgfade');
 ['backgroundColor','backgroundImage','backgroundSize','backgroundPosition','backgroundAttachment'].forEach(k=>l.style[k]=c[k]);
-$('gn').append(l);
-l.animate([{opacity:1},{opacity:0}],{duration:450,easing:'ease',fill:'forwards'}).onfinish=()=>l.remove()
+/* the panels' own copies of the background (.wash) fade along */
+const ls=[l,...document.querySelectorAll('#gn .wp')].map((h,i)=>{const f=i?l.cloneNode():l;(i?h:$('gn')).append(f);return f});
+ls.forEach(f=>f.animate([{opacity:1},{opacity:0}],{duration:450,easing:'ease',fill:'forwards'}).onfinish=()=>f.remove())
 }
 function setBg(next){fadeBg();bg=next;$('bgmsg').textContent='';paintBg();bgPicker();save()}
 function bgPicker(){
@@ -454,9 +455,10 @@ $('sb').onclick=()=>{haptic(setOpen?'close':'open');settings(!setOpen)};
 $('gn').addEventListener('pointerdown',e=>{if(!$('set').contains(e.target)&&!$('sb').contains(e.target))settings(false)});
 $('gn').addEventListener('keydown',e=>{if(e.key==='Escape')settings(false)});
 paint();
+/* the soft glow under the mouse: moved with a transform only, so the panel under it is never drawn again (see .glow in overrides.css) */
 document.querySelectorAll('#gn .g').forEach(g=>{
-const c={x:0,y:0,tx:0,ty:0,raf:0};
-const put=()=>{g.style.setProperty('--x',c.x.toFixed(1)+'px');g.style.setProperty('--y',c.y.toFixed(1)+'px')};
+const w=el0('i','glow'),d=el0('i'),c={x:0,y:0,tx:0,ty:0,raf:0};w.setAttribute('aria-hidden','true');w.append(d);g.append(w);g.classList.add('lit');
+const put=()=>{d.style.transform='translate('+c.x.toFixed(1)+'px,'+c.y.toFixed(1)+'px)'};
 const tick=()=>{const a=fk(.14);c.x+=(c.tx-c.x)*a;c.y+=(c.ty-c.y)*a;put();c.raf=Math.abs(c.tx-c.x)+Math.abs(c.ty-c.y)>.4?requestAnimationFrame(tick):0};
 const at=e=>{const now=e.timeStamp;if(!c.r||now-c.rt>250){c.r=g.getBoundingClientRect();c.rt=now}c.tx=e.clientX-c.r.left;c.ty=e.clientY-c.r.top};
 g.addEventListener('mouseenter',e=>{c.r=null;at(e);c.x=c.tx;c.y=c.ty;put()});

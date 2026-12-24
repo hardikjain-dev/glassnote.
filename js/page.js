@@ -22,6 +22,14 @@ let pxr=0;
 function pxPut(){pxr=0;PXI.style.transform=''}
 {const pb=paintBg;paintBg=function(){pb();pxMode()}}
 pxMode();
+/* ---- the background as seen through the page's panels (.wash in overrides.css): a more colorful copy of it, held still behind each panel
+   while the page scrolls. Where the panels are is only looked up when something changes size ---- */
+let washPut=()=>{};
+{const P=[...document.querySelectorAll('#vT>.g,#vN>.g')].map(g=>{const w=el0('i','wash'),m=el0('i','wm');w.setAttribute('aria-hidden','true');m.append(el0('i','wp'));w.append(m);g.append(w);return{g,m,x:0,y:0,s:'',t:''}});
+washPut=()=>{const s=scrollY/Z;P.forEach(o=>{if(!o.on)return;const t='translate('+-o.x+'px,'+(s-o.y).toFixed(2)+'px)';if(t!==o.t)o.m.style.transform=o.t=t})};
+const fit=()=>{const w=PX.offsetWidth,h=PX.offsetHeight,s=w+'/'+h;P.forEach(o=>{o.on=!!o.g.offsetWidth;if(!o.on)return;o.x=o.g.offsetLeft;o.y=o.g.offsetTop;if(s!==o.s){o.s=s;o.m.style.width=w+'px';o.m.style.height=h+'px'}});washPut()};
+const ro=new ResizeObserver(fit);[$('gn'),$('hdr'),PX,...P.map(o=>o.g)].forEach(e=>ro.observe(e));
+addEventListener('scroll',()=>washPut(),{passive:true});fit()}
 
 /* ---- size ---- */
 function paintZoom(){$('zv').textContent=Math.round(Z*100)+'%';$('zm').disabled=Z*100<=ZSTEPS[0];$('zp').disabled=Z*100>=ZSTEPS[ZSTEPS.length-1]}
