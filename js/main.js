@@ -110,35 +110,26 @@ const st=[[c-w-f,'#fff',0],[c-w,'#ffe2b8',Math.max(fo,pk*r*.5)],[c-w*.35,'#fff',
 if(G.children.length!==st.length){G.textContent='';st.forEach(()=>G.append(document.createElementNS(NS,'stop')))}
 st.forEach(([o,col,op],i)=>{const e=G.children[i];e.removeAttribute('class');e.setAttribute('offset',Math.max(0,Math.min(1,o)).toFixed(3));e.style.stopColor=col;e.style.stopOpacity=Math.max(0,Math.min(1,op)).toFixed(3)})
 }
-/* The eased, iPhone-like corner of the glass rim is drawn here, pixel by pixel, so its edge is smooth on every
-   graphics card (the browser's own corner-shape came out jagged on glass). Each corner is a small picture of two
-   rings one pixel wide, the inner one as strong as the glass is clear (bx); overrides.css joins them with straight
-   lines. The panel under it keeps a plain circular corner (31px, --r * --sqg in theme.css) that stays hidden under the rim,
-   so R and N here and --sqg change together. */
-let rimKey='',rimBx=.3;const rimPics=new Map();
+/* The eased, iPhone-like corner of the glass rim. The whole rim is one drawing of two rings, each one screen pixel wide
+   (two on 2x screens), the inner one as strong as the glass is clear (bx). overrides.css cuts that drawing into corners and
+   straight sides and stretches only the sides, so a corner and the line it runs into always match in width, brightness
+   and position. It is an SVG, so it also stays sharp when the page is pinch-zoomed. The panel under it keeps a plain circular
+   corner (28.4px, --r * --sqg in theme.css). A panel with overflow:hidden (calendar, settings) cuts its rim to that circle, so the circle must not
+   fall inside this curve: a bigger one shaved the bright outer line off in the middle of each corner. R and N here and --sqg change together. */
+let rimKey='',rimBx=.3;
 function easeRim(bx){
 rimBx=bx=Math.round(bx*10)/10;
-if(!CSS.supports('corner-shape','superellipse(2)'))return;
+if(!CSS.supports('corner-shape','superellipse(2)')||!CSS.supports('-webkit-mask-box-image','none'))return;
 const d=devicePixelRatio||1,key=d+'/'+bx;if(key===rimKey)return;rimKey=key;
-const C=Math.round(32*d);/* past 32px from the corner the curve is within a tenth of a pixel of straight */let pics=rimPics.get(key);
-if(!pics){
-const R=40*d,N=Math.pow(2,1.6),w=d,K=4;
-const c=document.createElement('canvas');c.width=c.height=C;const x2=c.getContext('2d'),img=x2.createImageData(C,C);
-const inside=(u,v,t)=>{if(u<t||v<t)return false;const a=R-u,b=R-v;return a<=0||b<=0||Math.pow(a,N)+Math.pow(b,N)<=Math.pow(R-t,N)};
-for(let y=0;y<C;y++)for(let x=0;x<C;x++){
-let sum=0;
-for(let j=0;j<K;j++)for(let i=0;i<K;i++){const u=x+(i+.5)/K,v=y+(j+.5)/K;
-if(inside(u,v,0))sum+=!inside(u,v,w)?1:!inside(u,v,2*w)?bx:0}
-img.data[(y*C+x)*4+3]=Math.round(255*sum/(K*K))}
-x2.putImageData(img,0,0);
-const f=document.createElement('canvas'),fx=f.getContext('2d');f.width=f.height=C;
-pics=[['tl',1,1],['tr',-1,1],['bl',1,-1],['br',-1,-1]].map(([k,sx,sy])=>{
-fx.setTransform(sx,0,0,sy,sx<0?C:0,sy<0?C:0);fx.clearRect(0,0,C,C);fx.drawImage(c,0,0);const p=new Image();p.src=f.toDataURL();return [k,p]});
-rimPics.set(key,pics)}
-/* swap only once the new pictures are decoded, so the rim never blinks while the slider moves */
-Promise.all(pics.map(([,p])=>p.decode())).then(()=>{if(key!==rimKey)return;
-const G=$('gn');pics.forEach(([k,p])=>G.style.setProperty('--r'+k,'url('+p.src+')'));
-G.style.setProperty('--rc',C/d+'px');G.style.setProperty('--rin','rgba(0,0,0,'+bx+')');G.classList.add('easerim')}).catch(()=>{})
+const R=40,S=84,N=Math.pow(2,1.6),w=Math.max(1,Math.floor(d+.01))/d;
+const ring=t=>{const r=R-t,q=[],f=v=>+v.toFixed(3);
+for(let i=0;i<=24;i++){const a=i*Math.PI/48;q.push([R-r*Math.pow(Math.cos(a),2/N),R-r*Math.pow(Math.sin(a),2/N)])}
+const z=[...q].reverse(),m=(l,x,y)=>l.map(p=>f(x?S-p[0]:p[0])+' '+f(y?S-p[1]:p[1]));
+return 'M'+[...m(q,0,0),...m(z,1,0),...m(q,1,1),...m(z,0,1)].join('L')+'Z'};
+const path=(t,o)=>'<path fill-rule="evenodd" fill-opacity="'+o+'" d="'+ring(t)+ring(t+w)+'"/>';
+const p=new Image();p.src='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="'+S+'" height="'+S+'">'+path(0,1)+path(w,bx)+'</svg>');
+/* swap only once the new drawing is decoded, so the rim never blinks while the slider moves */
+p.decode().then(()=>{if(key!==rimKey)return;const G=$('gn');G.style.setProperty('--rimpic','url("'+p.src+'")');G.classList.add('easerim')}).catch(()=>{})
 }
 addEventListener('resize',()=>easeRim(rimBx));
 /* the logo's edges are as thick as the panels' rim: fine on frosted glass, a little heavier on clear (bx 0 to 1) */
