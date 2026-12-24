@@ -22,6 +22,14 @@ let pxr=0;
 function pxPut(){pxr=0;PXI.style.transform=''}
 {const pb=paintBg;paintBg=function(){pb();pxMode()}}
 pxMode();
+/* ---- the background as seen through the page's panels (.wash in overrides.css): a more colorful copy of it, held still behind each panel
+   while the page scrolls. Where the panels are is only looked up when something changes size ---- */
+let washPut=()=>{};
+{const P=[...document.querySelectorAll('#vT>.g,#vN>.g')].map(g=>{const w=el0('i','wash'),k=el0('i','wcl'),m=el0('i','wm');w.setAttribute('aria-hidden','true');m.append(el0('i','wp'));k.append(m);w.append(k);g.append(w);return{g,m,x:0,y:0,s:'',t:''}});
+washPut=()=>{const s=scrollY;P.forEach(o=>{if(!o.on)return;const t='translate('+-o.x+'px,'+(s-o.y).toFixed(2)+'px)';if(t!==o.t)o.m.style.transform=o.t=t})};
+const fit=()=>{const w=PX.offsetWidth,h=PX.offsetHeight,s=w+'/'+h;P.forEach(o=>{o.on=!!o.g.offsetWidth;if(!o.on)return;o.x=o.g.offsetLeft;o.y=o.g.offsetTop;if(s!==o.s){o.s=s;o.m.style.width=w+'px';o.m.style.height=h+'px'}});washPut()};
+const ro=new ResizeObserver(fit);[$('gn'),$('hdr'),PX,...P.map(o=>o.g)].forEach(e=>ro.observe(e));
+addEventListener('scroll',()=>washPut(),{passive:true});fit()}
 
 /* ---- size ---- */
 function paintZoom(){$('zv').textContent=Math.round(Z*100)+'%';$('zm').disabled=Z*100<=ZSTEPS[0];$('zp').disabled=Z*100>=ZSTEPS[ZSTEPS.length-1]}
@@ -108,7 +116,7 @@ sc.addEventListener('scroll',q,{passive:true});lensScroll(sc);
 /* the fade follows the scroller and everything inside it as they change size, so it is right on every frame of an animation */
 const ro=new ResizeObserver(q),watch=()=>{ro.disconnect();ro.observe(sc);[...sc.children].forEach(c=>ro.observe(c))};watch();
 new MutationObserver(()=>{watch();q()}).observe(sc,{childList:true});
-addEventListener('resize',q);
+/* (no window resize listener: the observers above see every size change, and a listener kept each closed What's new in memory for good) */
 q();return q
 }
 const setShade=shade($('setin'));
@@ -135,7 +143,7 @@ document.addEventListener('input',q,true);q()}
 {const G=$('gn'),seen=new WeakSet();let had=[];
 const upd=()=>{const all=[...G.children].filter(c=>c.classList.contains('gate')),g=all.filter(c=>!c.classList.contains('warm')),out=g.some(c=>c.classList.contains('leaving')),on=g.some(c=>!c.classList.contains('leaving'));
 all.forEach(c=>{if(!seen.has(c)){seen.add(c);new MutationObserver(upd).observe(c,{attributes:true,attributeFilter:['class']})}});
-const now=all.length?[...G.children].flatMap(c=>c===$('vT')||c===$('vN')?[...c.children]:c.classList.contains('gate')||c.localName==='svg'||(c===PX&&G.classList.contains('smoothbg'))?[]:[c]):[];
+const now=all.length?[...G.children].flatMap(c=>c===$('vT')||c===$('vN')?[...c.children]:c.classList.contains('gate')||c.classList.contains('pgfade')||c.localName==='svg'||(c===PX&&G.classList.contains('smoothbg'))?[]:[c]):[];
 /* refraction rests on everything behind a dialog and eases back in afterwards */
 had.forEach(e=>{if(!now.includes(e)){const rested=e.classList.contains('bk');e.classList.remove('bk','bkw','bkon','bkout');if(rested&&lenses.has(e)&&e.offsetWidth&&!(e.id==='set'&&(!setOpen||setAnim)))lensIn(e)}});had=now;
 now.forEach(e=>{e.classList.add('bkw');e.classList.toggle('bk',g.length>0);e.classList.toggle('bkon',on);e.classList.toggle('bkout',out)})};

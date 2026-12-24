@@ -234,7 +234,7 @@ function tab(t){$('vT').style.display=t?'flex':'none';$('vN').style.display=t?'n
 /* panels that show up surface out of a soft blur, like the logo's opening, only quicker */
 /* a glass panel leaves the blur to what's inside it: blurring the glass itself makes the browser redraw the whole panel on every frame */
 function panelsIn(cs,step){step=step||52;if(still())return;cs.forEach((c,i)=>{
-const o={duration:437,delay:70+i*step,easing:'cubic-bezier(.16,1,.3,1)',fill:'backwards'},glass=c.classList.contains('g'),inner=glass?[...c.children].filter(k=>k.offsetWidth):[];
+const o={duration:437,delay:70+i*step,easing:'cubic-bezier(.16,1,.3,1)',fill:'backwards'},glass=c.classList.contains('g'),inner=glass?[...c.children].filter(k=>k.offsetWidth&&!k.matches('.wash,.glow')):[];
 [c,...inner].forEach(e=>e.getAnimations().forEach(a=>{if(a._pin)a.cancel()}));
 const from={opacity:0,transform:'translateY(8px) scale(.985)'},to={opacity:getComputedStyle(c).opacity,transform:'none'};
 if(!glass){from.filter='blur(6px)';to.filter='blur(0px)'}
