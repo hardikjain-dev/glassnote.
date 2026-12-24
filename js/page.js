@@ -116,7 +116,7 @@ sc.addEventListener('scroll',q,{passive:true});lensScroll(sc);
 /* the fade follows the scroller and everything inside it as they change size, so it is right on every frame of an animation */
 const ro=new ResizeObserver(q),watch=()=>{ro.disconnect();ro.observe(sc);[...sc.children].forEach(c=>ro.observe(c))};watch();
 new MutationObserver(()=>{watch();q()}).observe(sc,{childList:true});
-addEventListener('resize',q);
+/* (no window resize listener: the observers above see every size change, and a listener kept each closed What's new in memory for good) */
 q();return q
 }
 const setShade=shade($('setin'));
