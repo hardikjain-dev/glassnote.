@@ -132,6 +132,10 @@ const p=new Image();p.src='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="
 p.decode().then(()=>{if(key!==rimKey)return;const G=$('gn');G.style.setProperty('--rimpic','url("'+p.src+'")');G.classList.add('easerim')}).catch(()=>{})
 }
 addEventListener('resize',()=>easeRim(rimBx));
+/* panels rise under the mouse by a whole number of screen pixels: on 125% or 150% screens 1px lands between two pixels,
+   which smears the rim's thin top line into a dimmer, wider one */
+function panelLift(){const d=devicePixelRatio||1;$('gn').style.setProperty('--lift',(-Math.max(1,Math.round(d))/d).toFixed(4)+'px')}
+addEventListener('resize',panelLift);panelLift();
 /* the logo's edges are as thick as the panels' rim: fine on frosted glass, a little heavier on clear (bx 0 to 1) */
 function logoEdges(bx){
 const f=document.getElementById('lg'),L=(a,b)=>(a+(b-a)*bx).toFixed(2);if(!f)return;
