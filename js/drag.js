@@ -27,6 +27,14 @@ return sibs.length
 document.addEventListener('click',e=>{if(swallow){e.stopPropagation();e.preventDefault()}},true);
 /* corner shape (squircle or round) of a row, so its bubble starts with the same corners and eases them round */
 const shapeOf=el=>getComputedStyle(el).cornerShape||'round';
+/* the parts of a row that differ between a subtask and a full task */
+const sizeOf=r=>{const c=getComputedStyle(r),x=r.querySelector('input.ck,.evt'),q=x&&getComputedStyle(x);
+return {row:{height:r.offsetHeight+'px',minHeight:'0px',marginLeft:c.marginLeft,fontSize:c.fontSize},box:q&&{height:q.height,minWidth:q.minWidth,fontSize:q.fontSize,scale:q.scale==='none'?'1':q.scale}}};
+/* grow a row from an earlier size to the one it has now; done before the drop's own glide (240ms) ends and the list is redrawn */
+function growRow(r,from){
+const to=sizeOf(r),t={duration:220,easing:'cubic-bezier(.25,.8,.35,1)'},x=r.querySelector('input.ck,.evt');
+r.animate([from.row,to.row],t);if(x&&from.box)x.animate([from.box,to.box],t)
+}
 function sortable(root,o){
 root.addEventListener('contextmenu',e=>{if(sorting)e.preventDefault()});
 root.addEventListener('pointerdown',e=>{
@@ -288,6 +296,10 @@ if(st.grp){
 let after=el.nextElementSibling;while(after&&st.gr.includes(after))after=after.nextElementSibling;
 st.gr.forEach(r=>{if(r.isConnected)root.insertBefore(r,after)})
 }
+/* a subtask that becomes a task of its own takes its full size as it lands, not after the list is redrawn */
+const freed=o.frees?o.frees(el):[],from=freed.includes(el)&&!still()?sizeOf(el):null;
+freed.forEach(r=>r.classList.remove('sub'));
+if(from)growRow(el,from);
 if(still()){tidy();return}
 rest.forEach(r=>{r.getAnimations().forEach(x=>x.cancel());const h=r.offsetHeight;r.style.overflow='hidden';const x=r.animate([{height:'0px',minHeight:'0px',opacity:0},{height:h+'px',minHeight:h+'px',opacity:1}],{duration:260,easing:'cubic-bezier(.25,.8,.35,1)'});x.onfinish=x.oncancel=()=>{r.style.overflow=''}});
 const a=el.animate([{transform:el.style.transform||'none',translate:wx.toFixed(1)+'px 0',rotate:(wx*.1).toFixed(2)+'deg',opacity:fromTok?0:1},{transform:'none',translate:'0px 0',rotate:'0deg',opacity:1}],{duration:240,easing:'cubic-bezier(.25,1.2,.4,1)'});
@@ -299,6 +311,23 @@ document.addEventListener('pointermove',move);document.addEventListener('pointer
 if(touch)document.addEventListener('touchmove',block,{passive:false});
 if(st.wait)st.timer=setTimeout(()=>{st.wait=false;if(!el.isConnected){abort();return}begin();if(!place())abort()},280)
 })
+}
+/* the parent each listed task ends up with (null: a task of its own) once `row` is let go where it is now */
+function parentsAt(row){
+const m=new Map();let top=null;
+[...$('list').children].forEach(c=>{
+if(c.classList.contains('chead')){top=null;return}
+const k=c._k;if(!k||c.classList.contains('tucked'))return;
+let p=k.p;
+if(p!=null&&!(top&&top.i===p)){
+/* a subtask let go in between another task's subtasks joins them; anywhere else it becomes a task of its own */
+const n=c.nextElementSibling;
+p=c===row&&top&&top.i!=null&&n&&n._k&&n._k.p===top.i?top.i:null
+}
+if(p==null)top=k;
+m.set(k,p)
+});
+return m
 }
 /* tasks: drag any task, even into another category */
 sortable($('list'),{
@@ -356,18 +385,14 @@ i=Math.max(1,i)
 if(grp||!el.classList.contains('sub'))while(sibs[i]&&sibs[i].classList.contains('sub'))i++;
 return sibs[i]||null
 },
+frees:row=>{const m=parentsAt(row);return [...$('list').children].filter(c=>c.classList.contains('sub')&&m.has(c._k)&&m.get(c._k)==null)},
 done:row=>{
-const order=[];let cat=null,top=null;const par=row&&row._k&&row.dataset.kids?row._k:null;
+const order=[],ps=parentsAt(row);let cat=null;const par=row&&row._k&&row.dataset.kids?row._k:null;
 [...$('list').children].forEach(c=>{
-if(c.classList.contains('chead')){cat=Number(c.dataset.cid);top=null;return}
+if(c.classList.contains('chead')){cat=Number(c.dataset.cid);return}
 const k=c._k;if(!k)return;
 if(c.classList.contains('tucked')){order.push(k);return}
-if(k.p!=null&&!(top&&top.i===k.p)){
-/* a subtask let go in between another task's subtasks joins them; anywhere else it becomes a task of its own */
-const n=c.nextElementSibling;
-k.p=c===row&&top&&top.i!=null&&n&&n._k&&n._k.p===top.i?top.i:null
-}
-if(k.p==null)top=k;
+if(k.p!=null)k.p=ps.get(k);
 if(!simple)k.c=cat;
 order.push(k)
 });
