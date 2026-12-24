@@ -20,7 +20,7 @@
    unevenly and drew the straight top and left edges twice as thick as the corners. */
 #gn .g::before{content:'';position:absolute;inset:0;border-radius:inherit;corner-shape:inherit;border:1px solid transparent;padding:1px;background:linear-gradient(0deg,var(--shine),transparent calc(8px + var(--ref) * 14px)),linear-gradient(180deg,var(--bsh,var(--shine)),transparent 22px),linear-gradient(135deg,var(--bsh,var(--shine)),transparent 30%,rgba(150,185,240,calc(var(--bsm,1) * .5)) 50%,transparent 70%,var(--bsh,var(--shine)));background-origin:border-box;mask:linear-gradient(#000 0 0) border-box,linear-gradient(rgba(0,0,0,calc(1 - var(--bx))) 0 0) padding-box,linear-gradient(#000 0 0) content-box;mask-composite:exclude,add,add;pointer-events:none}
 #gn .g::after{content:'';position:absolute;inset:0;border-radius:inherit;corner-shape:inherit;background:radial-gradient(300px circle at var(--x,50%) var(--y,0%),var(--glow) 0,color-mix(in srgb,var(--glow) 64%,transparent) 20%,color-mix(in srgb,var(--glow) 32%,transparent) 40%,color-mix(in srgb,var(--glow) 11%,transparent) 62%,transparent 85%);opacity:0;transition:opacity .75s ease;pointer-events:none}
-#gn .g:hover{transform:translateY(-1px)}
+#gn .g:hover{transform:translateY(var(--lift,-1px))}
 #gn .g:hover::after{opacity:1}
 #gn #set{position:absolute;right:16px;top:58px;width:250px;max-width:calc(100% - 32px);z-index:20;display:none;text-shadow:0 0 6px var(--halo),0 0 3px var(--halo)}
 #gn button,#gn input[type=text],#gn textarea,#gn select{background:var(--btn);color:var(--ink)!important;border:.85px solid var(--edge);border-radius:var(--pill);corner-shape:round;font:inherit;font-size:13px;box-shadow:0 1px 4px rgba(15,23,42,.08)}
