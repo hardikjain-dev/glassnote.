@@ -81,7 +81,8 @@ w.append(t,x);T.append(w)});
 /* My files always takes you to the top level; the tab strip's + always opens a new note */
 {const pb=ibtn('plus','New note',newNote,'ghost');pb.dataset.k='plus';T.append(pb)}
 pill();requestAnimationFrame(()=>ensureTab(true));
-if(!still())[...T.children].forEach(x=>{const f=firstT.get(x.dataset.k);if(f===undefined)return;const d=f-x.getBoundingClientRect().left;if(Math.abs(d)>1)x.animate([{transform:'translateX('+d+'px)'},{transform:'none'}],{duration:320,easing:spring})})
+/* tabs that change place glide on the pill's own spring, so a name and the pill under it move as one */
+if(!still()){const ease=getComputedStyle(T).getPropertyValue('--slide');[...T.children].forEach(x=>{const f=firstT.get(x.dataset.k);if(f===undefined)return;const d=f-x.getBoundingClientRect().left;if(Math.abs(d)>1)x.animate([{transform:'translateX('+d+'px)'},{transform:'none'}],{duration:420,easing:ease})})}
 }
 function notesBody(){
 /* drawing the notes for any other reason replaces a switch that was still under way */
