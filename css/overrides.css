@@ -8,11 +8,7 @@
 }
 @media (pointer:coarse){
 #gn#gn input,#gn#gn textarea,#gn#gn select,#gn#gn .rich{font-size:16px}
-#gn button.ib{width:40px;height:40px;font-size:20px}
-#gn button.trash{width:34px;height:34px}
-#gn .task button.ib{width:32px;height:32px;font-size:16px}
-#gn .tools button.ib{width:38px;height:38px}
-#gn button.grip{width:32px;height:32px;font-size:18px}
+#gn button.grip{width:30px;height:30px}
 #gn button.dot{width:24px;height:24px}
 #gn input.add.sm{width:30px;height:30px}
 #gn .task input.ren{height:30px}
@@ -49,7 +45,7 @@
 @media (min-width:840px){#gn #set{width:286px;right:max(16px,calc((100% - 760px) / 2 - 36px))}}
 #gn.gliding .task{pointer-events:none}
 #gn .row>button.main{align-items:center}
-.row .ti,.card .ti{font-size:21px;line-height:1;flex:none}
+.row .ti,.card .ti{font-size:18px;line-height:1;flex:none}
 .ct{display:flex;align-items:center;gap:8px;min-width:0}
 .card .ct .nm{flex:1;min-width:0}
 .seg{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;height:34px;padding:3px;box-sizing:border-box;border-radius:999px;corner-shape:round;border:.85px solid var(--edge);background:var(--btn)}
@@ -101,7 +97,7 @@
 /* the stacked ghost used when dragging notes and folders */
 #gn .ngh{position:fixed;left:0;top:0;z-index:60;pointer-events:none;will-change:transform}
 #gn .ngc{position:relative;display:flex;align-items:center;gap:8px;box-sizing:border-box;min-width:130px;max-width:230px;height:44px;padding:0 14px;border-radius:calc(14px * var(--sq,1));corner-shape:var(--cs,round);border:.85px solid var(--edge);background:var(--lf,var(--hi));backdrop-filter:blur(var(--blur)) saturate(var(--sat));-webkit-backdrop-filter:blur(var(--blur)) saturate(var(--sat));box-shadow:inset 0 0 1.5px var(--shine),0 14px 30px rgba(0,0,0,.16);color:var(--ink);font-size:13px;white-space:nowrap}
-#gn .ngc .ti{font-size:20px;line-height:1;flex:none}
+#gn .ngc .ti{font-size:18px;line-height:1;flex:none}
 #gn .ngc .nl{min-width:0;overflow:hidden;text-overflow:ellipsis}
 #gn .ngh.back .ngc>*{opacity:0}
 #gn .ngn{position:absolute;top:-9px;right:-9px;min-width:22px;height:22px;padding:0 6px;box-sizing:border-box;border-radius:11px;corner-shape:round;background:#7d9fe0;color:#fff;font-size:11.5px;font-weight:600;line-height:22px;text-align:center;box-shadow:0 2px 8px rgba(40,70,140,.4)}
@@ -149,7 +145,7 @@
 #gn .rmenu button.rday.on{background:#7d9fe0!important;color:#fff!important;border-color:transparent!important}
 #gn .rmenu button.rday.on *{color:#fff!important}
 #gn .rmenu button.rgo{align-self:flex-end;padding:6px 16px}
-.rbadge{display:inline-grid;place-items:center;vertical-align:-2px;margin-left:6px;font-size:13px;opacity:.6;cursor:pointer;transition:opacity .15s,transform .15s}
+.rbadge{display:inline-grid;place-items:center;vertical-align:-2px;margin-left:6px;font-size:14px;opacity:.6;cursor:pointer;transition:opacity .15s,transform .15s}
 .rbadge:hover{opacity:1;transform:scale(1.15)}
 #gn .cfm{z-index:90}
 #gn #wnbtn{display:inline-flex;align-items:center;gap:6px;position:relative}
@@ -196,7 +192,7 @@
 #gn #set .srow{gap:8px}
 #gn #set .srow>.zrow{margin:0;gap:6px}
 #gn #set #zv{min-width:44px}
-#gn #set #zr{margin-left:4px;height:30px;padding:0 12px;font-size:12.5px}
+#gn #set #zr{margin-left:4px;height:28px;padding:0 12px;font-size:12.5px}
 #gn .gate.pal .pin{gap:12px;padding:6px 10px 12px}
 #gn .gate.pal .rs{gap:2px;padding:6px 2px 4px}
 #gn .gate.pal .rh{padding:12px 12px 4px;font-size:10.5px}
@@ -233,7 +229,7 @@
 #gn .gedit .gp button.dot{width:20px;height:20px}
 #gn .gedit .ang{flex:1 1 120px;min-width:90px;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--soft)}
 #gn .gedit input[type=range]{flex:1;min-width:0;height:4px;accent-color:#7d9fe0;padding:0;background:transparent}
-#gn .gedit button.ib{width:26px;height:26px}
+#gn .gedit button.ib{width:var(--bs);height:var(--bs)}
 /* folder bar: two kinds of action, two groups */
 #gn .bgrp{display:flex;align-items:center;gap:2px;padding:2px;border-radius:999px;corner-shape:round;border:.85px solid var(--line);background:var(--btn)}
 #gn .bgrp button.ghost{width:30px;height:28px}
@@ -248,13 +244,13 @@
 #gn .gate.pal{align-items:flex-start;padding-top:min(14vh,130px)}
 #gn .gate.pal .g{display:flex;flex-direction:column;align-items:stretch;gap:6px;width:min(560px,100%);max-height:min(72vh,540px);padding:10px;text-align:left;margin:0 auto}
 #gn .pal .pin{display:flex;align-items:center;gap:10px;padding:4px 8px 8px;border-bottom:.85px solid var(--line)}
-#gn .pal .pin i{font-size:19px;color:var(--soft);flex:none}
+#gn .pal .pin i{font-size:18px;color:var(--soft);flex:none}
 #gn .pal input{flex:1;min-width:0;border:0!important;outline:0!important;background:transparent!important;box-shadow:none!important;font-size:16px;color:var(--ink);padding:6px 0;height:auto;width:auto;border-radius:0}
 #gn .pal .rs{overflow-y:auto;min-height:0;display:flex;flex-direction:column;gap:2px;padding:2px;margin:0 -2px}
 #gn .pal .rh{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--soft);padding:8px 10px 3px}
 #gn .gate.pal button.res{flex:none;display:flex;align-items:center;gap:10px;width:100%;min-height:40px;padding:6px 10px;border-radius:999px;corner-shape:round;text-align:left;border:1px solid transparent;background:transparent;justify-content:flex-start}
 #gn .gate.pal button.res.on{background:var(--btn);border-color:var(--edge)}
-#gn .pal .res i{font-size:19px;flex:none}
+#gn .pal .res i{font-size:18px;flex:none}
 #gn .pal .res .rt{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
 #gn .pal .res .rt b{font-weight:500;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #gn .pal .res .rt small{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -371,7 +367,7 @@ html.zm #gn #setin{max-height:calc((100vh/var(--z) - 90px)*.86 - 2*var(--sp,16px
 #gn .cfm .acts button.ghost,#gn #zr,#gn #wnbtn{background:var(--btn)!important;border:.85px solid var(--edge)!important;box-shadow:0 1px 4px rgba(15,23,42,.06)!important}
 #gn .cfm .acts button.ghost:hover,#gn #zr:hover,#gn #wnbtn:hover{background:var(--hi)!important}
 #gn .cfm .acts button{min-width:96px;height:36px}
-#gn #zr{height:30px;padding:0 12px;font-size:12.5px}
+#gn #zr{height:28px;padding:0 12px;font-size:12.5px}
 #gn #list>.chead:last-child{padding-bottom:0;min-height:36px}
 /* settings: a slim scrollbar that takes the place of the right padding, so content sits 16px from both sides */
 #gn #setin{scrollbar-gutter:stable;padding-right:calc(var(--sp,16px) - 8px)}
@@ -401,7 +397,7 @@ html.nosb #gn #setin{padding-right:var(--sp,16px)}
 #gn#gn .fmenu button.fclr{align-self:stretch;margin:6px 0 0;height:32px;justify-content:center;text-align:center}
 #gn .fmenu button.fclr:disabled{opacity:.45;cursor:default}
 #gn #flb{position:relative}
-#gn #flb.on::after{content:'';position:absolute;top:6px;right:6px;width:6px;height:6px;border-radius:50%;corner-shape:round;background:#7d9fe0;box-shadow:0 0 0 1.5px var(--hi,#fff)}
+#gn #flb.on::after{content:'';position:absolute;top:3px;right:3px;width:6px;height:6px;border-radius:50%;corner-shape:round;background:#7d9fe0;box-shadow:0 0 0 1.5px var(--hi,#fff)}
 /* event, reminder and repeat menus: rounded fields, no square-cornered rows, one rhythm of heights */
 #gn .rmenu button.ropt.rsep{margin-top:9px;border-top:0;border-radius:999px;corner-shape:round;padding-top:7px;position:relative;overflow:visible}
 #gn .rmenu button.ropt.rsep::before{content:'';position:absolute;left:4px;right:4px;top:-5px;height:.85px;background:var(--edge)}
@@ -466,27 +462,27 @@ html.nosb #gn #setin{padding-right:var(--sp,16px)}
 #gn .selbar select{height:24px;font-size:12px;padding:0 8px}
 /* What's new and Keyboard shortcuts: small pills, so they don't bulk up the top of settings */
 #gn #setin>.wnrow{gap:6px}
-#gn #setin>.wnrow button{height:26px;padding:0 10px;font-size:12px;gap:5px}
-#gn #setin>.wnrow button .ti{font-size:13px}
+#gn #setin>.wnrow button{height:28px;padding:0 10px;font-size:12px;gap:5px}
+#gn #setin>.wnrow button .ti{font-size:14px}
 /* the notes bar uses the notes' own button size and spacing (28px, side by side) */
-#gn .selbar{gap:0;padding:2px 6px 2px 4px}
+#gn .selbar{gap:2px;padding:2px 6px 2px 4px}
 #gn .selbar button{width:28px;height:28px}
 #gn .selbar .cnt{margin-left:6px}
 #gn .selbar select{margin-right:6px}
 /* Move to: a glass pill that opens a glassnote dropdown; the chevron turns while it is open */
-#gn#gn .selbar button.mvto{width:auto;height:26px;padding:0 8px 0 11px;margin-right:6px;gap:3px;font-size:12px;border-radius:999px;corner-shape:round;display:inline-flex;align-items:center;white-space:nowrap}
-#gn#gn .selbar button.mvto .ti{font-size:13px;transition:transform .26s cubic-bezier(.25,.8,.35,1)}
+#gn#gn .selbar button.mvto{width:auto;height:var(--bs);padding:0 8px 0 11px;margin-right:6px;gap:3px;font-size:12px;border-radius:999px;corner-shape:round;display:inline-flex;align-items:center;white-space:nowrap}
+#gn#gn .selbar button.mvto .ti{font-size:14px;transition:transform .26s cubic-bezier(.25,.8,.35,1)}
 #gn#gn .selbar button.mvto.open .ti{transform:rotate(180deg)}
 #gn .mvmenu{max-height:min(320px,60vh);overflow-y:auto}
 /* settings controls share heights: size buttons match Reset (30px), both switches are 28px, backup buttons 30px, the upload button sits with the 22px swatches */
-#gn #zm,#gn #zp{width:30px;height:30px;font-size:15px}
+#gn #zm,#gn #zp{width:28px;height:28px;font-size:16px}
 #gn #vw .opt{height:28px}
-#gn#gn #acct .bkrow>button,#gn#gn #acct .danger>button{height:30px}
-#gn#gn #bgs>button.ib{width:22px;height:22px;font-size:14px}
+#gn#gn #acct .bkrow>button,#gn#gn #acct .danger>button{height:28px}
+#gn#gn #bgs>button.ib{width:22px;height:22px;font-size:16px}
 /* sign-in back arrow: top-left corner of the card, level with the logo */
 
-#gn .gate .gatein>button.gback{position:absolute;top:14px;left:-14px;width:34px;height:34px;font-size:20px;margin:0}
-#gn .gate .gatein>button.gback .ti{font-size:20px!important}
+#gn .gate .gatein>button.gback{position:absolute;top:14px;left:-14px;width:var(--bl);height:var(--bl);font-size:var(--il);margin:0}
+#gn .gate .gatein>button.gback .ti{font-size:var(--il)!important}
 /* no categories yet: the add bubble starts at the left edge */
 #gn #ed.none>input.add,#gn#gn #ed.none>input.add{margin-left:0;max-width:100%}
 /* the cards behind a dragged group skip the glass blur, so the stack keeps up with fast drags; they are see-through, like the panes behind dragged tasks */
@@ -496,7 +492,7 @@ html.nosb #gn #setin{padding-right:var(--sp,16px)}
 #gn .task .tbody{flex:1;min-width:0;--aw:0px;transition:--fd .22s ease,--fk .22s ease}
 /* the fade mask only exists while the buttons show (a mask on every row slows scrolling and redraws); it stays on until the fade has run back */
 #gn .task.fx .tbody{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - var(--fd) - var(--fk)),transparent calc(100% - var(--fd)));mask-image:linear-gradient(to right,#000 calc(100% - var(--fd) - var(--fk)),transparent calc(100% - var(--fd)));}
-#gn .task>.tacts{position:absolute;right:6px;top:50%;translate:0 -50%;display:flex;align-items:center;gap:3px;z-index:1}
+#gn .task>.tacts{position:absolute;right:6px;top:50%;translate:0 -50%;display:flex;align-items:center;gap:2px;z-index:1}
 #gn .task.son{padding-right:36px}
 @media (hover:hover){#gn .task:hover .tbody{--fd:var(--aw);--fk:14px}#gn .task[data-kids]:hover::after{opacity:0}}
 #gn .task:has(:focus-visible) .tbody{--fd:var(--aw);--fk:14px}
@@ -535,12 +531,12 @@ html.nosb #gn #setin{padding-right:var(--sp,16px)}
 /* password boxes: an eye at the right end shows or hides the password */
 #gn .pw{position:relative;display:block;width:100%}
 #gn .pw>input{padding-right:44px!important}
-#gn#gn .pw>button.peye{position:absolute;right:5px;top:50%;translate:0 -50%;width:30px;height:30px;min-width:0;min-height:0;padding:0;margin:0;font-size:17px;color:var(--soft)}
+#gn#gn .pw>button.peye{position:absolute;right:5px;top:50%;translate:0 -50%;width:28px;height:28px;min-width:0;min-height:0;padding:0;margin:0;font-size:16px;color:var(--soft)}
 #gn#gn .gate label.fl>span.pw{padding-left:0;font-size:inherit}
 /* the note box: its glass sits on a wrapper, so the scroll fade only fades the text, never the box's edge */
 #gn .richbox{border-radius:calc(var(--r) * var(--sq,1));corner-shape:var(--cs,round);background:var(--btn);border:.85px solid var(--edge);box-shadow:0 1px 4px rgba(15,23,42,.08)}
 #gn#gn .richbox>.rich{display:block;background:transparent;border:0;box-shadow:none}
-#gn #sbar .bar2{gap:3px}
+#gn #sbar .bar2{gap:2px}
 #gn #sbar .bar2>#sx{margin-right:5px}
 #gn.dark .cmenu button.dot:not(.none){filter:brightness(1.55)}
 /* while a category folds away, the rows sliding up under the cursor don't light up (the rebuilt row does, once) */
@@ -601,11 +597,13 @@ html.dragging #gn .task,html.dragging #gn .card:not(.isf),html.dragging #gn .row
 #logo svg{pointer-events:bounding-box}
 #logo svg.off g.lt{opacity:0}
 /* tiles: the star sits centered under the folder or note icon, and the count lines up with the star's middle */
-#gn .card>.star{left:11.5px}
-#gn .card .acts2{left:39.5px}
-#gn .card.st small{padding-left:27.5px}
+#gn .card>.star{left:10px}
+#gn .card .acts2{left:38px}
+#gn .card.st small{padding-left:26px}
+/* touch screens always show the star, so every count makes room for it */
+@media (hover:none){#gn .card small{padding-left:26px}#gn #body.selmode .card:not(.st) small{padding-left:0}}
 #gn .card small{translate:0 1px}
-#gn .card:hover small,#gn .card:has(:focus-visible) small{--fd:83.5px}
+#gn .card:hover small,#gn .card:has(:focus-visible) small{--fd:82px}
 #gn #body.selmode .card:hover small{--fd:0px}
 /* the space between a task's buttons keeps the normal arrow (the row itself shows the drag hand) */
 #gn .task>.tacts{cursor:default}
@@ -640,8 +638,7 @@ html.dragging #gn .task,html.dragging #gn .card:not(.isf),html.dragging #gn .row
 #gn .cplus.open .cpb .ti{transform:rotate(90deg)}
 /* tiles/list toggle: both icons stacked, they turn into each other */
 #gn button.vbtn{position:relative}
-#gn button.vbtn .vi{position:absolute;left:50%;top:50%;margin:-9px 0 0 -9px;display:flex;align-items:center;justify-content:center;width:18px;height:18px}
-@media (pointer:coarse){#gn .bgrp button.ghost{width:34px;height:34px}}
+#gn button.vbtn .vi{position:absolute;left:50%;top:50%;margin:calc(var(--im)/-2) 0 0 calc(var(--im)/-2);display:flex;align-items:center;justify-content:center;width:var(--im);height:var(--im)}
 /* the + itself is not the thing being pressed: no lift or highlight */
 #gn#gn .cplus button.cpb,#gn#gn .cplus button.cpb:hover{transform:none;background:transparent!important;border-color:transparent!important;box-shadow:none!important}
 #gn#gn .cplus button.cpb:focus-visible{background:var(--hov)!important;border-color:var(--edge)!important}
