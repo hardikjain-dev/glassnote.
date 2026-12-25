@@ -562,7 +562,7 @@ html.nosb #gn #setin{padding-right:var(--sp,16px)}
 #gn#gn .bk.bkon{filter:blur(max(6px,calc(var(--blur,14px)*.35)))}
 /* while a panel or dialog is being scrolled, glass keeps its blur but drops the edge refraction (it comes back as soon as scrolling stops) */
 /* (.lenshold: also set while anything is dragged or settings springs open/closed, as moving glass makes the browser redo the refraction every frame. lensOut and lensIn in main.js fade it) */
-#gn.lensoff [style*="url(#lens"],#gn .bk[style*="url(#lens"],#gn .gate.leaving [style*="url(#lens"],#gn [style*="url(#lens"].lenshold{backdrop-filter:blur(var(--bl,var(--blur))) saturate(var(--sat))!important;-webkit-backdrop-filter:blur(var(--bl,var(--blur))) saturate(var(--sat))!important}
+#gn.lensoff [style*="url(#lens"],#gn .bk[style*="url(#lens"],#gn .gate.leaving [style*="url(#lens"],#gn [style*="url(#lens"].lenshold{backdrop-filter:blur(var(--blur)) saturate(var(--sat))!important;-webkit-backdrop-filter:blur(var(--blur)) saturate(var(--sat))!important}
 /* page panels over a plain or gradient background have no live glass at all (see onSmooth in main.js). A backdrop-filter is worked out again
    on every frame that anything on or behind the panel changes. What it showed there is just the page background with more color, so
    each panel holds its own finished picture of that (.wash, placed by washPut() in page.js) with the glass tint over it.

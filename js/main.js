@@ -43,7 +43,7 @@ function buildLens(e){
 const L=lenses.get(e);
 if(!lensRef||onSmooth(e)){e.style.backdropFilter='';return}
 const w=e.offsetWidth,h=e.offsetHeight;
-if(!w||!h){if(L.f){L.disp.setAttribute('scale',(36*lensRef).toFixed(1));lensRegion(L,L.w,L.h);e.style.backdropFilter='url(#'+L.id+') blur(var(--bl,var(--blur))) saturate(var(--sat))'}return}
+if(!w||!h){if(L.f){L.disp.setAttribute('scale',(36*lensRef).toFixed(1));lensRegion(L,L.w,L.h);e.style.backdropFilter='url(#'+L.id+') blur(var(--blur)) saturate(var(--sat))'}return}
 if(L.w!==w||L.h!==h){
 L.w=w;L.h=h;
 const cs=getComputedStyle(e),r=Math.min(parseFloat(cs.borderRadius)||0,w/2,h/2),sk=/superellipse\(([\d.]+)\)/.exec(cs.cornerShape||''),n=sk?Math.pow(2,+sk[1]):cs.cornerShape==='squircle'?4:2;
@@ -59,7 +59,7 @@ L.disp=disp;f.append(disp);L.imgs=[...f.querySelectorAll('feImage')];L.sig=sig;
 if(L.f)L.f.replaceWith(f);else lensSvg.append(f);L.f=f}}
 L.disp.setAttribute('scale',(36*lensRef).toFixed(1));
 lensRegion(L,w,h);
-e.style.backdropFilter='url(#'+L.id+') blur(var(--bl,var(--blur))) saturate(var(--sat))'
+e.style.backdropFilter='url(#'+L.id+') blur(var(--blur)) saturate(var(--sat))'
 }
 /* the filter region reaches past the panel by the blur's reach, so the blur never runs into an empty edge */
 function lensRegion(L,w,h){const b=(parseFloat($('gn').style.getPropertyValue('--blur'))||14)*1.15,M=Math.ceil(b*2.6)+10,f=L.f;f.setAttribute('x',-M);f.setAttribute('y',-M);f.setAttribute('width',w+2*M);f.setAttribute('height',h+2*M)}
@@ -393,7 +393,7 @@ if(t>=560){setSettle(P);return}
 /* a new bend redraws the panel, so it only moves on in steps of a pixel */
 const v=k<1?Math.floor(36*lensRef*k):36*lensRef;
 if(bend&&v!==bent){bent=v;L.disp.setAttribute('scale',v.toFixed(1));L.f.querySelector('feGaussianBlur').setAttribute('stdDeviation',(.7*v/(36*lensRef)).toFixed(2))}
-setHold(P,'backdropFilter',(bend?'url(#'+L.id+') ':'')+'blur(calc(var(--bl,var(--blur))*'+k.toFixed(3)+')) saturate('+Math.pow(sat,k).toFixed(3)+')');
+setHold(P,'backdropFilter',(bend?'url(#'+L.id+') ':'')+'blur(calc(var(--blur)*'+k.toFixed(3)+')) saturate('+Math.pow(sat,k).toFixed(3)+')');
 setGlass.style.backdropFilter='blur(var(--blur)) saturate('+Math.pow(sat,1-k).toFixed(3)+')';
 setGlass.style.opacity=(1-ez((t-260)/300)).toFixed(3);
 setRaf=requestAnimationFrame(step)};
