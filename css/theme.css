@@ -114,7 +114,8 @@
 #gn .act{opacity:0}
 #gn .task:hover .act,#gn .task:has(:focus-visible) .act,#gn .card:hover .act,#gn .card:has(:focus-visible) .act,#gn .row:hover .act,#gn .row:has(:focus-visible) .act{opacity:1}
 @media (hover:none){#gn .act{opacity:1}}
-#gn .cat{color:color-mix(in oklab,var(--cc),#000 40%)}
+#gn .cat{color:color-mix(in oklab,var(--cc),#000 40%);transition:color .3s ease}
+#gn :is(.card,.row)>button.main .ti{transition:color .3s ease}
 #gn.dark .cat{color:var(--cc);filter:brightness(1.55)}
 #gn.dark .fc>button.main .ti,#gn.dark .ngc.fc .ti,#gn.dark #body .bar>button[aria-label='Icon color'] .ti{filter:brightness(1.55)}
 .chead{display:flex;align-items:center;gap:6px;margin:0;padding:12px 0 5px;min-height:41px}

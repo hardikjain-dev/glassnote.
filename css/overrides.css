@@ -43,6 +43,8 @@
 #gn #mvsw[aria-checked=true] span{transform:translateX(18px)}
 #gn #sbsw[aria-checked=true] span{transform:translateX(18px)}
 @media (min-width:840px){#gn #set{width:286px;right:max(16px,calc((100% - 760px) / 2 - 36px))}}
+/* a row being set back to how it looked before a redraw (replay() in looks.js) */
+#gn#gn .asis,#gn#gn .asis *,#gn#gn .asis *::before,#gn#gn .asis *::after{transition:none!important}
 #gn.gliding .task{pointer-events:none}
 #gn .row>button.main{align-items:center}
 .row .ti,.card .ti{font-size:18px;line-height:1;flex:none}
@@ -559,8 +561,8 @@ html.nosb #gn #setin{padding-right:var(--sp,16px)}
 #gn#gn .bk.bkout{transition:filter .3s cubic-bezier(.45,0,.4,1)}
 #gn#gn .bk.bkon{filter:blur(max(6px,calc(var(--blur,14px)*.35)))}
 /* while a panel or dialog is being scrolled, glass keeps its blur but drops the edge refraction (it comes back as soon as scrolling stops) */
-/* the same while anything is dragged or settings is springing open/closed: moving glass makes the browser redo the refraction every frame */
-#gn.lensoff [style*="url(#lens"],html.dragging #gn [style*="url(#lens"],#gn .bk[style*="url(#lens"],#gn .gate.leaving [style*="url(#lens"],#gn [style*="url(#lens"].lenshold{backdrop-filter:blur(var(--bl,var(--blur))) saturate(var(--sat))!important;-webkit-backdrop-filter:blur(var(--bl,var(--blur))) saturate(var(--sat))!important}
+/* (.lenshold: also set while anything is dragged or settings springs open/closed, as moving glass makes the browser redo the refraction every frame. lensOut and lensIn in main.js fade it) */
+#gn.lensoff [style*="url(#lens"],#gn .bk[style*="url(#lens"],#gn .gate.leaving [style*="url(#lens"],#gn [style*="url(#lens"].lenshold{backdrop-filter:blur(var(--bl,var(--blur))) saturate(var(--sat))!important;-webkit-backdrop-filter:blur(var(--bl,var(--blur))) saturate(var(--sat))!important}
 /* page panels over a plain or gradient background have no live glass at all (see onSmooth in main.js). A backdrop-filter is worked out again
    on every frame that anything on or behind the panel changes. What it showed there is just the page background with more color, so
    each panel holds its own finished picture of that (.wash, placed by washPut() in page.js) with the glass tint over it.

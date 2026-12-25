@@ -134,8 +134,8 @@ root.querySelectorAll('img[data-m]').forEach(img=>{
 img.alt='Image';img.draggable=false;img.decoding='async';imgSize(img);
 img.onload=()=>{const r=img.closest('.rich');if(r&&r._grow)r._grow()};
 if(img.getAttribute('src'))return;
-img.classList.add('mload');
-mediaUrl(img.dataset.m).then(u=>{img.classList.remove('mload');if(u)img.src=u;else img.classList.add('mgone')})});
+img.classList.add('mload');const t0=performance.now();
+mediaUrl(img.dataset.m).then(u=>{img.classList.remove('mload');if(u){img.src=u;/* one that kept you waiting fades in */if(performance.now()-t0>80&&!still())img.decode().catch(()=>{}).then(()=>img.animate([{opacity:0},{opacity:1}],{duration:280,easing:'ease-out'}))}else img.classList.add('mgone')})});
 root.querySelectorAll('.vn[data-m]').forEach(v=>{if(!v._vn)vnPlayer(v)});
 }
 const vnTime=s=>{s=Math.max(0,Math.round(s||0));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};

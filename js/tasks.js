@@ -150,9 +150,9 @@ s.ondblclick=e=>{if(e.target.tagName==='INPUT')return;if(selTasks.size===1&&selT
 const rp=repOf(k);
 if(rp){const bd=el0('span','rbadge');bd.append(icon('repeat'));bd.title=repLabel(rp);bd.setAttribute('aria-label','Repeats: '+bd.title);s.append(bd);
 bd.onclick=e=>{e.stopPropagation();repeatMenu(bd,k)};
-if(k._pop){delete k._pop;if(!still())bd.animate([{transform:'scale(0) rotate(-180deg)',opacity:0},{transform:'scale(1.25) rotate(10deg)',opacity:1,offset:.6},{transform:'none',opacity:.6}],{duration:480,easing:'cubic-bezier(.3,1.3,.5,1)'})}}
+if(k._pop){delete k._pop;if(!still())popBadge(bd)}}
 if(k.rm!=null){const bl=el0('span','rbadge bbadge');bl.append(icon('bell'));bl.title='Reminder: '+rmLabel(k);bl.setAttribute('aria-label',bl.title);s.append(bl);bl.onclick=e=>{e.stopPropagation();remindMenu(bl,k)};
-if(k._ring){delete k._ring;if(!still())bl.animate([{transform:'rotate(0)'},{transform:'rotate(-22deg)',offset:.2},{transform:'rotate(18deg)',offset:.4},{transform:'rotate(-12deg)',offset:.6},{transform:'rotate(6deg)',offset:.8},{transform:'none'}],{duration:620,easing:'ease-out'})}}
+if(k._ring){delete k._ring;if(!still())ringBell(bl)}}
 const del=ibtn('trash',k.e?'Delete event':'Delete task',()=>{
 haptic('delete');const kids=subsOf(k),rq=repOf(k);
 if(rq){ask('Delete repeating task?','\u201c'+k.t+'\u201d repeats '+repLabel(rq).replace(/^E/,'e')+'.','Only this one',()=>{
@@ -164,13 +164,10 @@ vanish(r,()=>{dropAhead(rq,k.rd,true);tasks=tasks.filter(t=>t!==k&&!kids.include
 [...r.parentNode.children].filter(q=>q._k&&kids.includes(q._k)).forEach(q=>vanish(q,()=>{}));
 vanish(r,()=>{goneRep([k,...kids]);tasks=tasks.filter(t=>t!==k&&!kids.includes(t));selTasks.delete(k);draw();save()})},'act');
 r.append(x,s);const ta=el0('span','tacts');
-if(k._kind!=null){const w0=k._kind;delete k._kind;if(!still()){
-x.animate([{transform:'scale(.3) rotateY(90deg)',opacity:0},{transform:'scale(1.08)',opacity:1,offset:.6},{transform:'none',opacity:1}],{duration:380,easing:'cubic-bezier(.3,1.2,.5,1)'});
-requestAnimationFrame(()=>{const dw=x.offsetWidth-w0;if(Math.abs(dw)>1)s.animate([{transform:'translateX('+(-dw)+'px)'},{transform:'none'}],{duration:360,easing:'cubic-bezier(.3,1.15,.45,1)'})})}}
 {
 const st=ibtn('star',k.s?'Remove star':'Star task',()=>{
 haptic('toggle');k.s=!k.s;st.classList.toggle('on',k.s);r.classList.toggle('son',k.s);const ic=st.firstChild;ic.setAttribute('fill',k.s?'currentColor':'none');st.title=k.s?'Remove star':'Star task';st.setAttribute('aria-label',st.title);
-if(!still())ic.animate([{transform:'scale(.55) rotate(-30deg)'},{transform:'scale(1.3) rotate(10deg)',offset:.55},{transform:'none'}],{duration:360,easing:'ease-out'});
+if(!still())popStar(ic);
 if(simple&&stab==='starred'&&!k.s)setTimeout(()=>vanish(r,draw),200);
 save()},'ghost act star'+(k.s?' on':''));
 st.firstChild.replaceWith(starSvg(k.s));
@@ -254,7 +251,7 @@ r.append(ibtn('trash',last?'Delete category':'Delete category (tasks move to ano
 g.append(r);E.append(g);
 if(picking===c.id){
 const pop=el('div',null,'pop');
-swatches.forEach(col=>{const s=btn(null,()=>{c.color=col;dot.style.setProperty('background',col,'important');draw();closePick()},'dot'+(c.color===col?' on':''));s.style.setProperty('background',col,'important');s.setAttribute('aria-label','Use color '+col);pop.append(s)});
+swatches.forEach(col=>{const s=btn(null,()=>{c.color=col;dot.style.setProperty('background',col,'important');flipped($('list'),KEYL,draw);closePick()},'dot'+(c.color===col?' on':''));s.style.setProperty('background',col,'important');s.setAttribute('aria-label','Use color '+col);pop.append(s)});
 const spec=el('label',null,'spec'),inp=el('input');inp.type='color';inp.value=c.color;inp.setAttribute('aria-label','Custom color from spectrum');spec.title='Spectrum';
 inp.oninput=()=>{c.color=inp.value;dot.style.setProperty('background',c.color,'important');draw()};
 spec.append(inp);pop.append(spec);g.append(pop);

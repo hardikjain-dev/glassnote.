@@ -251,7 +251,13 @@ const c=getComputedStyle($('gn')),l=el('div',null,'bgfade');
 const ls=[l,...document.querySelectorAll('#gn .wp')].map((h,i)=>{const f=i?l.cloneNode():l;(i?h:$('gn')).append(f);return f});
 ls.forEach(f=>f.animate([{opacity:1},{opacity:0}],{duration:450,easing:'ease',fill:'forwards'}).onfinish=()=>f.remove())
 }
-function setBg(next){fadeBg();bg=next;$('bgmsg').textContent='';paintBg();bgPicker();save()}
+/* a picture is read in full before the old background starts to fade, so it never pops in halfway */
+let bgTurn=0;
+function setBg(next){
+const me=++bgTurn,go=()=>{if(me!==bgTurn)return;fadeBg();bg=next;paintBg();bgPicker();save()};$('bgmsg').textContent='';
+if(next.type!=='image'||!wall){go();return}
+const i=new Image();i.src=wall;i.decode().then(go,go)
+}
 function bgPicker(){
 const P=$('bgs'),h0=P.offsetHeight;queueMicrotask(()=>{if(h0)slide(P,h0,P.offsetHeight,220)});P.textContent='';
 const swatch=(label,fill,on,fn)=>{const b=btn(null,fn,'dot'+(on?' on':''));b.style.setProperty('background',fill,'important');b.title=label;b.setAttribute('aria-label',label+' background');b.setAttribute('aria-pressed',on);P.append(b)};
@@ -336,10 +342,21 @@ if(!still())i.animate(theme==='dark'?[{transform:'rotate(0)'},{transform:'rotate
 mq.addEventListener('change',()=>{if(theme==='system')applyTheme()});
 showTheme();
 let setOpen=false,setAnim=null;
-/* the edge refraction rests while settings moves (redoing it on a moving panel cost the most), then eases in from nothing, so there is no pop */
+/* the edge refraction rests while settings moves (redoing it on a moving panel cost the most), then eases in from nothing, so there is no pop.
+   A late frame moves the fade on by at most 34ms: when the browser is held up, the fade waits too instead of skipping to its end */
+const LENS_IN=380;
 function lensIn(P){const L=lenses.get(P);if(L)cancelAnimationFrame(L.r);if(!L||!L.f||!lensRef||still()){P.classList.remove('lenshold');return}
-const t0=performance.now(),step=now=>{const k=Math.max(0,Math.min(1,(now-t0)/200));L.disp.setAttribute('scale',(36*lensRef*k*k*(3-2*k)).toFixed(1));P.classList.remove('lenshold');if(k<1&&L.f.isConnected)L.r=requestAnimationFrame(step)};
+let last=0,t=0;const step=now=>{if(last)t+=Math.min(34,Math.max(0,now-last));last=now;const k=Math.min(1,t/LENS_IN);L.disp.setAttribute('scale',(36*lensRef*k*k*(3-2*k)).toFixed(1));P.classList.remove('lenshold');if(k<1&&L.f.isConnected)L.r=requestAnimationFrame(step)};
+step(performance.now())}
+/* and it eases away before it rests */
+function lensOut(P){const L=lenses.get(P);if(!L||!L.f||!lensRef||still()||P.classList.contains('lenshold')){lensRest(P);return}
+cancelAnimationFrame(L.r);const s0=+L.disp.getAttribute('scale')||0,t0=performance.now(),step=now=>{const k=Math.max(0,Math.min(1,(now-t0)/110));L.disp.setAttribute('scale',(s0*(1-k*k*(3-2*k))).toFixed(1));if(k<1)L.r=requestAnimationFrame(step);else P.classList.add('lenshold')};
 step(t0)}
+/* the page's panels do the same around a drag (they only refract over a picture background) */
+{const H=document.documentElement;let on=false,held=[];
+new MutationObserver(()=>{const d=H.classList.contains('dragging');if(d===on)return;on=d;
+if(d){held=[...lenses].filter(([e,L])=>L.f&&e.offsetWidth&&!onSmooth(e)&&e.id!=='set'&&!e.matches('.lenshold,.bk')).map(([e])=>e);held.forEach(lensOut)}
+else{held.forEach(e=>{if(e.isConnected&&!e.closest('.leaving'))lensIn(e)});held=[]}}).observe(H,{attributes:true,attributeFilter:['class']})}
 function lensRest(P){const L=lenses.get(P);if(L)cancelAnimationFrame(L.r);P.classList.add('lenshold')}
 /* Scrolling inside a glass panel redraws its glass on every frame, and the refraction is the dearest part of that. So it eases
    away as the scrolling starts and back in once it stops. Panels whose refraction is already resting are left alone */
@@ -347,9 +364,8 @@ function lensScroll(sc){
 let P=null,tm=0;
 sc.addEventListener('scroll',()=>{
 if(!P){const g=sc.closest('.g'),L=lenses.get(g);if(!L||!L.f||!lensRef||still()||g.classList.contains('lenshold')||(g.id==='set'&&setGlass)||g.closest('.warm,.leaving'))return;
-P=g;cancelAnimationFrame(L.r);const s0=+L.disp.getAttribute('scale')||0,t0=performance.now(),step=now=>{const k=Math.max(0,Math.min(1,(now-t0)/90));L.disp.setAttribute('scale',(s0*(1-k*k*(3-2*k))).toFixed(1));if(k<1)L.r=requestAnimationFrame(step);else g.classList.add('lenshold')};
-step(t0)}
-clearTimeout(tm);tm=setTimeout(()=>{const g=P;P=null;if(g.isConnected&&!g.closest('.leaving')&&!(g.id==='set'&&(!setOpen||setAnim)))lensIn(g)},350)
+P=g;lensOut(g)}
+clearTimeout(tm);tm=setTimeout(()=>{const g=P;P=null;if(g.isConnected&&!g.closest('.leaving')&&!(g.id==='set'&&(!setOpen||setAnim)))lensIn(g)},200)
 },{passive:true})}
 /* a dialog that has just been added: refraction waits until its opening animation is done */
 function lensDialog(bx,ms){lensOn(bx);if(still())return;lensRest(bx);setTimeout(()=>{if(bx.isConnected&&!bx.closest('.leaving'))lensIn(bx)},ms)}
@@ -515,7 +531,10 @@ $('gn').classList.toggle('dark',dark);document.documentElement.classList.toggle(
 showTheme();
 $('glass').setAttribute('aria-valuenow',level+1);
 if(saved.bg&&typeof saved.bg.type==='string')bg=saved.bg;
-paint();paintBg();logo();
+paint();
+/* a picture background fades in over the plain one once it is ready, instead of appearing late */
+if(bg.type==='image'&&wall&&!still()){const l=el('div',null,'bgfade');l.style.background=getComputedStyle($('gn')).background;$('gn').append(l);const i=new Image(),go=()=>{l.animate([{opacity:1},{opacity:0}],{duration:350,easing:'ease',fill:'forwards'}).onfinish=()=>l.remove()};i.src=wall;i.decode().then(go,go)}
+paintBg();logo();
 requestAnimationFrame(()=>requestAnimationFrame(()=>$('gn').classList.remove('still')))
 }
 else{
@@ -1188,7 +1207,7 @@ const inside=(fid,anc)=>{for(let x=folderOf(fid),n=0;x&&n<60;n++){if(x.id===anc)
 function selData(){return [...selItems].map(k=>({t:k[0],id:Number(k.slice(1))}))}
 function canMoveTo(its,id){return its.every(it=>it.t==='n'||(it.id!==id&&!(id!=null&&inside(id,it.id))))}
 function flip2(fn){
-const B=$('body'),first=new Map(),h0=B.offsetHeight;
+const B=$('body'),first=new Map(),h0=B.offsetHeight,looks=still()?null:cardLooks();
 B.querySelectorAll('.card,.row').forEach(x=>{if(x._it)first.set(nkey(x._it),x.getBoundingClientRect())});
 fn();
 if(still())return;
@@ -1196,7 +1215,8 @@ const h1=B.offsetHeight;if(h0&&h1&&Math.abs(h0-h1)>1){const a=slide(B,h0,h1,320)
 [...B.querySelectorAll('.card,.row')].filter(x=>x._it&&first.has(nkey(x._it))).map(x=>[x,first.get(nkey(x._it)),x.getBoundingClientRect()]).forEach(([x,f,r])=>{
 const dx=f.left-r.left,dy=f.top-r.top;
 if(Math.abs(dx)+Math.abs(dy)>1)x.animate([{transform:'translate('+dx+'px,'+dy+'px)'},{transform:'none'}],{duration:340,easing:spring})
-})
+});
+playCardLooks(looks)
 }
 function applyMove(its,id){
 its.forEach(it=>{if(it.t==='n'){const n=notes.find(x=>x.id===it.id);if(n)n.f=id}else{const f=folderOf(it.id);if(f)f.p=id}});
@@ -1448,7 +1468,7 @@ const now=hist.take(),x=from.pop();to.push(now);
 const L=$('list'),wasOpen=open.join(),calm=still();
 /* where everything sits now, so undo and redo can play the action backwards from here */
 const olds=[...L.children].filter(c=>!c._ghost),first=new Map();olds.forEach(c=>{const k=KEYL(c);if(k)first.set(k,c.getBoundingClientRect().top)});
-const doneWas=new Map(tasks.map(k=>[k,k.done]));
+const doneWas=new Map(tasks.map(k=>[k,k.done])),looks=calm?null:taskLooks(),wasActive=active,wasCur=cur,barWas=nBarOn&&selItems.size,fname=()=>$('body').querySelector('.nbar input[aria-label="Folder name"]'),name0=fname()&&fname().value;
 const B=$('body'),br=B.getBoundingClientRect(),cards=new Map();if(!calm)B.querySelectorAll('.card,.row').forEach(c=>{if(c._it)cards.set(nkey(c._it),[c,c.getBoundingClientRect()])});
 const put=(o,j)=>{const d=JSON.parse(j);Object.keys(o).forEach(k=>delete o[k]);return Object.assign(o,d)};
 const sig=()=>notes.map(n=>n.id+(n.col||'')+(n.s?1:0)).join()+'|'+folders.map(f=>f.id+(f.col||'')+(f.s?1:0)).join(),sig0=sig();
@@ -1460,13 +1480,19 @@ open=open.filter(id=>notes.some(n=>n.id===id));
 if(!notes.some(n=>n.id===active))active=null;
 if(cur!=null&&!folders.some(f=>f.id===cur))cur=null;
 quietList=true;try{draw()}finally{quietList=false}
-if(!calm)histPlay(L,olds,first,doneWas);
-if(editing)editor();
-if(active===null||open.join()!==wasOpen||sig()!==sig0){
-flip2(files);
+if(!calm){histPlay(L,olds,first,doneWas);playTaskLooks(looks)}
+if(editing)editorLooks();
+/* an open note or folder that this step takes away: the usual switch to what's shown instead */
+if(active!==wasActive||cur!==wasCur)showFiles();
+else if(active===null||open.join()!==wasOpen||sig()!==sig0){
+const M=cardLooks();flip2(files);
 if(!calm&&active===null){
+cardsIn(M);
+if(fname()&&name0!==fname().value)crossField(fname());
+/* the selection is let go by this step: its bar leaves the way it does on Escape */
+if(barWas&&nsb){nsb.style.display='block';const hb=nsb.previousElementSibling;hb.classList.add('hid');hb.offsetWidth;paintNSel()}
 const B2=$('body'),b2=B2.getBoundingClientRect(),here=new Set();
-B2.querySelectorAll('.card,.row').forEach(c=>{if(!c._it)return;const k=nkey(c._it);here.add(k);if(!cards.has(k))c.animate([{transform:'scale(.9) translateY(10px)',opacity:0},{transform:'none',opacity:1}],{duration:340,easing:'cubic-bezier(.3,1.25,.45,1)'})});
+B2.querySelectorAll('.card,.row').forEach(c=>{if(!c._it)return;here.add(nkey(c._it))});
 /* notes and folders the step takes away shrink out where they were */
 if(B2===B)cards.forEach(([c,r],k)=>{if(here.has(k)||!r.width)return;
 c._ghost=1;c.classList.remove('picked','dropin');Object.assign(c.style,{position:'absolute',left:(r.left-b2.left-B2.clientLeft)+'px',top:(r.top-b2.top-B2.clientTop)+'px',width:r.width+'px',height:r.height+'px',margin:'0',pointerEvents:'none',zIndex:'0'});B2.append(c);
@@ -1478,7 +1504,7 @@ save()
 const HIST_FADE=140,HIST_FOLD=200;
 function histPress(d){histFlush();histGo(d)}
 function histFlush(){
-[...$('list').children].forEach(c=>{if(c._ghost)c.remove();else c.getAnimations().forEach(a=>{try{a.finish()}catch(e){}})});
+[...$('list').children,...$('ed').children].forEach(c=>{if(c._ghost)c.remove();else c.getAnimations().forEach(a=>{try{a.finish()}catch(e){}})});
 $('body').querySelectorAll('.card,.row').forEach(c=>{if(c._ghost)c.remove();else c.getAnimations().forEach(a=>{try{a.finish()}catch(e){}})})}
 /* undo and redo play the change backwards: rows that come back unfold, rows that go fold away, moved rows glide, ticks untick */
 function histPlay(L,olds,first,doneWas){
@@ -1503,8 +1529,8 @@ ghosts.forEach(c=>{c.style.animation='none';c.style.pointerEvents='none';c.style
 c.animate([{opacity:1},{opacity:0}],{duration:HIST_FADE,easing:'ease-in',fill:'forwards'});
 c.animate([f,FOLD0],{duration:HIST_FOLD,delay:HIST_FADE,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'}).onfinish=()=>c.remove()});
 /* ticked or unticked tasks run their checkbox the other way */
-const flips=[];L.querySelectorAll('.task').forEach(r=>{const k=r._k;if(!k||r._ghost||!doneWas.has(k)||doneWas.get(k)===!!k.done)return;const x=r.querySelector('input.ck');if(!x)return;x.checked=!k.done;r.classList.toggle('done',!k.done);flips.push([r,x,k])});
-if(flips.length){L.offsetWidth;flips.forEach(([r,x,k])=>{x.checked=!!k.done;r.classList.toggle('done',!!k.done)})}
+const flips=[];L.querySelectorAll('.task').forEach(r=>{const k=r._k;if(!k||r._ghost||!doneWas.has(k)||doneWas.get(k)===!!k.done)return;const x=r.querySelector('input.ck');if(!x)return;const to=v=>()=>{x.checked=v;r.classList.toggle('done',v)};flips.push([r,to(!k.done),to(!!k.done)])});
+replay(flips)
 }
 document.addEventListener('keydown',e=>{
 if(!(e.ctrlKey||e.metaKey)||e.altKey||$('gate'))return;
