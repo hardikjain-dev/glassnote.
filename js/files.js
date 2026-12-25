@@ -12,12 +12,12 @@ const ac=el('span',null,'acts2');
 const pb=ibtn('palette','Icon color',()=>colorMenu(pb,obj,()=>{if(obj.col){w.classList.add('fc');w.style.setProperty('--fc',obj.col)}else{w.classList.remove('fc');w.style.removeProperty('--fc')}}),'ghost act');
 const sb=ibtn('star',obj.s?'Remove star':'Star',()=>{
 obj.s=!obj.s;sb.classList.toggle('on',obj.s);w.classList.toggle('st',obj.s);const ic=sb.firstChild;ic.setAttribute('fill',obj.s?'currentColor':'none');sb.title=obj.s?'Remove star':'Star';sb.setAttribute('aria-label',sb.title);
-if(!still())ic.animate([{transform:'scale(.55) rotate(-30deg)'},{transform:'scale(1.3) rotate(10deg)',offset:.55},{transform:'none'}],{duration:360,easing:'ease-out'});
+if(!still())popStar(ic);
 save();if(starView&&!obj.s)setTimeout(()=>flip2(files),300)},'ghost act star nstar'+(obj.s?' on':''));
 sb.firstChild.replaceWith(starSvg(!!obj.s));
 ac.append(pb);
 if(note)ac.append(ibtn('trash','Delete note',()=>ask('Delete "'+(note.title||'Untitled')+'"?','This note will be deleted. You can still undo it right afterwards.','Delete',()=>fadeOut(w,()=>remove(note))),'act'));
-else ac.append(ibtn('trash','Delete folder (its notes and folders move up one level)',()=>ask('Delete "'+(obj.name||'Untitled')+'"?','The notes and folders inside it move up one level.','Delete',()=>fadeOut(w,()=>{deleteFolder(obj);flip2(files)})),'act'));
+else ac.append(ibtn('trash','Delete folder (its notes and folders move up one level)',()=>ask('Delete "'+(obj.name||'Untitled')+'"?','The notes and folders inside it move up one level.','Delete',()=>fadeOut(w,()=>{const M=cardLooks();deleteFolder(obj);flip2(files);if(!still())cardsIn(M)})),'act'));
 if(grid)w.append(ac,sb);else{ac.append(sb);w.append(ac)}}
 return w
 }

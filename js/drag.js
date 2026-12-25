@@ -4,10 +4,11 @@ const KEYL=c=>c._k||(c.classList.contains('chead')&&c.dataset.cid!=null?'h'+c.da
 const spring='cubic-bezier(.3,1.25,.45,1)';
 /* rebuild a list but glide every surviving row from where it was to where it is now */
 function flipped(root,keyOf,fn){
-const first=new Map();[...root.children].forEach(c=>{const k=keyOf(c);if(k)first.set(k,c.getBoundingClientRect().top)});
+const looks=root===$('list')&&!still()?taskLooks():null,first=new Map();[...root.children].forEach(c=>{const k=keyOf(c);if(k)first.set(k,c.getBoundingClientRect().top)});
 fn();
 if(still())return;
-[...root.children].map(c=>{const k=keyOf(c);return [c,k&&first.has(k)?first.get(k)-c.getBoundingClientRect().top:0]}).forEach(([c,d])=>{if(Math.abs(d)>.5)glideRow(c,d)})
+[...root.children].map(c=>{const k=keyOf(c);return [c,k&&first.has(k)?first.get(k)-c.getBoundingClientRect().top:0]}).forEach(([c,d])=>{if(Math.abs(d)>.5)glideRow(c,d)});
+if(looks)playTaskLooks(looks)
 }
 /* index of the first neighbour the dragged row should end up in front of */
 function scanP(sibs,el,py){
@@ -34,6 +35,19 @@ return {row:{height:r.offsetHeight+'px',minHeight:'0px',marginLeft:c.marginLeft,
 function growRow(r,from){
 const to=sizeOf(r),t={duration:220,easing:'cubic-bezier(.25,.8,.35,1)'},x=r.querySelector('input.ck,.evt');
 r.animate([from.row,to.row],t);if(x&&from.box)x.animate([from.box,to.box],t)
+}
+/* rows folded away during a drag open up again while the row that held them lands: they share its glide (from `drop` px away) and unfold
+   one after another, from however far they had folded. `then` runs once all of them are fully open */
+function unfoldRows(rows,drop,then){
+let n=rows.length;if(!n){then();return}
+const from=rows.map(r=>{const c=getComputedStyle(r);return{height:c.height,minHeight:'0px',opacity:c.opacity}});
+rows.forEach(r=>r.getAnimations().forEach(a=>a.cancel()));
+const full=rows.map(r=>r.offsetHeight+'px');
+rows.forEach((r,i)=>{
+r.style.overflow='hidden';
+if(drop)r.animate([{translate:'0px '+drop+'px'},{translate:'0px 0px'}],{duration:240,easing:'cubic-bezier(.25,1.2,.4,1)'});
+const a=r.animate([from[i],{height:full[i],minHeight:full[i],opacity:1}],{duration:260,delay:Math.min(i*24,96),easing:'cubic-bezier(.25,.8,.35,1)',fill:'backwards'});
+let over=false;a.onfinish=a.oncancel=()=>{if(over)return;over=true;r.style.overflow='';if(!--n)then()}})
 }
 function sortable(root,o){
 root.addEventListener('contextmenu',e=>{if(sorting)e.preventDefault()});
@@ -301,11 +315,14 @@ const freed=o.frees?o.frees(el):[],from=freed.includes(el)&&!still()?sizeOf(el):
 freed.forEach(r=>r.classList.remove('sub'));
 if(from)growRow(el,from);
 if(still()){tidy();return}
-rest.forEach(r=>{r.getAnimations().forEach(x=>x.cancel());const h=r.offsetHeight;r.style.overflow='hidden';const x=r.animate([{height:'0px',minHeight:'0px',opacity:0},{height:h+'px',minHeight:h+'px',opacity:1}],{duration:260,easing:'cubic-bezier(.25,.8,.35,1)'});x.onfinish=x.oncancel=()=>{r.style.overflow=''}});
+/* the other selected tasks, or the subtasks of the one you held, open up as it lands. The list is only redrawn when both are done */
+let left=2;const landed=()=>{if(!--left)tidy()};
+const folded=st.grp?rest:[...root.children].filter(c=>c.classList.contains('tucked'));
+unfoldRows(folded,fromTok?0:new DOMMatrix(getComputedStyle(el).transform).m42,landed);
 const a=el.animate([{transform:el.style.transform||'none',translate:wx.toFixed(1)+'px 0',rotate:(wx*.1).toFixed(2)+'deg',opacity:fromTok?0:1},{transform:'none',translate:'0px 0',rotate:'0deg',opacity:1}],{duration:240,easing:'cubic-bezier(.25,1.2,.4,1)'});
 if(!fromTok){const sh0=getComputedStyle(el).boxShadow;el.animate([{scale:'1.03',boxShadow:sh1},{scale:'.985',offset:.55},{scale:'1',boxShadow:sh0}],{duration:300,easing:'cubic-bezier(.3,.6,.4,1)'})}
 el.style.transform='none';
-a.onfinish=a.oncancel=tidy
+{let over=false;a.onfinish=a.oncancel=()=>{if(!over){over=true;landed()}}}
 }
 document.addEventListener('pointermove',move);document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up);
 if(touch)document.addEventListener('touchmove',block,{passive:false});
@@ -387,7 +404,7 @@ return sibs[i]||null
 },
 frees:row=>{const m=parentsAt(row);return [...$('list').children].filter(c=>c.classList.contains('sub')&&m.has(c._k)&&m.get(c._k)==null)},
 done:row=>{
-const order=[],ps=parentsAt(row);let cat=null;const par=row&&row._k&&row.dataset.kids?row._k:null;
+const order=[],ps=parentsAt(row);let cat=null;
 [...$('list').children].forEach(c=>{
 if(c.classList.contains('chead')){cat=Number(c.dataset.cid);return}
 const k=c._k;if(!k)return;
@@ -398,9 +415,7 @@ order.push(k)
 });
 tasks=tasks.filter(k=>!order.includes(k)).concat(order);
 if(!simple)order.forEach(k=>{const rp=repOf(k);if(rp&&rp.c!==k.c&&k.p==null){const was=rp.c;rp.c=k.c;tasks.forEach(t=>{if(t!==k&&t.rid===rp.id&&t.rd>k.rd&&!t.done&&t.c===was&&t.p==null)t.c=k.c})}});
-fixSubs();draw();keepHover();save();
-/* the subtasks unfold back out from under their parent */
-if(par&&!still()){const ks=subsOf(par);[...$('list').children].filter(r=>ks.includes(r._k)).forEach((r,i)=>{const h=r.offsetHeight;r.style.overflow='hidden';const a=r.animate([{height:'0px',minHeight:'0px',opacity:0,transform:'translateY(-8px) scale(.97)'},{height:h+'px',minHeight:h+'px',opacity:1,transform:'none'}],{duration:280,delay:i*35,easing:'cubic-bezier(.25,.8,.35,1)',fill:'backwards'});a.onfinish=a.oncancel=()=>{r.style.overflow=''}})}
+fixSubs();draw();keepHover();save()
 }
 });
 /* categories: only inside the category menu, by their grip */

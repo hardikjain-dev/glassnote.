@@ -81,8 +81,6 @@ if(tm)o.tm=tm;else delete o.tm;if(tm&&te&&te>tm)o.te=te;else delete o.te});
 placeEvent(k)
 }
 function setKind(ks,toEv){
-/* remember how wide the checkbox or time pill was, so the redrawn row can morph from it */
-const L=$('list');if(L)L.querySelectorAll('.task').forEach(r=>{if(ks.includes(r._k)){const x=r.querySelector('input.ck,.evt');r._k._kind=x?x.offsetWidth:0}});
 ks.forEach(k=>evSync(k,o=>{if(toEv){o.e=1;if('done' in o)o.done=false}else{if(o.tm&&o.rm!=null)o.rm-=hm(o.tm);delete o.e;delete o.tm;delete o.te}}));
 if(toEv)ks.forEach(placeEvent)
 }

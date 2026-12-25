@@ -38,7 +38,7 @@ function remove(n){
 const was=active===n.id;notes=notes.filter(x=>x!==n);open=open.filter(o=>o!==n.id);if(was)active=null;if(was)showFiles();else flip2(files);
 clearUndo();
 const U=$('undo');
-U.append(el('span','Deleted "'+(n.title||'Untitled')+'"'),ibtn('arrow-back-up','Undo',()=>{if(!folders.some(f=>f.id===n.f))n.f=null;notes.push(n);flip2(files);fadeOut(U,clearUndo)},'ghost'));
+U.append(el('span','Deleted "'+(n.title||'Untitled')+'"'),ibtn('arrow-back-up','Undo',()=>{if(!folders.some(f=>f.id===n.f))n.f=null;const M=cardLooks();notes.push(n);flip2(files);if(!still())cardsIn(M);fadeOut(U,clearUndo)},'ghost'));
 anim(U,'up');
 undoTimer=setTimeout(fadeUndo,5000)
 }
@@ -101,7 +101,12 @@ const at=k=>{const w=document.createTreeWalker(ed,NodeFilter.SHOW_TEXT);let c=0,
 const setSel=x=>{if(!x)return;const [a,ao]=at(x[0]),[f,fo]=at(x[1]);getSelection().setBaseAndExtent(a,ao,f,fo)};
 U.last=snap();
 const pushU=()=>{U.u.push(U.last);let tot=0;for(let i=U.u.length-1;i>=0;i--){tot+=(U.u[i]&&U.u[i].h?U.u[i].h.length:0);if(tot>3e6){U.u.splice(0,i+1);break}}if(U.u.length>200)U.u.shift();U.r.length=0};
-const load=x=>{if(ed._imgClose)ed._imgClose();if(recNow&&ed.contains(recNow.v))recNow.finish(false);vnStop();ed.innerHTML=x.h;mediaShow(ed);setSel(x.s);U.grp=null;n.body=mediaStore(ed);n.m=Date.now();empty();U.last=snap();grow();syncTools()};
+const load=x=>{if(ed._imgClose)ed._imgClose();if(recNow&&ed.contains(recNow.v))recNow.finish(false);vnStop();
+/* pictures and voice notes that a step brings back fade in, and resized ones glide to their size */
+const med=()=>[...ed.querySelectorAll('[data-m]')],was=new Map(med().map(e=>[e.getAttribute('data-m'),e.offsetWidth]));
+ed.innerHTML=x.h;mediaShow(ed);
+if(!still())med().forEach(e=>{const w0=was.get(e.getAttribute('data-m')),w=e.offsetWidth;if(w0==null)e.animate([{opacity:0,transform:'scale(.96)'},{opacity:1,transform:'none'}],{duration:260,easing:'cubic-bezier(.25,.8,.35,1)'});else if(w0&&w&&Math.abs(w-w0)>1)e.animate([{width:w0+'px'},{width:w+'px'}],{duration:260,easing:'cubic-bezier(.25,.8,.35,1)'})});
+setSel(x.s);U.grp=null;n.body=mediaStore(ed);n.m=Date.now();empty();U.last=snap();grow();syncTools()};
 const undo=()=>{const c=snap();let x;while((x=U.u.pop())&&x.h===c.h);if(!x)return;U.r.push(c);load(x)};
 const redo=()=>{const c=snap();let x;while((x=U.r.pop())&&x.h===c.h);if(!x)return;U.u.push(c);load(x)};
 const kind=t=>/^insert(Text|CompositionText)$/.test(t)?'ins':/^delete(Content|Word|Soft|Hard)(Backward|Forward)$/.test(t)?'del':null;
