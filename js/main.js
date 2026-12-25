@@ -113,9 +113,8 @@ st.forEach(([o,col,op],i)=>{const e=G.children[i];e.removeAttribute('class');e.s
 /* The eased, iPhone-like corner of the glass rim. The whole rim is one drawing of two rings, each one screen pixel wide
    (two on 2x screens), the inner one as strong as the glass is clear (bx). overrides.css cuts that drawing into corners and
    straight sides and stretches only the sides, so a corner and the line it runs into always match in width, brightness
-   and position. It is an SVG, so it also stays sharp when the page is pinch-zoomed. The panel under it keeps a plain circular
-   corner (28.4px, --r * --sqg in theme.css). A panel with overflow:hidden (calendar, settings) cuts its rim to that circle, so the circle must not
-   fall inside this curve: a bigger one shaved the bright outer line off in the middle of each corner. R and N here and --sqg change together. */
+   and position. It is an SVG, so it also stays sharp when the page is pinch-zoomed. The panel's own corner has the same
+   radius and curve (--r * --sqg and --csg in theme.css), so R and N here change together with those. */
 let rimKey='',rimBx=.3;
 function easeRim(bx){
 rimBx=bx=Math.round(bx*10)/10;
@@ -126,8 +125,8 @@ const ring=t=>{const r=R-t,q=[],f=v=>+v.toFixed(3);
 for(let i=0;i<=24;i++){const a=i*Math.PI/48;q.push([R-r*Math.pow(Math.cos(a),2/N),R-r*Math.pow(Math.sin(a),2/N)])}
 const z=[...q].reverse(),m=(l,x,y)=>l.map(p=>f(x?S-p[0]:p[0])+' '+f(y?S-p[1]:p[1]));
 return 'M'+[...m(q,0,0),...m(z,1,0),...m(q,1,1),...m(z,0,1)].join('L')+'Z'};
-const path=(t,o)=>'<path fill-rule="evenodd" fill-opacity="'+o+'" d="'+ring(t)+ring(t+w)+'"/>';
-const p=new Image();p.src='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="'+S+'" height="'+S+'">'+path(0,1)+path(w,bx)+'</svg>');
+const path=(t,u,o)=>'<path fill-rule="evenodd" fill-opacity="'+o+'" d="'+ring(t)+ring(u)+'"/>';
+const p=new Image();p.src='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="'+S+'" height="'+S+'">'+/* the inner ring starts under the outer one, or a hairline showed between them */path(w/2,2*w,bx)+path(0,w,1)+'</svg>');
 /* swap only once the new drawing is decoded, so the rim never blinks while the slider moves */
 p.decode().then(()=>{if(key!==rimKey)return;const G=$('gn');G.style.setProperty('--rimpic','url("'+p.src+'")');G.classList.add('easerim')}).catch(()=>{})
 }
@@ -422,7 +421,7 @@ if(still()){done();return}
 /* liquid glass: the panel springs out of the settings button like a drop of glass. Its outline grows
    from the button's circle while the panel stretches on two springs (width a touch ahead of height),
    so it lands with a soft jelly wobble. Closing pulls it back into the button. */
-const pr=P.getBoundingClientRect(),br=B.getBoundingClientRect(),W=P.offsetWidth,H=P.offsetHeight,cs=getComputedStyle(P),R=parseFloat(cs.borderTopLeftRadius)||20;
+const pr=P.getBoundingClientRect(),br=B.getBoundingClientRect(),W=P.offsetWidth,H=P.offsetHeight,cs=getComputedStyle(P),R=(parseFloat(cs.borderTopLeftRadius)||20)*(/^superellipse\((?!1\))/.test(cs.cornerShape)?.71:1);/* the pane's outline can only have round corners: .71 is the circle closest to the panel's eased corner */
 const ox=br.left+br.width/2-pr.left,oy=br.top+br.height/2-pr.top;
 P.style.transformOrigin=ox+'px '+oy+'px';
 /* the shape as numbers: insets of the drop's four sides, its corner radius, and the stretch */

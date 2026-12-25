@@ -663,10 +663,10 @@ html.dragging #gn .task,html.dragging #gn .card:not(.isf),html.dragging #gn .row
 #gn .cfm .acts button:focus-visible{outline-offset:2px}
 /* Move unfinished: its two buttons share the width */
 #gn #mv .mvr button{flex:1;min-width:0}
-/* Glass panels use true circular corners (--sqg sizes them to follow the eased rim). Chrome cuts a panel that has a backdrop-filter
-   and any other corner-shape along a hard, unsmoothed edge, which showed as jagged corners and a second line by the rim. */
-#gn .g:not(.bar,.imgbar){border-radius:calc(var(--r) * var(--sqg,1));corner-shape:round}
-/* the eased rim, drawn by easeRim() in main.js, in place of the two masked rings in theme.css: one picture whose 36px corners
+/* Glass panels are cut to exactly the curve easeRim() in main.js draws the rim along (--sqg, --csg in theme.css), so the glass
+   neither shows outside the bright line nor stops short of it */
+#gn .g:not(.bar,.imgbar){border-radius:calc(var(--r) * var(--sqg,1));corner-shape:var(--csg,round)}
+/* the eased rim, drawn by easeRim() in main.js, in place of the two masked rings in theme.css: one picture whose 40px corners
    are kept as they are and whose sides stretch to the panel's size */
-#gn.easerim .g:not(.bar,.imgbar)::before{border:0;padding:0;border-radius:0;corner-shape:round;mask:none;-webkit-mask-box-image:var(--rimpic) 36 / 36px stretch}
+#gn.easerim .g:not(.bar,.imgbar)::before{border:0;padding:0;border-radius:0;corner-shape:round;mask:none;-webkit-mask-box-image:var(--rimpic) 40 / 40px stretch}
 @media (max-width:600px){#gn.easerim #set.g:not(.bar)::before{display:none}}
