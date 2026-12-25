@@ -7,5 +7,10 @@ button,input,select,textarea{font-family:inherit;line-height:normal}
 textarea{line-height:1.6}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
+/* the slide of every switch and tab bubble: one real, well damped spring (damping .8). It passes its mark by 1.5% of the way,
+   so the bubble stays inside its track, and settles once. Browsers without linear() get the closest plain curve */
+:root{--slide-ms:.42s;--slide:cubic-bezier(.3,1.1,.45,1)}
+@supports (transition-timing-function:linear(0,1)){:root{--slide:linear(0,0.0456,0.1525,0.2866,0.4256,0.5556,0.6696,0.7646,0.8403,0.8983,0.9411,0.9713,0.9915,1.0041,1.0112,1.0144,1.0152,1.0143,1.0126,1.0105,1.0084,1.0065,1.0048,1.0034,1.0023,1.0014,1.0008,1.0004,1)}}
+
 /* until the app has drawn its content, the header and panels stay hidden (no light, empty glass boxes on refresh); they then slide in as usual */
 #gn.boot>:not(svg){opacity:0!important}
