@@ -11,6 +11,7 @@
 #gn .card{--sq:var(--sqt);--cs:var(--cst)}
 @media (min-width:601px){#gn .task{border-radius:var(--rm);corner-shape:round}}
 /* icon sizing: only these. Button / icon:
+   (don't reuse these names: --bl once also meant a blur, and every glass popup went fully blurred)
    large  --bl/--il  the app header
    medium --bm/--im  everything inside panels, menus and bars
    small  --bs/16px  inside a task row or its selection bar
